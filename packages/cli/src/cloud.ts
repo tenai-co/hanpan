@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path'
 import {
-  AI_SUBSCRIPTION_PROVIDERS,
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
   headlessSubscriptionOn,
   isSubscriptionProvider,
   normalizeAiSettings,
@@ -109,11 +109,15 @@ export function subscriptionProvidersInPlay(
     (use === 'media' &&
       !aiToolCapabilities(settings, { path: 'headless', dataDir }).imageAnalysis.available)
   ) {
+    // Antigravity serves only a person typing in the app (Hanpan decision 0103): the
+    // command line never checks it or starts it
     const selection = providerSelectionOf(settings)
     if (isSubscriptionProvider(selection)) wanted.add(selection)
-    else if (selection === 'auto' && on) for (const id of AI_SUBSCRIPTION_PROVIDERS) wanted.add(id)
+    else if (selection === 'auto' && on) {
+      for (const id of AI_BATCH_SUBSCRIPTION_PROVIDERS) wanted.add(id)
+    }
   }
-  return AI_SUBSCRIPTION_PROVIDERS.filter((id) => wanted.has(id))
+  return AI_BATCH_SUBSCRIPTION_PROVIDERS.filter((id) => wanted.has(id))
 }
 
 /**

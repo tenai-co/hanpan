@@ -18,6 +18,7 @@ import {
   getMediaProviderMeta,
   getProviderAdapter,
   headlessSubscriptionOn,
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
   isSubscriptionProvider,
   modelLacksVision,
   resolveImageBackend,
@@ -151,7 +152,11 @@ export function resolveImageAnalysisRoute(
   const key = keyMediaRoute(settings, 'analysis')
   if (key) return key
   const blocked = headlessSubscriptionBlocked(settings, context)
-  const choice = selectAiProvider(settings, routingStatuses(settings, context))
+  // a one-shot analysis call the app makes for a tool is not a person typing:
+  // never on Antigravity (Hanpan decision 0103)
+  const choice = selectAiProvider(settings, routingStatuses(settings, context), {
+    subscriptions: AI_BATCH_SUBSCRIPTION_PROVIDERS,
+  })
   if (!choice.connected) {
     return {
       kind: 'none',
