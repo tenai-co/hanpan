@@ -14,6 +14,8 @@ const CONNECT_HELP_SECTIONS: Record<SubscriptionConnectHelpPath, string> = {
   'claude-code': 'claude',
   codex: 'codex',
   chatgpt: 'chatgpt',
+  // the site has no such section yet; the page opens at its top until it does
+  antigravity: 'antigravity',
   free: 'free',
 }
 

@@ -27,6 +27,8 @@ import type { GraphicsSubscriptionApi } from '../shared/subscription-api'
 import { APP_GLOBAL, type GraphicsKind } from '../shared/kinds'
 import { installFrameAgent } from '../renderer/frame/frame-agent'
 import { clearIllustRecovery, seedPhotoPreferences } from '../renderer/frame/storage-prep'
+import { ACP_TOOL_BRIDGE_KEY } from '@genoffice/electron-utils/acp-tool-channels'
+import { acpToolBridge } from '@genoffice/electron-utils/acp-tool-bridge'
 
 /** Subscribes to a channel the main process sends on; returns the way to stop. */
 function listen<Args extends unknown[]>(
@@ -143,6 +145,8 @@ function exposeHostBridges(): void {
   })
   // the AI's outbound guard (decision 0062): the graphics tools reach no address, the guard stays uniform
   contextBridge.exposeInMainWorld('aiOfficeOutbound', outboundBridge())
+  // Antigravity's live editor tools hand their results back here (Hanpan decision 0103)
+  contextBridge.exposeInMainWorld(ACP_TOOL_BRIDGE_KEY, acpToolBridge())
   // The shell's document picker, for the AI panel's attach button (decision 0035)
   contextBridge.exposeInMainWorld(DOC_ATTACH_BRIDGE_KEY, docAttachBridge())
   // The shell's split panes: this view's pane role, and its way to ask for focus

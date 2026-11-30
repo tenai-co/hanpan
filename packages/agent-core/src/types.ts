@@ -122,6 +122,12 @@ export interface AgentStreamRequest {
   runId?: string | undefined
   /** Internal follow-up turns (summaries) skip the context gate */
   skipContextGate?: boolean | undefined
+  /**
+   * Set only on the turns of a run a person typed in an AI panel. The main
+   * process offers Google Antigravity to these turns alone (Hanpan decision
+   * 0103); summaries, writer sub-requests and automatic calls never carry it.
+   */
+  interactive?: boolean | undefined
 }
 
 export interface AgentStreamCallbacks {
@@ -130,13 +136,20 @@ export interface AgentStreamCallbacks {
   onReasoning?(text: string): void
   /** complete parsed tool call (arguments finished streaming) */
   onToolCall(call: AgentToolCall): void
+  /**
+   * Live tool execution for ACP-native transports (Google Antigravity): the
+   * external agent drives its own multi-step loop and calls editor tools over
+   * MCP within one stream turn. The loop runs each call like one of its own.
+   */
+  onLiveToolCall?(call: AgentToolCall): Promise<AgentToolResult>
   /** Phase changes within the model stream (thinking / responding / tool-input); older transports may omit this */
   onPhase?(phase: AgentPhase): void
   /** normalized stop reason of the turn ('max_tokens' = cut off by the token limit); transports may omit this */
   onStopReason?(reason: string): void
   /** tokens the provider billed for this turn; transports whose provider does not report usage omit this */
   onUsage?(usage: AgentTokenUsage): void
-  onDone(): void
+  /** `acpNative`: the transport's agent already ran the whole tool loop of this run */
+  onDone(meta?: { acpNative?: boolean }): void
   onError(error: string): void
 }
 

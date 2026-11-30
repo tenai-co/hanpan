@@ -81,4 +81,7 @@ export const he = {
   errNeedsUpdate: 'התוכנה ישנה מדי למצב סוכן. יש לעדכן אותה ולנסות שוב.',
   errNotInstalled: 'התוכנה לא מותקנת.',
   errGeneric: 'משהו השתבש. אפשר לנסות שוב.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'פועל דרך פרוטוקול ה-ACP הרשמי של Antigravity, בנפרד מההגדרות שלכם ב-‎~/.gemini. כל פקודה מבקשת אישור קודם, בכל מצב הרשאות.',
 } satisfies Record<keyof typeof zh, string>

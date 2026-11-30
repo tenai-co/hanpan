@@ -81,4 +81,7 @@ export const zh = {
   errNeedsUpdate: '程序版本过旧，无法使用智能体模式。请更新后重试。',
   errNotInstalled: '未安装此程序。',
   errGeneric: '出现问题。请重试。',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    '通过 Antigravity 官方 ACP 协议运行，与你电脑上的 ~/.gemini 个人设置隔离。无论哪种许可方式，每条命令都会先询问。',
 }

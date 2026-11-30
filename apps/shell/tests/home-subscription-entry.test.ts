@@ -182,7 +182,7 @@ describe('home settings entry', () => {
     await click(entry())
     const active = host.querySelector('.set-nav-item.active')
     expect(active?.textContent).toContain('AI')
-    expect(host.querySelectorAll('.set-sub-cards .ai-sub-card')).toHaveLength(3)
+    expect(host.querySelectorAll('.set-sub-cards .ai-sub-card')).toHaveLength(4)
 
     await click(host.querySelector('.set-close'))
     expect(host.querySelector('.set-sub-cards')).toBeNull()

@@ -1560,6 +1560,8 @@ export function AiPanel({
     }
     accessRef.current = access
     loopRef.current = new AgentLoop({
+      // a person types here: the run's turns may use Antigravity (Hanpan decision 0103)
+      interactive: true,
       transport: createElectronTransport(() => settingsRef.current, transportHooksRef.current),
       systemSuffix: aiLangDirective,
       // a local model that reported no tool support answers in text only
@@ -1743,6 +1745,9 @@ export function AiPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset?.nonce])
 
+  // the text of a request the shell's make window handed over: the app sends it, not a
+  // person typing here, so its run does not use Antigravity (Hanpan decision 0103)
+  const handedOverTextRef = useRef<string | null>(null)
   // Generate hand-off (spec 8.5): a request the shell's "make" window left for this new tab.
   // Taken once; it goes in like a user's own send — attachments, composer text, then the send
   // gate — so a refused or held run leaves both in the composer. Unlike the ribbon preset above.
@@ -1764,7 +1769,10 @@ export function AiPanel({
       }
     },
     fill: (text) => setInput(text),
-    send: (text) => runWith(text),
+    send: (text) => {
+      handedOverTextRef.current = text
+      return runWith(text)
+    },
   })
 
   // `open` dep: re-expanding lands on messages streamed while collapsed.
@@ -1994,7 +2002,9 @@ export function AiPanel({
         runStartingRef.current = false
         await onBeforeRunRef.current?.()
         if (await window.slidesApi.beginHistoryBatch()) historyBatchActiveRef.current = true
-        loop.run(modelInstruction, images)
+        const handedOver = handedOverTextRef.current === instruction
+        if (handedOver) handedOverTextRef.current = null
+        loop.run(modelInstruction, images, { interactive: !handedOver })
       })
       .catch(() => {
         runStartingRef.current = false

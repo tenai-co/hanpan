@@ -86,4 +86,7 @@ export const ru = {
   errNeedsUpdate: 'Программа слишком старая для режима агента. Обновите её и повторите попытку.',
   errNotInstalled: 'Программа не установлена.',
   errGeneric: 'Что-то пошло не так. Повторите попытку.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Работает через официальный протокол ACP Antigravity, отдельно от ваших настроек в ~/.gemini. Перед каждой командой спрашивает разрешение при любом режиме.',
 } satisfies Record<keyof typeof zh, string>

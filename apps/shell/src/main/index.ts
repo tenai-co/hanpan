@@ -568,9 +568,11 @@ import { startAgentMcpServer } from './agent/agent-mcp'
 import { userSkillsManageGate } from './agent/agent-skills'
 import {
   buildAgentSkillBundle,
+  startAntigravityAgentSession,
   startClaudeAgentSession,
   startCodexAgentSession,
 } from '@genoffice/ai-provider/agent-session'
+import { closeAllAntigravityPanelSessions } from '@genoffice/ai-provider/antigravity-panel'
 import { normalizeAgentPrefs } from '../shared/agent-api'
 import {
   assertAiUnlocked,
@@ -10690,6 +10692,8 @@ function lockAi(): void {
   setAiLocked(true)
   abortAllAiStreams()
   stopAgentSessions()
+  // the AI panels' Antigravity sessions wait between turns; they end now too
+  void closeAllAntigravityPanelSessions()
   shutdownSubscriptionChildren()
   shutdownCodexAppServers()
 }
@@ -11247,6 +11251,7 @@ app.whenReady().then(async () => {
     runners: {
       claude: (options, onEvent) => startClaudeAgentSession(options, onEvent),
       codex: (options, onEvent) => startCodexAgentSession(options, onEvent),
+      antigravity: (options, onEvent) => startAntigravityAgentSession(options, onEvent),
     },
     // the session's skill tools only show a card or an install proposal in the agent window
     startAppMcp: (projectRoot, { skillTools }) => {
@@ -11461,6 +11466,7 @@ function releaseAppResources(): void {
   // a second instance that lost the lock quits too; it must not delete the running editor's list
   if (ownsOpenDocumentsRegistry) clearOpenDocuments(OPEN_DOCUMENTS_PATH())
   stopAgentSessions()
+  void closeAllAntigravityPanelSessions()
   driveService?.stop()
   stopQuickLookRuntime()
   shutdownSubscriptionChildren()

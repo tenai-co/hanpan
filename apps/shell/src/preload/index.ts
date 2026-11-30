@@ -72,6 +72,8 @@ import {
 } from '../shared/quick-look-home'
 import type { QuickLookPayload } from '../shared/quick-look-api'
 import { subscriptionApi } from './subscription-bridge'
+import { ACP_TOOL_BRIDGE_KEY } from '@genoffice/electron-utils/acp-tool-channels'
+import { acpToolBridge } from '@genoffice/electron-utils/acp-tool-bridge'
 
 const UI_LANGUAGES: readonly UiLanguage[] = [
   'zh',
@@ -713,6 +715,8 @@ const homeApi: HomeApi = {
 }
 
 contextBridge.exposeInMainWorld('aiOffice', homeApi)
+// Antigravity's live editor tools hand their results back here (Hanpan decision 0103)
+contextBridge.exposeInMainWorld(ACP_TOOL_BRIDGE_KEY, acpToolBridge())
 
 const integrationsApi: IntegrationsApi = {
   async status() {

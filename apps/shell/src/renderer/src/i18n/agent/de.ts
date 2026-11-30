@@ -89,4 +89,7 @@ export const de = {
     'Das Programm ist zu alt für den Agentenmodus. Aktualisieren Sie es und versuchen Sie es erneut.',
   errNotInstalled: 'Das Programm ist nicht installiert.',
   errGeneric: 'Etwas ist schiefgelaufen. Versuchen Sie es erneut.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Läuft über das offizielle ACP-Protokoll von Antigravity, getrennt von Ihren Einstellungen in ~/.gemini. Vor jedem Befehl wird gefragt, unabhängig vom Berechtigungsmodus.',
 } satisfies Record<keyof typeof zh, string>

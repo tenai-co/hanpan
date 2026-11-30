@@ -60,6 +60,16 @@ export const AI_PROVIDERS: AiProviderMeta[] = [
     needsCliPath: true,
   },
   {
+    id: 'antigravity',
+    label: 'Antigravity',
+    // Read at runtime from the `agy acp` session/new answer (no model call).
+    // Empty leaves the choice to the CLI's own default model.
+    models: [],
+    defaultModel: '',
+    keyPlaceholder: '',
+    needsCliPath: true,
+  },
+  {
     id: 'anthropic',
     label: 'Claude',
     // current-generation ids per platform.claude.com models overview (2026-10-09).
@@ -476,15 +486,36 @@ export function headlessSubscriptionOn(
  * Providers that run on the user's subscription, in the order `auto` tries
  * them. ChatGPT reached directly comes before Codex: both draw on the same
  * ChatGPT plan, and the direct one starts no program and has no shell tool.
+ * Antigravity comes last, so a person who already had another subscription
+ * keeps the same automatic choice (Hanpan decision 0103). It serves only the
+ * requests a person types in an AI panel or the agent window; everything else
+ * reads `AI_BATCH_SUBSCRIPTION_PROVIDERS`.
  */
 export const AI_SUBSCRIPTION_PROVIDERS: readonly AiSubscriptionProviderId[] = [
+  'claude-code',
+  'chatgpt',
+  'codex',
+  'antigravity',
+]
+
+/**
+ * Subscription providers an app-initiated, automatic or batch request may use
+ * (PDF and EPUB document jobs, the command line and MCP, one-shot `ai:chat`,
+ * writer sub-requests, the Hanpan automatic features). Google allows the
+ * Antigravity login only for interactive use, so it is not here.
+ */
+export const AI_BATCH_SUBSCRIPTION_PROVIDERS: readonly AiSubscriptionProviderId[] = [
   'claude-code',
   'chatgpt',
   'codex',
 ]
 
 /** The subscription providers behind a vendor CLI */
-export const AI_SUBSCRIPTION_CLIS: readonly AiSubscriptionCliId[] = ['claude-code', 'codex']
+export const AI_SUBSCRIPTION_CLIS: readonly AiSubscriptionCliId[] = [
+  'claude-code',
+  'codex',
+  'antigravity',
+]
 
 /** A subscription provider behind a vendor CLI (found, installed, updated and signed in through the program) */
 export function isSubscriptionCli(id: unknown): id is AiSubscriptionCliId {
@@ -498,7 +529,11 @@ export function isSubscriptionCli(id: unknown): id is AiSubscriptionCliId {
  */
 export function sanitizeMeteredAccepted(stored: unknown): Record<AiSubscriptionCliId, boolean> {
   const raw = isRecord(stored) ? stored : {}
-  return { 'claude-code': raw['claude-code'] === true, codex: raw.codex === true }
+  return {
+    'claude-code': raw['claude-code'] === true,
+    codex: raw.codex === true,
+    antigravity: raw.antigravity === true,
+  }
 }
 
 /**

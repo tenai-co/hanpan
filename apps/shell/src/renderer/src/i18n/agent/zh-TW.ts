@@ -79,4 +79,7 @@ export const zhTW = {
   errNeedsUpdate: '程式版本過舊，無法使用代理程式模式。請更新後再試一次。',
   errNotInstalled: '未安裝此程式。',
   errGeneric: '發生問題。請再試一次。',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    '透過 Antigravity 官方 ACP 協定執行，與你電腦上的 ~/.gemini 個人設定隔離。無論哪種許可方式，每個指令都會先詢問。',
 } satisfies Record<keyof typeof zh, string>

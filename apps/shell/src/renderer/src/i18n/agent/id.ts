@@ -84,4 +84,7 @@ export const id = {
   errNeedsUpdate: 'Versi program terlalu lama untuk mode agen. Perbarui program, lalu coba lagi.',
   errNotInstalled: 'Program belum terpasang.',
   errGeneric: 'Terjadi masalah. Coba lagi.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Berjalan lewat protokol ACP resmi Antigravity, terpisah dari pengaturan ~/.gemini Anda. Setiap perintah meminta izin dulu, apa pun mode izinnya.',
 } satisfies Record<keyof typeof zh, string>

@@ -36,6 +36,16 @@ export const SUBSCRIPTION_STRIPPED_ENV_VARS: readonly string[] = [
   'ANTHROPIC_FEDERATION_RULE_ID',
   'CODEX_API_KEY',
   'CODEX_ACCESS_TOKEN',
+  // Google Antigravity: an API key, a custom endpoint, ADC or a Cloud project
+  // would move `agy` off the person's Google AI plan onto a billed route
+  'GEMINI_API_KEY',
+  'GOOGLE_API_KEY',
+  'GOOGLE_GEMINI_BASE_URL',
+  'AGY_ADC_AUTH',
+  'GOOGLE_CLOUD_PROJECT',
+  'GOOGLE_CLOUD_QUOTA_PROJECT',
+  'GOOGLE_CLOUD_LOCATION',
+  'GOOGLE_GENAI_USE_VERTEXAI',
 ]
 
 export interface SubscriptionEnvOptions {

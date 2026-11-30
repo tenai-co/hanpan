@@ -75,7 +75,7 @@ export const ko = {
   noticeSummary: '문서와 대화는 본인 계정으로 Anthropic 또는 OpenAI에 전송됩니다.',
   noticeMore: '자세히',
   noticeSend:
-    '문서 내용과 대화는 사용자 본인 계정으로 Anthropic 또는 OpenAI에 전송됩니다. 요청마다 "스스로 쓰기"로 둔 스킬의 이름·제목·설명이 함께 가고, 쓰는 스킬의 글과 AI가 읽은 스킬 파일도 함께 전송됩니다.',
+    '문서 내용과 대화는 사용자 본인 계정으로 Anthropic, OpenAI 또는 Google에 전송됩니다. 요청마다 "스스로 쓰기"로 둔 스킬의 이름·제목·설명이 함께 가고, 쓰는 스킬의 글과 AI가 읽은 스킬 파일도 함께 전송됩니다.',
   noticeTraining: '그 내용이 AI 학습에 쓰이는지는 해당 회사의 사용자 계정 설정에 따라 정해집니다.',
   noticeCodexHistory:
     '이 앱은 Codex의 대화 기록 저장을 꺼 둡니다. 다만 Codex가 자체 진단 로그를 이 PC에 남길 수 있습니다.',
@@ -158,4 +158,9 @@ export const ko = {
   browserPageDoneBody: '이 탭을 닫고 앱으로 돌아가세요.',
   browserPageFailedTitle: '연결하지 못했습니다',
   browserPageFailedBody: '앱으로 돌아가 다시 시도하세요.',
+  guidePathAntigravityTitle: 'Google Antigravity를 써요',
+  guidePathAntigravityBody:
+    'Google 계정으로 Antigravity 프로그램에 로그인해서 Google AI 요금제를 씁니다.',
+  antigravityCardNote:
+    'Antigravity는 직접 입력한 요청(AI 창, 에이전트 모드)에만 씁니다. Google은 대화형 사용만 허용한다고 포럼 답변으로 밝혔을 뿐 약관에 적지 않았고, Google이 위반으로 판단하면 Antigravity·Gemini CLI 계정이 정지될 수 있습니다. 개인 계정은 기본 설정에서 학습에 쓰일 수 있고, 요금제 한도를 넘긴 사용은 유료 크레딧을 쓸 수 있습니다.',
 } satisfies Record<keyof typeof zh, string>

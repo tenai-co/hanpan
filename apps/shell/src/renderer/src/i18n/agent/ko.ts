@@ -84,4 +84,7 @@ export const ko = {
     '프로그램이 에이전트 모드를 쓰기에는 오래되었습니다. 업데이트한 뒤 다시 시도하세요.',
   errNotInstalled: '프로그램이 설치되어 있지 않습니다.',
   errGeneric: '문제가 생겼습니다. 다시 시도하세요.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Antigravity의 공식 ACP 방식으로 실행되고, PC의 ~/.gemini 개인 설정과 분리됩니다. 허락 방식과 상관없이 명령은 매번 먼저 묻습니다.',
 } satisfies Record<keyof typeof zh, string>

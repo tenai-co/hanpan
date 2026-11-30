@@ -46,6 +46,12 @@ const PATH_TEXT: Record<
   'claude-code': { titleKey: 'guidePathClaudeTitle', bodyKey: 'guidePathClaudeBody' },
   chatgpt: { titleKey: 'guidePathCodexTitle', bodyKey: 'guidePathChatGptBody' },
   codex: { titleKey: 'guidePathCodexTitle', bodyKey: 'guidePathCodexBody' },
+  // not among the answers: Antigravity is connected deliberately in Settings → AI
+  // (Hanpan decision 0103); this text names its path when a login of it is open
+  antigravity: {
+    titleKey: 'guidePathAntigravityTitle',
+    bodyKey: 'guidePathAntigravityBody',
+  },
   free: { titleKey: 'guidePathFreeTitle', bodyKey: 'guidePathFreeBody' },
 }
 

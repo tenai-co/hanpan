@@ -74,7 +74,7 @@ export const he = {
   noticeSummary: 'מסמכים ושיחות נשלחים ל-Anthropic או ל-OpenAI בחשבון שלך.',
   noticeMore: 'פרטים',
   noticeSend:
-    'תוכן המסמך והשיחה נשלחים אל Anthropic או אל OpenAI באמצעות החשבון האישי שלכם. כל בקשה כוללת גם את השם, הכותרת והתיאור של כל מיומנות שמוגדרת "ה-AI מחליט"; גם המיומנויות שבשימוש וקובצי המיומנויות שהבינה המלאכותית קוראת נשלחים יחד איתם.',
+    'תוכן המסמך והשיחה נשלחים אל Anthropic, OpenAI או Google באמצעות החשבון האישי שלכם. כל בקשה כוללת גם את השם, הכותרת והתיאור של כל מיומנות שמוגדרת "ה-AI מחליט"; גם המיומנויות שבשימוש וקובצי המיומנויות שהבינה המלאכותית קוראת נשלחים יחד איתם.',
   noticeTraining:
     'השאלה אם התוכן הזה ישמש לאימון בינה מלאכותית נקבעת בהגדרות החשבון שלכם באותה חברה.',
   noticeCodexHistory:
@@ -156,4 +156,9 @@ export const he = {
   browserPageDoneBody: 'אפשר לסגור את הכרטיסייה הזו ולחזור לאפליקציה.',
   browserPageFailedTitle: 'החיבור לא הושלם',
   browserPageFailedBody: 'חזרו לאפליקציה ונסו שוב.',
+  guidePathAntigravityTitle: 'יש לי Google Antigravity',
+  guidePathAntigravityBody:
+    'התחבר לתוכנת Antigravity של Google עם חשבון Google שלך כדי להשתמש בתוכנית Google AI שלך.',
+  antigravityCardNote:
+    'Antigravity משמש רק לבקשות שאתם מקלידים בעצמכם (חלוניות AI ומצב סוכן). Google מתירה זאת רק לשימוש אינטראקטיבי, בתשובות בפורום ולא בתנאים שלה; אם Google תקבע שזו הפרה, החשבון שלכם ב-Antigravity או ב-Gemini CLI עלול להיות מושעה. חשבונות אישיים עשויים לשמש לאימון כברירת מחדל, ושימוש מעבר לתוכנית עלול לצרוך קרדיטים בתשלום.',
 } satisfies Record<keyof typeof zh, string>

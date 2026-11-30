@@ -9,7 +9,9 @@
  * stored selection (see selectAiProvider).
  */
 import {
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
   AI_PROVIDERS,
+  AI_SUBSCRIPTION_PROVIDERS,
   aiStreamErrorFields,
   isAiOverloadedError,
   isSubscriptionProvider,
@@ -95,16 +97,25 @@ function notConnectedText(
  * connection statuses of the subscription CLIs — or the refusal to answer
  * with. The settings pass the same schema check as the stored ones, and a
  * removed or unknown selection reads as `auto`.
+ *
+ * Google Antigravity is offered only to a turn of a run a person typed in an
+ * AI panel (`interactive`, Hanpan decision 0103). Every other request (one-shot
+ * `ai:chat`, writer sub-requests, document jobs, the Hanpan automatic features)
+ * chooses among the other subscriptions, so it never runs on Antigravity.
  */
 export function resolveAiRun(
   requestSettings: unknown,
   statuses: AiSubscriptionStatuses,
   texts: AiRunTexts,
+  options: { interactive?: boolean } = {},
 ): AiRunTarget {
   const sanitized = sanitizeAiSettings(requestSettings)
   if (!sanitized) return { ok: false, refusal: { error: AI_INVALID_SETTINGS_ERROR } }
   const settings = normalizeAiSettings(sanitized)
-  const choice = selectAiProvider(settings, statuses)
+  const choice = selectAiProvider(settings, statuses, {
+    subscriptions:
+      options.interactive === true ? AI_SUBSCRIPTION_PROVIDERS : AI_BATCH_SUBSCRIPTION_PROVIDERS,
+  })
   if (!choice.connected) {
     return {
       ok: false,

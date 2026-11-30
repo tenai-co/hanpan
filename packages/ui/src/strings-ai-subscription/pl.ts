@@ -81,7 +81,7 @@ export const pl = {
   noticeSummary: 'Dokumenty i rozmowy trafiają do Anthropic lub OpenAI z Twojego konta.',
   noticeMore: 'Szczegóły',
   noticeSend:
-    'Treść dokumentu i rozmowa są wysyłane do Anthropic lub OpenAI z Twojego własnego konta. Każde żądanie zawiera też nazwę, tytuł i opis każdej umiejętności ustawionej na „Decyduje AI”; wysyłane są też używane umiejętności i pliki umiejętności odczytane przez AI.',
+    'Treść dokumentu i rozmowa są wysyłane do Anthropic, OpenAI lub Google z Twojego własnego konta. Każde żądanie zawiera też nazwę, tytuł i opis każdej umiejętności ustawionej na „Decyduje AI”; wysyłane są też używane umiejętności i pliki umiejętności odczytane przez AI.',
   noticeTraining:
     'To, czy te treści służą do trenowania AI, zależy od ustawień Twojego konta w danej firmie.',
   noticeCodexHistory:
@@ -168,4 +168,9 @@ export const pl = {
   browserPageDoneBody: 'Możesz zamknąć tę kartę i wrócić do aplikacji.',
   browserPageFailedTitle: 'Nie udało się połączyć',
   browserPageFailedBody: 'Wróć do aplikacji i spróbuj ponownie.',
+  guidePathAntigravityTitle: 'Korzystam z Google Antigravity',
+  guidePathAntigravityBody:
+    'Zaloguj się kontem Google w programie Antigravity firmy Google, aby korzystać ze swojego planu Google AI.',
+  antigravityCardNote:
+    'Antigravity działa tylko przy prośbach, które wpisujesz samodzielnie (panele AI i tryb agenta). Google zezwala na to wyłącznie przy użyciu interaktywnym, w odpowiedziach na forum, a nie w warunkach; jeśli Google uzna to za naruszenie, Twoje konto Antigravity lub Gemini CLI może zostać zawieszone. Konta osobiste mogą domyślnie służyć do trenowania, a użycie ponad plan może zużywać płatne kredyty.',
 } satisfies Record<keyof typeof zh, string>

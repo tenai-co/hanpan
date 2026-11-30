@@ -247,6 +247,8 @@ export function KbAskPanel({
       create: (request) => window.aiOffice.kbCreateDocument(request),
     })
     loopRef.current = new AgentLoop({
+      // a person types here: the run's turns may use Antigravity (Hanpan decision 0103)
+      interactive: true,
       transport: createIpcTransport<AiSettings>({
         onStream: (listener) => window.aiOffice.onAiStream(listener),
         start: (request) => window.aiOffice.aiStream(request),

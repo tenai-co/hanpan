@@ -6,8 +6,10 @@ import { streamOpenAiCompatible } from './protocols/openai-compatible'
 import { streamCodexAppServer } from './codex-app-server'
 import { streamClaudeCodeCli } from './claude-code-cli'
 import { streamChatGpt } from './chatgpt/responses'
+import { streamAntigravityPanel } from './antigravity-panel'
 import type { StreamCallbacks } from './protocols/shared'
 import { getProviderAdapter, type AiProtocol } from './registry'
+import { AiRunError } from './run-error'
 import type { AiProviderConfig, AiProviderSelection } from './types'
 import { assertAiUnlocked } from './ai-lock'
 
@@ -54,9 +56,23 @@ export async function streamForProvider(
   if (endpoint.protocol === 'chatgpt-responses') {
     return streamChatGpt(config, system, messages, tools, maxTokens, cb)
   }
+  if (endpoint.protocol === 'antigravity-acp') {
+    // Google Antigravity runs only as an official ACP client for a person typing
+    // in an AI panel (Hanpan decision 0103). The panel path supplies the live
+    // tool bridge; any other caller (a batch job, the command line, a writer
+    // sub-request) is refused here even if its selection reached this far.
+    if (!cb.onAcpNativeDone) {
+      throw new AiRunError(
+        'not-connected',
+        'Antigravity runs only in an AI panel a person types in',
+        { provider: 'antigravity' },
+      )
+    }
+    return streamAntigravityPanel(config, system, messages, tools, cb)
+  }
   const protocol: Exclude<
     AiProtocol,
-    'codex-app-server' | 'claude-code-cli' | 'chatgpt-responses'
+    'codex-app-server' | 'claude-code-cli' | 'chatgpt-responses' | 'antigravity-acp'
   > = endpoint.protocol
   return withOutputCapFallback(baseUrl, config.model, maxTokens, (cap) => {
     switch (protocol) {

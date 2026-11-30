@@ -86,7 +86,7 @@ export const de = {
   noticeSummary: 'Dokumente und Chats gehen mit Ihrem eigenen Konto an Anthropic oder OpenAI.',
   noticeMore: 'Details',
   noticeSend:
-    'Dokumentinhalte und Ihre Unterhaltung werden über Ihr eigenes Konto an Anthropic oder OpenAI gesendet. Jede Anfrage enthält außerdem Name, Titel und Beschreibung jedes Skills mit der Einstellung „KI entscheidet“; verwendete Skills und Skill-Dateien, die die KI liest, werden mitgesendet.',
+    'Dokumentinhalte und Ihre Unterhaltung werden über Ihr eigenes Konto an Anthropic, OpenAI oder Google gesendet. Jede Anfrage enthält außerdem Name, Titel und Beschreibung jedes Skills mit der Einstellung „KI entscheidet“; verwendete Skills und Skill-Dateien, die die KI liest, werden mitgesendet.',
   noticeTraining:
     'Ob diese Inhalte zum Training von KI verwendet werden, bestimmen die Einstellungen Ihres eigenen Kontos bei dem jeweiligen Unternehmen.',
   noticeCodexHistory:
@@ -172,4 +172,9 @@ export const de = {
   browserPageDoneBody: 'Sie können diesen Tab schließen und zur App zurückkehren.',
   browserPageFailedTitle: 'Die Verbindung wurde nicht hergestellt',
   browserPageFailedBody: 'Kehren Sie zur App zurück und versuchen Sie es erneut.',
+  guidePathAntigravityTitle: 'Ich nutze Google Antigravity',
+  guidePathAntigravityBody:
+    'Melden Sie sich mit Ihrem Google-Konto im Antigravity-Programm von Google an, um Ihren Google-AI-Tarif zu nutzen.',
+  antigravityCardNote:
+    'Antigravity wird nur für Anfragen genutzt, die Sie selbst eingeben (KI-Bereiche und Agentenmodus). Google erlaubt dies nur für die interaktive Nutzung, und zwar in Forenantworten, nicht in den Nutzungsbedingungen; wertet Google es als Verstoß, kann Ihr Antigravity- oder Gemini-CLI-Konto gesperrt werden. Private Konten können standardmäßig für das Training verwendet werden, und Nutzung über Ihren Tarif hinaus kann kostenpflichtige Credits verbrauchen.',
 } satisfies Record<keyof typeof zh, string>

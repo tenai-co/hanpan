@@ -39,7 +39,7 @@ export type IpcStreamErrorKind =
   | 'context-limit'
 
 /** Subscription providers (ai-provider's AiSubscriptionProviderId): the two vendor CLIs, and ChatGPT reached directly */
-export type IpcSubscriptionProviderId = 'claude-code' | 'codex' | 'chatgpt'
+export type IpcSubscriptionProviderId = 'claude-code' | 'codex' | 'chatgpt' | 'antigravity'
 
 /** What an error chunk says about its cause, without the message */
 export interface IpcStreamErrorCause {
@@ -81,6 +81,7 @@ export interface IpcStreamChunk {
     | 'delta'
     | 'reasoning'
     | 'tool-call'
+    | 'acp-tool-call'
     | 'usage'
     | 'subscription-usage'
     | 'input-truncated'
@@ -89,6 +90,10 @@ export interface IpcStreamChunk {
     | 'ping'
   text?: string
   toolCall?: AgentToolCall
+  /** correlation id for an ACP-native live tool call ('acp-tool-call') */
+  callId?: string
+  /** true on 'done' when an ACP-native agent drove its own tool loop for this run */
+  acpNative?: boolean
   error?: string
   /** machine-readable error cause; maps to a localized message (see errorText) */
   errorCode?: IpcStreamErrorKind
@@ -114,6 +119,8 @@ export interface IpcStreamStart<S> {
   system: string
   messages: AgentMessage[]
   tools: AgentToolDef[]
+  /** a turn of a run a person typed in an AI panel (see AgentStreamRequest.interactive) */
+  interactive?: true
 }
 
 /**
@@ -178,6 +185,16 @@ export interface IpcTransportOptions<S> {
   confirmContext?(warning: ContextWarning): boolean
   /** confirmation memory shared across transports (see IpcContextGate) */
   contextGate?: IpcContextGate
+  /**
+   * Return an ACP-native live tool result to the main process. When omitted,
+   * `window.aiOfficeAcpTool.sendResult` from the shared preload bridge is used.
+   */
+  sendAcpToolResult?(payload: {
+    requestId: string
+    callId: string
+    output: string
+    isError?: boolean
+  }): void | Promise<unknown>
 }
 
 /**
@@ -272,12 +289,39 @@ export function createIpcTransport<S>(options: IpcTransportOptions<S>): AgentTra
         }
         cb.onError(error)
       }
+      // a live tool runs in this renderer while the main process waits: no silence then
+      let inFlightLiveTools = 0
       const armSilence = () => {
         clearTimeout(silenceTimer)
+        if (inFlightLiveTools > 0) return
         silenceTimer = setTimeout(() => {
           options.cancel(requestId)
           fail(timeoutText(), { kind: 'timeout' })
         }, IPC_STREAM_SILENCE_TIMEOUT_MS)
+      }
+      const sendLiveToolResult = (payload: {
+        requestId: string
+        callId: string
+        output: string
+        isError?: boolean
+      }): Promise<unknown> => {
+        if (options.sendAcpToolResult) {
+          return Promise.resolve(options.sendAcpToolResult(payload))
+        }
+        const bridge = (
+          globalThis as {
+            aiOfficeAcpTool?: {
+              sendResult(p: {
+                requestId: string
+                callId: string
+                output: string
+                isError?: boolean
+              }): Promise<void>
+            }
+          }
+        ).aiOfficeAcpTool
+        if (!bridge) return Promise.resolve()
+        return bridge.sendResult(payload)
       }
       const unsubscribe = options.onStream((chunk) => {
         if (chunk.requestId !== requestId || settled) return
@@ -292,6 +336,41 @@ export function createIpcTransport<S>(options: IpcTransportOptions<S>): AgentTra
         } else if (chunk.type === 'tool-call') {
           armSilence()
           if (chunk.toolCall) cb.onToolCall(chunk.toolCall)
+        } else if (chunk.type === 'acp-tool-call') {
+          const callId = chunk.callId
+          const toolCall = chunk.toolCall
+          if (!callId || !toolCall) return
+          inFlightLiveTools++
+          clearTimeout(silenceTimer)
+          const runTool = cb.onLiveToolCall
+            ? Promise.resolve()
+                .then(() => cb.onLiveToolCall!(toolCall))
+                .catch((err: unknown) => ({
+                  id: toolCall.id,
+                  name: toolCall.name,
+                  output: err instanceof Error ? err.message : String(err),
+                  isError: true,
+                }))
+            : Promise.resolve({
+                id: toolCall.id,
+                name: toolCall.name,
+                output: 'Tool execution is not available in this panel',
+                isError: true,
+              })
+          void runTool
+            .then((res) =>
+              sendLiveToolResult({
+                requestId,
+                callId,
+                output: res.output,
+                ...(res.isError ? { isError: true } : {}),
+              }),
+            )
+            .catch(() => undefined)
+            .finally(() => {
+              inFlightLiveTools = Math.max(0, inFlightLiveTools - 1)
+              if (!settled) armSilence()
+            })
         } else if (chunk.type === 'usage') {
           armSilence()
           if (chunk.usage) cb.onUsage?.(chunk.usage)
@@ -304,7 +383,7 @@ export function createIpcTransport<S>(options: IpcTransportOptions<S>): AgentTra
         } else if (chunk.type === 'done') {
           settle()
           if (chunk.stopReason) cb.onStopReason?.(chunk.stopReason)
-          cb.onDone()
+          cb.onDone(chunk.acpNative ? { acpNative: true } : undefined)
         } else if (chunk.type === 'error') {
           if (!chunk.errorCode) {
             fail(chunk.error ?? options.unknownErrorText())
@@ -332,6 +411,7 @@ export function createIpcTransport<S>(options: IpcTransportOptions<S>): AgentTra
             system: request.system,
             messages: request.messages,
             tools: request.tools,
+            ...(request.interactive === true ? { interactive: true as const } : {}),
           }),
         ).catch((err: unknown) => {
           fail(err instanceof Error ? err.message : options.unknownErrorText())

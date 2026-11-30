@@ -73,6 +73,11 @@ export interface AgentRunners {
     },
     onEvent: (event: AgentSessionEvent) => void,
   ) => Promise<AgentSession>
+  /** Google Antigravity over ACP (Hanpan decision 0103); absent, it cannot start */
+  antigravity?: (
+    options: AgentSessionOptions & { meteredAccepted: boolean },
+    onEvent: (event: AgentSessionEvent) => void,
+  ) => Promise<AgentSession>
 }
 
 export interface AgentManagerDeps {
@@ -116,6 +121,8 @@ export function agentProtectedPaths(homeDir: string, userData: string): string[]
   return [
     join(homeDir, '.claude'),
     join(homeDir, '.codex'),
+    // Antigravity's sign-in and its own settings (Hanpan decision 0103)
+    join(homeDir, '.gemini'),
     join(homeDir, '.genoffice'),
     join(homeDir, '.ieumoffice'),
     userData,
@@ -207,11 +214,15 @@ export async function agentInstructions(
       'When the person asks to keep the work as a skill, or to make or change a skill, call propose_skill: the app shows them a card to check and save; never write skill files yourself. To install a skill from GitHub, call propose_skill_install with its address: the app shows the person a preview and they decide; never install skills with a command.',
     )
   }
-  // Claude Code finds the skills in the plugin it is given; Codex is told about them
-  if (provider === 'codex') lines.push(...codexSkillInstructions(skills))
-  // Claude Code runs with no project settings, so it does not read these files itself; Codex
-  // reads AGENTS.md on its own, so only CLAUDE.md is added for it
-  const files = provider === 'claude-code' ? PROJECT_NOTE_FILES : ['CLAUDE.md']
+  // Claude Code finds the skills in the plugin it is given; Codex and Antigravity are told about them
+  if (provider === 'codex' || provider === 'antigravity') {
+    lines.push(...codexSkillInstructions(skills))
+  }
+  // Claude Code and Antigravity (its own settings isolated) run with no project settings, so
+  // they do not read these files themselves; Codex reads AGENTS.md on its own, so only
+  // CLAUDE.md is added for it
+  const files =
+    provider === 'claude-code' || provider === 'antigravity' ? PROJECT_NOTE_FILES : ['CLAUDE.md']
   const notes: string[] = []
   for (const name of files) {
     try {
@@ -331,15 +342,22 @@ export function createAgentManager(deps: AgentManagerDeps): AgentManager {
         entry.session =
           request.provider === 'claude-code'
             ? await deps.runners.claude(options, onEvent)
-            : await deps.runners.codex(
-                {
-                  ...options,
-                  meteredAccepted: connection === 'metered',
-                  webSearch: request.codex?.webSearch ?? 'cached',
-                  network: request.codex?.network === true,
-                },
-                onEvent,
-              )
+            : request.provider === 'antigravity'
+              ? await (deps.runners.antigravity
+                  ? deps.runners.antigravity(
+                      { ...options, meteredAccepted: connection === 'metered' },
+                      onEvent,
+                    )
+                  : Promise.reject(new Error('Antigravity agent runner is not configured')))
+              : await deps.runners.codex(
+                  {
+                    ...options,
+                    meteredAccepted: connection === 'metered',
+                    webSearch: request.codex?.webSearch ?? 'cached',
+                    network: request.codex?.network === true,
+                  },
+                  onEvent,
+                )
         return {
           ok: true,
           sessionId: id,

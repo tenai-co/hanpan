@@ -77,7 +77,7 @@ export const en = {
   noticeSummary: 'Documents and chats go to Anthropic or OpenAI under your own account.',
   noticeMore: 'More',
   noticeSend:
-    'Document content and your conversation are sent to Anthropic or OpenAI under your own account. Each request also carries the name, title and description of every skill set to “AI decides”; skills in use, and skill files the AI reads, go along with them.',
+    'Document content and your conversation are sent to Anthropic, OpenAI, or Google under your own account. Each request also carries the name, title and description of every skill set to “AI decides”; skills in use, and skill files the AI reads, go along with them.',
   noticeTraining:
     'Whether that content is used to train AI is decided by your own account settings at that company.',
   noticeCodexHistory:
@@ -162,4 +162,9 @@ export const en = {
   browserPageDoneBody: 'You can close this tab and go back to the app.',
   browserPageFailedTitle: 'The connection was not made',
   browserPageFailedBody: 'Go back to the app and try again.',
+  guidePathAntigravityTitle: 'I use Google Antigravity',
+  guidePathAntigravityBody:
+    "Sign in to Google's Antigravity program with your Google account to use your Google AI plan.",
+  antigravityCardNote:
+    'Antigravity runs only on requests you type yourself (AI panels and Agent mode). Google allows this only for interactive use, in forum answers rather than in its terms; if Google judges it a violation, your Antigravity or Gemini CLI account can be suspended. Personal accounts may be used for training by default, and use beyond your plan can spend paid credits.',
 } satisfies Record<keyof typeof zh, string>

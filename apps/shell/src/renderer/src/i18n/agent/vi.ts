@@ -85,4 +85,7 @@ export const vi = {
   errNeedsUpdate: 'Chương trình quá cũ để dùng chế độ tác tử. Hãy cập nhật rồi thử lại.',
   errNotInstalled: 'Chương trình chưa được cài đặt.',
   errGeneric: 'Đã xảy ra lỗi. Hãy thử lại.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Chạy qua giao thức ACP chính thức của Antigravity, tách khỏi cài đặt ~/.gemini của bạn. Mỗi lệnh đều hỏi trước, dù chọn chế độ cấp quyền nào.',
 } satisfies Record<keyof typeof zh, string>

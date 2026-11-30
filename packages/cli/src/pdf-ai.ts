@@ -12,6 +12,7 @@
  */
 import {
   AiRunError,
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
   isSubscriptionProvider,
   maxOutputTokensOf,
   selectAiProvider,
@@ -88,7 +89,10 @@ export function resolvePdfAiRoute(
 ): PdfAiRoute {
   const feature = FEATURE[job]
   const blocked = headlessSubscriptionBlocked(settings, context)
-  const choice = selectAiProvider(settings, visibleStatuses(settings, context))
+  // the command line and MCP are not a person typing: never on Antigravity (Hanpan decision 0103)
+  const choice = selectAiProvider(settings, visibleStatuses(settings, context), {
+    subscriptions: AI_BATCH_SUBSCRIPTION_PROVIDERS,
+  })
   if (!choice.connected) {
     return {
       available: false,

@@ -5,6 +5,7 @@
  * cut input). Kept apart from sheets-main.ts so the rules are testable.
  */
 import {
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
   aiStreamErrorFields,
   isSubscriptionProvider,
   normalizeAiSettings,
@@ -45,7 +46,12 @@ export function aiSettingsFromStored(stored: unknown): AiSettings {
  */
 export function resolveAiRunTarget(stored: unknown, statuses: AiSubscriptionStatuses): AiRunTarget {
   const settings = aiSettingsFromStored(stored)
-  const choice = selectAiProvider(settings, statuses)
+  // this editor's own handlers (run when it is started on its own) have no live
+  // tool bridge for Antigravity: they choose among the other subscriptions only
+  // (Hanpan decision 0103); inside the app the shared handler serves the panels
+  const choice = selectAiProvider(settings, statuses, {
+    subscriptions: AI_BATCH_SUBSCRIPTION_PROVIDERS,
+  })
   if (choice.connected) {
     const config = settings.providers[choice.provider]
     if (config) return { ok: true, settings, provider: choice.provider, config }

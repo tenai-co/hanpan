@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { handOffBytes } from './byte-handoff'
+import type { AgentToolCall, AgentToolResult } from '@genoffice/agent-core'
 import {
   appendFileSync,
   existsSync,
@@ -106,6 +107,7 @@ import {
   AI_MEDIA_PROVIDERS,
   AI_SEARCH_PROVIDERS,
   activeCustomEndpoint,
+  closeAllAntigravityPanelSessions,
   inspectLocalModelForIpc,
   isAiOverloadedError,
   chatForProvider,
@@ -135,6 +137,10 @@ import {
   assertAiUnlocked,
 } from '@genoffice/ai-provider'
 import { listCodexModels, shutdownCodexAppServers } from '@genoffice/ai-provider/codex-app-server'
+import {
+  ACP_TOOL_RESULT_CHANNEL,
+  createAcpToolBroker,
+} from '@genoffice/electron-utils/acp-tool-channels'
 import { listCustomModelsForIpc } from '@genoffice/ai-provider/custom-models'
 import {
   ensureSubscriptionIpc,
@@ -4162,6 +4168,13 @@ export function registerAiIpc(): void {
     cancelLocalTestForIpc(input, event.sender.id),
   )
 
+  // Antigravity's own tool loop asks the tab that sent the request to run each
+  // editor tool; the result comes back here, bound to that tab and that stream
+  const acpToolBroker = createAcpToolBroker()
+  ipcMain.handle(ACP_TOOL_RESULT_CHANNEL, (event, raw: unknown) => {
+    acpToolBroker.resolve(event.sender.id, raw)
+  })
+
   ipcMain.handle('ai:stream', async (event, request: AiStreamRequest) => {
     // per-request settings get the same schema check as the persisted ones: a
     // compromised renderer could otherwise hand cliPath/baseUrl straight to
@@ -4171,8 +4184,12 @@ export function registerAiIpc(): void {
       if (!event.sender.isDestroyed()) event.sender.send('ai:stream-chunk', chunk)
     }
     // the selection decides, and nothing stands in for a provider that cannot run:
-    // the refusal names its cause so the renderer shows how to connect instead
-    const target = resolveAiRun(request.settings, sharedSubscriptionStatuses(), AI_RUN_TEXTS)
+    // the refusal names its cause so the renderer shows how to connect instead.
+    // Only a turn a person typed in an AI panel may run on Antigravity (decision 0103).
+    const interactive = request.interactive === true
+    const target = resolveAiRun(request.settings, sharedSubscriptionStatuses(), AI_RUN_TEXTS, {
+      interactive,
+    })
     if (!target.ok) {
       send({ requestId, type: 'error', ...target.refusal })
       return
@@ -4210,6 +4227,7 @@ export function registerAiIpc(): void {
     }
     try {
       let stopReason: string | undefined
+      let acpNative = false
       await streamForProvider(
         provider,
         config,
@@ -4232,6 +4250,34 @@ export function registerAiIpc(): void {
             answerStarted()
             out.push({ requestId, type: 'tool-call', toolCall })
           },
+          // the live tool bridge exists only for a person's panel turn: without
+          // it the provider layer refuses Antigravity outright
+          ...(interactive
+            ? {
+                onAcpToolCall: async (toolCall: AgentToolCall): Promise<AgentToolResult> => {
+                  answerStarted()
+                  const callId = globalThis.crypto.randomUUID()
+                  const pending = acpToolBroker.waitForResult({
+                    senderId: event.sender.id,
+                    requestId,
+                    callId,
+                    signal: controller.signal,
+                  })
+                  out.flush()
+                  send({ requestId, type: 'acp-tool-call', callId, toolCall })
+                  const result = await pending
+                  return {
+                    id: toolCall.id,
+                    name: toolCall.name,
+                    output: result.output,
+                    ...(result.isError ? { isError: true } : {}),
+                  }
+                },
+                onAcpNativeDone: () => {
+                  acpNative = true
+                },
+              }
+            : {}),
           onActivity: () => {
             // Headers are not an answer: a local server may send them while it is
             // still loading the model. Keep pinging until the first real chunk.
@@ -4245,7 +4291,7 @@ export function registerAiIpc(): void {
         },
         localTimeoutMs === undefined ? undefined : { timeoutMs: localTimeoutMs },
       )
-      out.push({ requestId, type: 'done', stopReason })
+      out.push({ requestId, type: 'done', stopReason, ...(acpNative ? { acpNative: true } : {}) })
     } catch (err) {
       if (controller.signal.aborted) {
         out.push({ requestId, type: 'done' })
@@ -4253,6 +4299,8 @@ export function registerAiIpc(): void {
         out.push(aiStreamErrorChunk(requestId, err))
       }
     } finally {
+      // a live tool still waiting for this stream's tab is answered "cancelled"
+      acpToolBroker.cancelRequest(requestId)
       // success, error and cancel all leave through here: the timer never survives the turn
       keepalive?.stop()
       out.flush()
@@ -6931,6 +6979,9 @@ export function startDocsStandalone(): void {
   // No subscription CLI this app started outlives it. app.exit() and
   // process.exit() skip will-quit, and 'exit' is the one event every such way
   // out still emits (the shell hooks the same two for its own process).
-  app.on('will-quit', () => shutdownSubscriptionChildren())
+  app.on('will-quit', () => {
+    void closeAllAntigravityPanelSessions()
+    shutdownSubscriptionChildren()
+  })
   process.on('exit', () => shutdownSubscriptionChildren())
 }

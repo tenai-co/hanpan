@@ -251,9 +251,11 @@ describe('AiPanel agent run lifecycle (slides)', () => {
 
     expect(readAttachmentImage).toHaveBeenCalledWith('/tmp/good.png')
     expect(readAttachmentImage).toHaveBeenCalledWith('/tmp/bad.png')
-    expect(agentHarness.run).toHaveBeenCalledWith('Polish this slide', [
-      { base64: 'AAAA', mime: 'image/png' },
-    ])
+    expect(agentHarness.run).toHaveBeenCalledWith(
+      'Polish this slide',
+      [{ base64: 'AAAA', mime: 'image/png' }],
+      { interactive: true },
+    )
   })
 })
 
@@ -348,7 +350,7 @@ describe('AiPanel subscription gate (slides)', () => {
     await flushEffects()
 
     expect(agentHarness.run).toHaveBeenCalledTimes(1)
-    expect(agentHarness.run).toHaveBeenCalledWith('Polish this slide', [])
+    expect(agentHarness.run).toHaveBeenCalledWith('Polish this slide', [], { interactive: true })
     expect(container.querySelector('.ai-sub-prompt')).toBeNull()
   })
 
@@ -373,7 +375,7 @@ describe('AiPanel subscription gate (slides)', () => {
       expect.objectContaining({ provider: 'auto', subscriptionNoticeSeen: true }),
     )
     expect(agentHarness.run).toHaveBeenCalledTimes(1)
-    expect(agentHarness.run).toHaveBeenCalledWith('Polish this slide', [])
+    expect(agentHarness.run).toHaveBeenCalledWith('Polish this slide', [], { interactive: true })
     expect(container.querySelector('.ai-sub-first')).toBeNull()
   })
 
@@ -427,7 +429,7 @@ describe('AiPanel subscription gate (slides)', () => {
     await emit(statusMap('signed-out', 'ready'))
     await flushEffects()
     expect(agentHarness.run).toHaveBeenCalledTimes(1)
-    expect(agentHarness.run).toHaveBeenCalledWith('Make it shorter', [])
+    expect(agentHarness.run).toHaveBeenCalledWith('Make it shorter', [], { interactive: true })
     expect(composer(container).value).toBe('')
   })
 
@@ -501,6 +503,7 @@ describe('AiPanel subscription gate (slides)', () => {
     expect(agentHarness.run.mock.calls[0]).toEqual([
       'Polish this slide',
       [{ base64: 'AAAA', mime: 'image/png' }],
+      { interactive: true },
     ])
 
     // a second message typed while the reply runs waits in the queue
@@ -534,6 +537,7 @@ describe('AiPanel subscription gate (slides)', () => {
     expect(agentHarness.run.mock.calls[1]).toEqual([
       'Polish this slide',
       [{ base64: 'AAAA', mime: 'image/png' }],
+      { interactive: true },
     ])
     expect(container.querySelector('.ai-queue-strip')!.getAttribute('data-paused')).toBe('true')
   })

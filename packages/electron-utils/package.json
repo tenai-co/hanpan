@@ -7,6 +7,8 @@
   "description": "Shared helpers for the Electron main processes (no Electron dependency, pure TS)",
   "exports": {
     ".": "./src/index.ts",
+    "./acp-tool-bridge": "./src/acp-tool-bridge.ts",
+    "./acp-tool-channels": "./src/acp-tool-channels.ts",
     "./abort-on-destroyed": "./src/abort-on-destroyed.ts",
     "./atomic-write": "./src/atomic-write.ts",
     "./document-printer": "./src/document-printer.ts",

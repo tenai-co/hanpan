@@ -576,6 +576,8 @@ export function AiPanel({ host, filePath, onCollapse }: AiPanelProps): ReactElem
   const loopRef = useRef<AgentLoop | null>(null)
   if (!loopRef.current) {
     loopRef.current = new AgentLoop({
+      // a person types here: the run's turns may use Antigravity (Hanpan decision 0103)
+      interactive: true,
       transport: transportRef.current,
       // a local model that reported no tool support answers in text only
       toolsAllowed: () =>
