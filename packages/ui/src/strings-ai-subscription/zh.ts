@@ -67,7 +67,7 @@ export const zh = {
   noticeSummary: '文档和对话会以你自己的账户发送给 Anthropic 或 OpenAI。',
   noticeMore: '详细信息',
   noticeSend:
-    '文档内容和对话会以你本人的账户发送给 Anthropic 或 OpenAI。每次请求也会附上设为“自动使用”的每个技能的名称、标题和说明；使用的技能内容和 AI 读取的技能文件也会一并发送。',
+    '文档内容和对话会以你本人的账户发送给 Anthropic、OpenAI 或 Google。每次请求也会附上设为“自动使用”的每个技能的名称、标题和说明；使用的技能内容和 AI 读取的技能文件也会一并发送。',
   noticeTraining: '这些内容是否用于 AI 训练，取决于你在该公司账户中的设置。',
   noticeCodexHistory:
     '本应用会关闭 Codex 的对话历史保存，但 Codex 仍可能在这台电脑上保留自己的诊断日志。',
@@ -143,4 +143,9 @@ export const zh = {
   browserPageDoneBody: '可以关闭此标签页并返回应用。',
   browserPageFailedTitle: '未能完成连接',
   browserPageFailedBody: '请返回应用后重试。',
+  guidePathAntigravityTitle: '我在用 Google Antigravity',
+  guidePathAntigravityBody:
+    '使用 Google 账号登录 Google 的 Antigravity 程序，即可使用您的 Google AI 方案。',
+  antigravityCardNote:
+    'Antigravity 只用于你亲自输入的请求（AI 面板和代理模式）。Google 仅在论坛回答中表示允许交互式使用，并未写入条款；如果 Google 认定为违规，你的 Antigravity 或 Gemini CLI 账户可能被停用。个人账户默认可能被用于训练，超出套餐的使用可能消耗付费额度。',
 }

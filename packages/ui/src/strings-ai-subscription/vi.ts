@@ -82,7 +82,7 @@ export const vi = {
     'Tài liệu và cuộc trò chuyện được gửi tới Anthropic hoặc OpenAI bằng tài khoản của bạn.',
   noticeMore: 'Chi tiết',
   noticeSend:
-    'Nội dung tài liệu và cuộc trò chuyện được gửi đến Anthropic hoặc OpenAI bằng chính tài khoản của bạn. Mỗi yêu cầu còn kèm tên, tiêu đề và mô tả của mọi kỹ năng đặt ở "AI tự quyết định"; kỹ năng đang dùng và các tệp kỹ năng mà AI đọc cũng được gửi kèm.',
+    'Nội dung tài liệu và cuộc trò chuyện được gửi đến Anthropic, OpenAI hoặc Google bằng chính tài khoản của bạn. Mỗi yêu cầu còn kèm tên, tiêu đề và mô tả của mọi kỹ năng đặt ở "AI tự quyết định"; kỹ năng đang dùng và các tệp kỹ năng mà AI đọc cũng được gửi kèm.',
   noticeTraining:
     'Nội dung đó có được dùng để huấn luyện AI hay không tùy thuộc vào cài đặt tài khoản của bạn tại công ty đó.',
   noticeCodexHistory:
@@ -167,4 +167,9 @@ export const vi = {
   browserPageDoneBody: 'Bạn có thể đóng thẻ này và quay lại ứng dụng.',
   browserPageFailedTitle: 'Không kết nối được',
   browserPageFailedBody: 'Hãy quay lại ứng dụng và thử lại.',
+  guidePathAntigravityTitle: 'Tôi dùng Google Antigravity',
+  guidePathAntigravityBody:
+    'Đăng nhập vào chương trình Antigravity của Google bằng tài khoản Google để dùng gói Google AI của bạn.',
+  antigravityCardNote:
+    'Antigravity chỉ dùng cho các yêu cầu bạn tự gõ (bảng AI và chế độ tác tử). Google chỉ cho phép việc này khi dùng tương tác, qua câu trả lời trên diễn đàn chứ không ghi trong điều khoản; nếu Google coi đó là vi phạm, tài khoản Antigravity hoặc Gemini CLI của bạn có thể bị đình chỉ. Tài khoản cá nhân có thể được dùng để huấn luyện theo mặc định, và việc dùng vượt gói có thể tiêu tốn tín dụng trả phí.',
 } satisfies Record<keyof typeof zh, string>

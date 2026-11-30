@@ -86,7 +86,7 @@ export const fr = {
     'Les documents et conversations sont envoyés à Anthropic ou OpenAI avec votre propre compte.',
   noticeMore: 'Détails',
   noticeSend:
-    'Le contenu du document et votre conversation sont envoyés à Anthropic ou à OpenAI sous votre propre compte. Chaque requête contient aussi le nom, le titre et la description de chaque compétence réglée sur « L’IA décide » ; les compétences utilisées et les fichiers de compétence lus par l’IA sont envoyés avec eux.',
+    'Le contenu du document et votre conversation sont envoyés à Anthropic, OpenAI ou Google sous votre propre compte. Chaque requête contient aussi le nom, le titre et la description de chaque compétence réglée sur « L’IA décide » ; les compétences utilisées et les fichiers de compétence lus par l’IA sont envoyés avec eux.',
   noticeTraining:
     'L’utilisation de ce contenu pour entraîner l’IA dépend des paramètres de votre propre compte auprès de cette société.',
   noticeCodexHistory:
@@ -172,4 +172,9 @@ export const fr = {
   browserPageDoneBody: "Vous pouvez fermer cet onglet et revenir à l'application.",
   browserPageFailedTitle: "La connexion n'a pas abouti",
   browserPageFailedBody: "Revenez à l'application et réessayez.",
+  guidePathAntigravityTitle: 'J’utilise Google Antigravity',
+  guidePathAntigravityBody:
+    'Connectez-vous au programme Antigravity de Google avec votre compte Google pour utiliser votre offre Google AI.',
+  antigravityCardNote:
+    'Antigravity ne sert qu’aux demandes que vous saisissez vous-même (panneaux d’IA et mode agent). Google ne l’autorise que pour un usage interactif, dans des réponses de forum et non dans ses conditions ; si Google y voit une infraction, votre compte Antigravity ou Gemini CLI peut être suspendu. Les comptes personnels peuvent servir à l’entraînement par défaut, et l’usage au-delà de votre forfait peut consommer des crédits payants.',
 } satisfies Record<keyof typeof zh, string>

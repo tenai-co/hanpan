@@ -78,7 +78,7 @@ export const cs = {
   noticeSummary: 'Dokumenty a konverzace se odesílají do Anthropic nebo OpenAI pod vaším účtem.',
   noticeMore: 'Podrobnosti',
   noticeSend:
-    'Obsah dokumentu a konverzace se odesílají společnosti Anthropic nebo OpenAI pod vaším vlastním účtem. Každý požadavek nese také název, nadpis a popis každé dovednosti s nastavením „Rozhoduje AI“; odesílají se také použité dovednosti a soubory dovedností, které AI přečte.',
+    'Obsah dokumentu a konverzace se odesílají společnosti Anthropic, OpenAI nebo Google pod vaším vlastním účtem. Každý požadavek nese také název, nadpis a popis každé dovednosti s nastavením „Rozhoduje AI“; odesílají se také použité dovednosti a soubory dovedností, které AI přečte.',
   noticeTraining:
     'Zda se tento obsah použije k trénování AI, určuje nastavení vašeho účtu u dané společnosti.',
   noticeCodexHistory:
@@ -163,4 +163,9 @@ export const cs = {
   browserPageDoneBody: 'Tuto kartu můžete zavřít a vrátit se do aplikace.',
   browserPageFailedTitle: 'Připojení se nezdařilo',
   browserPageFailedBody: 'Vraťte se do aplikace a zkuste to znovu.',
+  guidePathAntigravityTitle: 'Používám Google Antigravity',
+  guidePathAntigravityBody:
+    'Přihlaste se účtem Google do programu Antigravity od Googlu a využívejte svůj tarif Google AI.',
+  antigravityCardNote:
+    'Antigravity se používá jen pro požadavky, které napíšete sami (panely AI a režim agenta). Google to povoluje jen pro interaktivní použití, a to v odpovědích na fóru, ne v podmínkách; pokud to Google vyhodnotí jako porušení, může být váš účet Antigravity nebo Gemini CLI pozastaven. Osobní účty mohou být ve výchozím stavu použity k trénování a použití nad rámec plánu může čerpat placené kredity.',
 } satisfies Record<keyof typeof zh, string>

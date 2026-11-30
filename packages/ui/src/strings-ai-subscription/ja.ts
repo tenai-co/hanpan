@@ -81,7 +81,7 @@ export const ja = {
   noticeSummary: '文書と会話はご自身のアカウントで Anthropic または OpenAI に送信されます。',
   noticeMore: '詳細',
   noticeSend:
-    '文書の内容と会話は、ご自身のアカウントで Anthropic または OpenAI に送信されます。リクエストごとに「AI に任せる」にしたスキルの名前・タイトル・説明も送られ、使うスキルの内容と、AI が読んだスキルのファイルも一緒に送信されます。',
+    '文書の内容と会話は、ご自身のアカウントで Anthropic、OpenAI、または Google に送信されます。リクエストごとに「AI に任せる」にしたスキルの名前・タイトル・説明も送られ、使うスキルの内容と、AI が読んだスキルのファイルも一緒に送信されます。',
   noticeTraining:
     'その内容が AI の学習に使われるかどうかは、その会社でのご自身のアカウント設定によって決まります。',
   noticeCodexHistory:
@@ -167,4 +167,9 @@ export const ja = {
   browserPageDoneBody: 'このタブを閉じてアプリに戻ってください。',
   browserPageFailedTitle: '接続できませんでした',
   browserPageFailedBody: 'アプリに戻ってもう一度お試しください。',
+  guidePathAntigravityTitle: 'Google Antigravity を使っています',
+  guidePathAntigravityBody:
+    'Google アカウントで Google の Antigravity プログラムにサインインし、Google AI プランを使います。',
+  antigravityCardNote:
+    'Antigravity は、ご自身で入力した依頼（AI パネルとエージェントモード）にだけ使います。Google は対話的な利用だけを認めるとフォーラムの回答で示しただけで、規約には書いていません。Google が違反と判断すると、Antigravity・Gemini CLI のアカウントが停止されることがあります。個人アカウントは既定で学習に使われることがあり、プランの上限を超えた利用には有料クレジットが使われることがあります。',
 } satisfies Record<keyof typeof zh, string>

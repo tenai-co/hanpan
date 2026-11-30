@@ -83,7 +83,7 @@ export const ms = {
     'Dokumen dan perbualan dihantar ke Anthropic atau OpenAI dengan akaun anda sendiri.',
   noticeMore: 'Butiran',
   noticeSend:
-    'Kandungan dokumen dan perbualan anda dihantar kepada Anthropic atau OpenAI di bawah akaun anda sendiri. Setiap permintaan juga membawa nama, tajuk dan penerangan setiap kemahiran yang ditetapkan kepada "AI tentukan"; kemahiran yang digunakan dan fail kemahiran yang dibaca oleh AI turut dihantar.',
+    'Kandungan dokumen dan perbualan anda dihantar kepada Anthropic, OpenAI atau Google di bawah akaun anda sendiri. Setiap permintaan juga membawa nama, tajuk dan penerangan setiap kemahiran yang ditetapkan kepada "AI tentukan"; kemahiran yang digunakan dan fail kemahiran yang dibaca oleh AI turut dihantar.',
   noticeTraining:
     'Sama ada kandungan itu digunakan untuk melatih AI ditentukan oleh tetapan akaun anda sendiri di syarikat tersebut.',
   noticeCodexHistory:
@@ -169,4 +169,9 @@ export const ms = {
   browserPageDoneBody: 'Anda boleh menutup tab ini dan kembali ke aplikasi.',
   browserPageFailedTitle: 'Sambungan tidak berjaya',
   browserPageFailedBody: 'Kembali ke aplikasi dan cuba lagi.',
+  guidePathAntigravityTitle: 'Saya guna Google Antigravity',
+  guidePathAntigravityBody:
+    'Log masuk ke program Antigravity daripada Google dengan akaun Google anda untuk menggunakan pelan Google AI anda.',
+  antigravityCardNote:
+    'Antigravity hanya digunakan untuk permintaan yang anda taip sendiri (panel AI dan mod Ejen). Google hanya membenarkannya untuk penggunaan interaktif, dalam jawapan forum dan bukan dalam termanya; jika Google menganggapnya pelanggaran, akaun Antigravity atau Gemini CLI anda boleh digantung. Akaun peribadi mungkin digunakan untuk latihan secara lalai, dan penggunaan melebihi pelan anda boleh menggunakan kredit berbayar.',
 } satisfies Record<keyof typeof zh, string>

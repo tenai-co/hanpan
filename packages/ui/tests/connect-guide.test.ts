@@ -5,6 +5,7 @@ import type {
   AiSubscriptionStatus,
 } from '@genoffice/ai-provider'
 import {
+  AI_CONNECT_PATHS,
   aiConnectAlternatePath,
   aiConnectGuideView,
   aiConnectInfoText,
@@ -136,6 +137,7 @@ describe('aiConnectInfoText', () => {
         'claude-code: state=signed-out version=2.1.250 signing-in=browser',
         'chatgpt: state=signed-out',
         'codex: state=checking',
+        'antigravity: state=signed-out',
         'platform: Win32',
         'app: Mozilla/5.0 (Windows NT 10.0) Electron/38',
       ].join('\n'),
@@ -156,7 +158,18 @@ describe('aiConnectInfoText', () => {
         'claude-code: state=ready',
         'chatgpt: state=signed-out',
         'codex: state=error error=failed',
+        'antigravity: state=signed-out',
       ].join('\n'),
     )
+  })
+})
+
+describe('Antigravity on the connect guide and prompt (Hanpan decision 0103)', () => {
+  it('is not one of the answers: it is connected deliberately in Settings', () => {
+    expect(AI_CONNECT_PATHS).not.toContain('antigravity')
+    expect(aiConnectPathText('antigravity')).toEqual({
+      titleKey: 'guidePathAntigravityTitle',
+      bodyKey: 'guidePathAntigravityBody',
+    })
   })
 })

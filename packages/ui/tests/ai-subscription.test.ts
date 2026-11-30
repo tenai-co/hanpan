@@ -10,6 +10,7 @@ import {
   type AiSubscriptionUsage,
 } from '@genoffice/ai-provider'
 import { LANGS } from '@genoffice/i18n'
+import { aiSubscriptionText } from '../src/strings-ai-subscription'
 import {
   AI_BLOCKED_RUN_KINDS,
   AI_SUBSCRIPTION_INSTALL_HELP_URLS,
@@ -535,6 +536,7 @@ describe('aiConnectPromptView', () => {
     expect(aiConnectPromptView(selectAiProvider(defaultAiSettings(), {}))).toEqual({
       titleKey: 'connectTitle',
       bodyKey: 'connectBody',
+      // Antigravity is connected in Settings → AI, not offered here (Hanpan decision 0103)
       providers: ['claude-code', 'chatgpt', 'codex'],
       settings: false,
       // with nothing connected, the free connections are the other way in
@@ -848,5 +850,27 @@ describe('subscription usage', () => {
     expect(aiSubscriptionUsageLabel('en', usage('codex', 'seven_day', 0.9))).toBe(
       'Codex · 7-day limit',
     )
+  })
+})
+
+describe('the Antigravity card (Hanpan decision 0103)', () => {
+  it('says where it runs and what the Google rules mean, on the Settings card only', () => {
+    for (const state of ['ready', 'signed-out', 'not-installed', 'metered'] as const) {
+      expect(
+        aiSubscriptionCardView(status('antigravity', state), {
+          account: true,
+          accountActions: true,
+        }).noteKeys,
+      ).toContain('antigravityCardNote')
+    }
+    expect(aiSubscriptionCardView(status('antigravity', 'ready')).noteKeys).not.toContain(
+      'antigravityCardNote',
+    )
+  })
+
+  it('has the note in every language', () => {
+    for (const lang of LANGS) {
+      expect(aiSubscriptionText(lang, 'antigravityCardNote').length).toBeGreaterThan(40)
+    }
   })
 })

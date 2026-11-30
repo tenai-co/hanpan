@@ -83,7 +83,7 @@ export const nl = {
   noticeSummary: 'Documenten en chats gaan met uw eigen account naar Anthropic of OpenAI.',
   noticeMore: 'Details',
   noticeSend:
-    'De inhoud van het document en je gesprek worden onder je eigen account naar Anthropic of OpenAI verzonden. Elk verzoek bevat ook de naam, titel en beschrijving van elke vaardigheid die op ‘AI beslist’ staat; gebruikte vaardigheden en vaardigheidsbestanden die de AI leest, worden ook verzonden.',
+    'De inhoud van het document en je gesprek worden onder je eigen account naar Anthropic, OpenAI of Google verzonden. Elk verzoek bevat ook de naam, titel en beschrijving van elke vaardigheid die op ‘AI beslist’ staat; gebruikte vaardigheden en vaardigheidsbestanden die de AI leest, worden ook verzonden.',
   noticeTraining:
     'Of die inhoud wordt gebruikt om AI te trainen, wordt bepaald door de instellingen van je eigen account bij dat bedrijf.',
   noticeCodexHistory:
@@ -169,4 +169,9 @@ export const nl = {
   browserPageDoneBody: 'Je kunt dit tabblad sluiten en teruggaan naar de app.',
   browserPageFailedTitle: 'De verbinding is niet gelukt',
   browserPageFailedBody: 'Ga terug naar de app en probeer het opnieuw.',
+  guidePathAntigravityTitle: 'Ik gebruik Google Antigravity',
+  guidePathAntigravityBody:
+    'Log met je Google-account in bij het Antigravity-programma van Google om je Google AI-abonnement te gebruiken.',
+  antigravityCardNote:
+    'Antigravity wordt alleen gebruikt voor verzoeken die je zelf typt (AI-panelen en agentmodus). Google staat dit alleen toe voor interactief gebruik, in antwoorden op het forum en niet in de voorwaarden; als Google het als een overtreding ziet, kan je Antigravity- of Gemini CLI-account worden geschorst. Persoonlijke accounts kunnen standaard voor training worden gebruikt, en gebruik boven je abonnement kan betaalde tegoeden verbruiken.',
 } satisfies Record<keyof typeof zh, string>

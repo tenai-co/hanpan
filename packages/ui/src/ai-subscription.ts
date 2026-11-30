@@ -7,6 +7,7 @@
  */
 import {
   AI_PROVIDERS,
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
   AI_SUBSCRIPTION_PROVIDERS,
   SUBSCRIPTION_CHATGPT_USAGE_URL,
   isSubscriptionProvider,
@@ -35,12 +36,14 @@ const SUBSCRIPTION_NAMES: Record<AiSubscriptionProviderId, string> = {
   'claude-code': 'Claude',
   codex: 'Codex',
   chatgpt: 'ChatGPT',
+  antigravity: 'Antigravity',
 }
 
 const SUBSCRIPTION_VENDORS: Record<AiSubscriptionProviderId, string> = {
   'claude-code': 'Anthropic',
   codex: 'OpenAI',
   chatgpt: 'OpenAI',
+  antigravity: 'Google',
 }
 
 /**
@@ -52,6 +55,7 @@ export const AI_SUBSCRIPTION_INSTALL_HELP_URLS: Record<AiSubscriptionProviderId,
   'claude-code': 'https://code.claude.com/docs/en/setup',
   codex: 'https://developers.openai.com/codex/cli',
   chatgpt: SUBSCRIPTION_CHATGPT_USAGE_URL,
+  antigravity: 'https://antigravity.google/docs/install?tab=cli',
 }
 
 /** Usage at or above this share of a window is shown; below it the panel stays quiet */
@@ -213,6 +217,19 @@ const STATUS_ERROR_KEYS: Record<SubscriptionStatusErrorKind, AiSubscriptionStrin
 export function aiSubscriptionCardView(
   status: AiSubscriptionStatus,
   options: AiSubscriptionCardOptions = {},
+): AiSubscriptionCardView {
+  const view = cardViewOf(status, options)
+  // The Settings card of Antigravity always says where it runs and what Google's
+  // rules mean for the account (Hanpan decision 0103)
+  if (status.provider === 'antigravity' && (options.account || options.accountActions)) {
+    return { ...view, noteKeys: [...view.noteKeys, 'antigravityCardNote'] }
+  }
+  return view
+}
+
+function cardViewOf(
+  status: AiSubscriptionStatus,
+  options: AiSubscriptionCardOptions,
 ): AiSubscriptionCardView {
   // ChatGPT reached directly has no program: no install, no update, no window of its own
   if (status.provider === 'chatgpt') return chatGptCardView(status, options)
@@ -514,7 +531,8 @@ export function aiConnectPromptView(choice: AiProviderChoice): AiConnectPromptVi
     return {
       titleKey: 'connectTitle',
       bodyKey: 'connectBody',
-      providers: AI_SUBSCRIPTION_PROVIDERS,
+      // Antigravity is connected deliberately in Settings → AI (Hanpan decision 0103)
+      providers: AI_BATCH_SUBSCRIPTION_PROVIDERS,
       settings: false,
       free: true,
     }
