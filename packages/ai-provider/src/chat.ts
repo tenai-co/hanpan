@@ -41,6 +41,13 @@ export async function chatForProvider(
         return chatClaudeCodeCli(wd, config, system, user)
       case 'chatgpt-responses':
         return chatChatGpt(config, system, user, wd.signal)
+      case 'antigravity-acp':
+        // Google allows the Antigravity login only for interactive use: a one-shot
+        // call is app-initiated and never runs on it (Hanpan decision 0103)
+        return Promise.resolve({
+          ok: false as const,
+          error: 'Antigravity runs only in an AI panel a person types in, not for one-shot calls',
+        })
       case 'anthropic':
         return chatAnthropic(wd, config, system, user, endpoint.baseUrl)
       case 'gemini':

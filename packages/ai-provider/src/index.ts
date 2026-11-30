@@ -41,6 +41,7 @@ export type {
   AiVideoAnalysisProviderSelection,
 } from './types'
 export {
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
   AI_SUBSCRIPTION_PROVIDERS,
   accountDefaultProvider,
   isKeyProviderConfigured,
@@ -50,7 +51,11 @@ export {
   subscriptionConnection,
   subscriptionStateOf,
 } from './provider-selection'
-export type { AiNotConnectedReason, AiProviderChoice } from './provider-selection'
+export type {
+  AiNotConnectedReason,
+  AiProviderChoice,
+  SelectAiProviderOptions,
+} from './provider-selection'
 export {
   DEFAULT_AI_ANALYSIS_PROVIDER,
   DEFAULT_AI_IMAGE_PROVIDER,
@@ -248,6 +253,12 @@ export { freeLimitOf } from './free-ai'
 export type { FreeAiConnectResult, FreeAiProviderId, FreeAiQuota } from './free-ai'
 export { parseOutputCapRejection } from './output-cap'
 export { AiCreditsError, sseLines, streamForProvider } from './stream'
+export {
+  PANEL_MCP_SERVER_NAME,
+  closeAllAntigravityPanelSessions,
+  matchPanelMcpTool,
+  streamAntigravityPanel,
+} from './antigravity-panel'
 export type { StreamCallbacks, StreamForProviderOptions } from './stream'
 export {
   AI_CHAT_RESPONSE_TIMEOUT_MS,

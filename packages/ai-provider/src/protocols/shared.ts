@@ -1,4 +1,4 @@
-import type { AgentToolCall } from '@genoffice/agent-core'
+import type { AgentToolCall, AgentToolResult } from '@genoffice/agent-core'
 import type { AiSubscriptionUsage, AiTokenUsage } from '../types'
 
 // ---- endpoint URL composition ----
@@ -268,6 +268,17 @@ export interface StreamCallbacks {
   onActivity?: () => void
   /** Stable renderer transport id for providers with native sessions. */
   sessionId?: string
+  /**
+   * Live tool executor for ACP-native providers (Google Antigravity): the ACP
+   * agent runs its own tool loop and calls editor tools over loopback MCP; this
+   * runs each call in the renderer that sent the request.
+   */
+  onAcpToolCall?: (call: AgentToolCall) => Promise<AgentToolResult>
+  /**
+   * Given only by an AI panel a person types in: marks the ACP-native run as
+   * complete. Its absence is what keeps Antigravity off every other path.
+   */
+  onAcpNativeDone?: () => void
   signal: AbortSignal
 }
 

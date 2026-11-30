@@ -40,3 +40,13 @@ export {
 } from './agent-session/codex'
 export * from './agent-session/codex-sandbox-probe'
 export * from './agent-session/skills'
+export {
+  antigravityAgentAction,
+  antigravityAgentMcpServers,
+  antigravityPolicyVerdict,
+  antigravitySessionSettings,
+  isAntigravityAppMcpTool,
+  startAntigravityAgentSession,
+  type AntigravityAgentDeps,
+  type AntigravityAgentSessionOptions,
+} from './agent-session/antigravity'

@@ -9,7 +9,11 @@
  * API-key providers and metered CLI logins run only when the user selected
  * them, and a selected provider that cannot run is reported, never replaced.
  */
-import { AI_PROVIDERS, AI_SUBSCRIPTION_PROVIDERS } from './providers'
+import {
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
+  AI_PROVIDERS,
+  AI_SUBSCRIPTION_PROVIDERS,
+} from './providers'
 import type {
   AiProviderId,
   AiProviderSelection,
@@ -20,7 +24,7 @@ import type {
   AiSubscriptionStatuses,
 } from './types'
 
-export { AI_SUBSCRIPTION_PROVIDERS } from './providers'
+export { AI_BATCH_SUBSCRIPTION_PROVIDERS, AI_SUBSCRIPTION_PROVIDERS } from './providers'
 
 /** Why no provider can run; `no-subscription` is the `auto` case, the rest name the selected provider */
 export type AiNotConnectedReason =
@@ -114,7 +118,11 @@ export function subscriptionStateOf(
   statuses: AiSubscriptionStatuses,
   id: AiSubscriptionProviderId,
 ): AiSubscriptionStatus['state'] {
-  return statuses[id]?.state ?? (id === 'chatgpt' ? 'signed-out' : 'checking')
+  // Antigravity is newer than the status answers of older mains and the command
+  // line, which never check it: a missing status there is signed out too
+  return (
+    statuses[id]?.state ?? (id === 'chatgpt' || id === 'antigravity' ? 'signed-out' : 'checking')
+  )
 }
 
 const SUBSCRIPTION_BLOCKERS: Record<
@@ -140,14 +148,27 @@ const SUBSCRIPTION_BLOCKERS: Record<
  *   accepted metered login, a configured key provider) and is reported as not
  *   connected otherwise. There is no fallback from an explicit selection.
  */
+export interface SelectAiProviderOptions {
+  /**
+   * The subscription providers this request may use. The default is every one
+   * (`AI_SUBSCRIPTION_PROVIDERS`), for what an AI panel shows and runs when a
+   * person types. App-initiated, automatic and batch callers pass
+   * `AI_BATCH_SUBSCRIPTION_PROVIDERS` (no Antigravity, Hanpan decision 0103).
+   */
+  readonly subscriptions?: readonly AiSubscriptionProviderId[] | undefined
+}
+
 export function selectAiProvider(
   settings: Pick<AiSettings, 'provider' | 'providers' | 'meteredAccepted'>,
   statuses: AiSubscriptionStatuses,
+  options?: SelectAiProviderOptions,
 ): AiProviderChoice {
+  const allowed = options?.subscriptions ?? AI_SUBSCRIPTION_PROVIDERS
   const selection = providerSelectionOf(settings)
   if (selection === 'auto') {
     let ready: AiSubscriptionProviderId | undefined
     for (const id of AI_SUBSCRIPTION_PROVIDERS) {
+      if (!allowed.includes(id)) continue
       const state = subscriptionStateOf(statuses, id)
       if (state === 'ready') ready = id
       if (state === 'ready' || state === 'checking') break
@@ -172,6 +193,17 @@ export function selectAiProvider(
           errorKind: 'not-connected',
         }
   }
+  // a selected subscription this request may not use is not connected for it;
+  // nothing stands in for it (no fallback from an explicit selection)
+  if (!allowed.includes(selection)) {
+    return {
+      connected: false,
+      selection,
+      provider: selection,
+      reason: 'no-subscription',
+      errorKind: 'not-connected',
+    }
+  }
   const status = statuses[selection]
   const connection = subscriptionConnection(settings, status)
   if (connection) {
@@ -192,6 +224,8 @@ export function selectAiProvider(
  * Hanpan: the account a default AI should run on, read the same for every
  * editor — a subscription `auto` would land on (Claude Code, then ChatGPT,
  * then Codex, as `auto` orders them), else a key provider the user filled in.
+ * Antigravity is never picked as a default: it is not usable by the automatic
+ * features, so only a person's own choice selects it (Hanpan decision 0103).
  * A server entry (`custom`) is never an account: the PC model lives there.
  * `checking` while a subscription check that would decide has not answered,
  * null when nothing is signed in. The selection itself is not read: the
@@ -201,9 +235,13 @@ export function accountDefaultProvider(
   settings: Pick<AiSettings, 'providers' | 'meteredAccepted'>,
   statuses: AiSubscriptionStatuses,
 ): AiProviderId | 'checking' | null {
-  const auto = selectAiProvider({ ...settings, provider: 'auto' }, statuses)
+  const auto = selectAiProvider({ ...settings, provider: 'auto' }, statuses, {
+    subscriptions: AI_BATCH_SUBSCRIPTION_PROVIDERS,
+  })
   if (auto.connected) return auto.provider
-  if (AI_SUBSCRIPTION_PROVIDERS.some((id) => subscriptionStateOf(statuses, id) === 'checking')) {
+  if (
+    AI_BATCH_SUBSCRIPTION_PROVIDERS.some((id) => subscriptionStateOf(statuses, id) === 'checking')
+  ) {
     return 'checking'
   }
   const key = AI_PROVIDERS.find(

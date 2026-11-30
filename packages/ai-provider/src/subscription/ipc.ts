@@ -142,11 +142,22 @@ export function registerSubscriptionIpc(
     // A check of its own time: one already under way may have asked before the logout ended.
     [SUBSCRIPTION_IPC_CHANNELS.logout]: (event, payload) =>
       launch(async (provider) => {
+        let result: SubscriptionLaunchResult = { ok: false, reason: 'failed' }
         try {
-          return await deps.launchLogout(provider)
+          result = await deps.launchLogout(provider)
         } finally {
-          await service.check([provider], { fresh: true }).catch(() => undefined)
+          const statuses = await service.check([provider], { fresh: true }).catch(() => undefined)
+          // Antigravity can answer the ACP logout without clearing its sign-in
+          // while another of its sessions runs: a login still there is a failure
+          if (
+            provider === 'antigravity' &&
+            result.ok &&
+            (statuses?.[provider]?.state === 'ready' || statuses?.[provider]?.state === 'metered')
+          ) {
+            result = { ok: false, reason: 'failed' }
+          }
         }
+        return result
       })(event, payload),
     [SUBSCRIPTION_IPC_CHANNELS.install]: (event, payload) =>
       launch((provider) => deps.launchInstall(provider))(event, payload),
