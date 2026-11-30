@@ -46,7 +46,7 @@
 - 앱이 띄운 로그인이 스스로 끝났는데(프로그램이 나갔거나 숨긴 로그인의 10분 제한) 다시 확인해도 `signed-out`이면, `setLoginUnfinished`가 상태에 `loginUnfinished`를 얹는다. 화면은 그것으로 보이는 창을 먼저 내놓는다. 새 로그인이 시작되거나 확인이 로그인을 찾으면(`applyDetection`) 사라지고, 취소했거나 시작하지 못한 로그인에는 붙지 않는다. 메모리에만 있고 저장하지 않는다.
 - 앱이 로그인이나 로그아웃을 끝까지 실행하면 `notifySubscriptionLoginChange`가 불린다. `registerSubscriptionIpc`는 이때 그 제공자의 종량 허용을 지운다(`clearMeteredAcceptance`: 설정의 플래그와 동의 파일의 기록 둘 다. 저장된 것이 없으면 아무것도 쓰지 않는다). 로그인 종류만으로는 같은 종류의 다른 계정으로 바뀐 것을 알 수 없기 때문이다. Codex 브리지는 이때 풀에 있던 app-server를 더 쓰지 않는다(시작할 때의 로그인을 쥐고 있을 수 있으므로). 쓰는 실행이 없으면 바로, 있으면 끝난 뒤 종료한다.
 - Codex 실행 직전에 로그인을 한 번 더 본다(`assertRunnableAccount`). 로그아웃됐으면 `signed-out`, 상태 확인이 마지막으로 본 것과 다른 종류의 종량제 로그인으로 바뀌어 있으면 `metered-not-accepted`로 멈춘다. 사용자가 동의한 것은 "그때 그 로그인"이기 때문이다.
-- `auto`는 `ready`인 구독만 고른다. 순서는 `AI_SUBSCRIPTION_PROVIDERS`(Claude 다음 Codex)이고, 키 제공자와 종량제 로그인은 후보가 아니다. `ready`는 로그인 방식이 `subscription`일 때만이고 알 수 없는 로그인은 `metered`다. 종량제 로그인은 설정의 `meteredAccepted[provider]`와 상태의 `meteredAccepted`가 둘 다 참일 때만 쓴다(로그인이 바뀐 뒤 남은 플래그로 유료 실행이 시작되지 않게).
+- `auto`는 `ready`인 구독만 고른다. 순서는 `AI_SUBSCRIPTION_PROVIDERS`(Claude → ChatGPT → Codex → Antigravity)이고, 키 제공자와 종량제 로그인은 후보가 아니다. `ready`는 로그인 방식이 `subscription`일 때만이고 알 수 없는 로그인은 `metered`다. 종량제 로그인은 설정의 `meteredAccepted[provider]`와 상태의 `meteredAccepted`가 둘 다 참일 때만 쓴다(로그인이 바뀐 뒤 남은 플래그로 유료 실행이 시작되지 않게).
 - 막힌 실행은 멈춘다. 명시적으로 고른 제공자가 실행될 수 없으면 `connected: false`와 원인을 돌려주고, 브리지는 `AiRunError`를 던진다. 어느 쪽도 다른 제공자로 스스로 넘어가지 않는다. `streamForProvider`에 `auto`를 넘기면 `Unknown provider: auto`로 실패한다. 호출자가 먼저 `selectAiProvider`로 풀어야 한다.
 - 앱이 띄운 자식은 앱보다 오래 살지 않는다. 취소는 `killProcessTree`(Windows에서는 System32의 `taskkill.exe`를 전체 경로로 불러 `/T /F`), 종료는 동기 함수 `shutdownSubscriptionChildren`, 강제 종료된 뒤의 다음 시작은 `initSubscriptionChildTracking`이 `subscription-children-<앱 pid>.json` 기록을 읽어 pid·프로그램 파일·시작 시각이 모두 맞는 프로세스만 끝낸다. 사용자가 직접 띄운 claude·codex는 기록에 없으므로 건드리지 않는다. 이 과정에서 띄우는 Windows 시스템 도구(`taskkill.exe`, 프로세스 조회용 PowerShell)도 로그인·설치 창과 마찬가지로 전체 경로로, 작업 폴더를 `windowsSystemDir`로 두고 시작한다. 앱의 작업 폴더는 문서가 있는 폴더일 수 있어 물려주지 않는다.
 - 무료 연결은 키 제공자다. 연결 버튼이 그 제공자를 "사용할 AI"로 저장하는 것은 사용자가 고른 것이기 때문이고, `auto`의 후보는 여전히 구독뿐이다. OpenRouter 무료 연결의 모델 목록(`keyProviderModels`)은 `:free` 모델만 담는다. 무료 연결이 유료 모델로 가지 않게 하는 장치이므로 유료 모델을 섞지 않는다. `OPENROUTER_FREE_MODELS`에는 `npm run free-models:trial`로 앱에서 두 요청을 해낸 모델만 넣는다. 도구 호출을 지원한다고 나온 모델도 앱에서는 멈추거나 거절당한다(`docs/operations.md`의 "무료 모델 점검").
@@ -73,6 +73,13 @@
   - 한도(`subscription_sharing_usage_limit_exceeded`)는 `rate-limit`, 401·`subscription_sharing_invalid_user`는 세션을 버리고 `signed-out`이다. 다른 제공자로 넘어가지 않는다.
   - 연결은 프로세스에 하나다. `createSubscriptionIpcDeps`가 데이터 폴더 위에 만들어 `setChatGptConnection`으로 등록한다. 터미널 명령어에는 등록하지 않으므로 거기서 `chatgpt`는 늘 `signed-out`이다.
   - 로그인을 띄우려면 앱이 `SubscriptionIpcSetup.chatGptSignIn`(브라우저 열기, 돌아왔을 때의 페이지)을 준다. 없으면 로그인은 `unsupported`다. 편집기 뒷단 셋이 같은 값을 넘긴다.
+- **Google Antigravity(결정 0103).** 공식 ACP 클라이언트로만 쓴다(`src/antigravity-acp.ts`: 실행 인자, 줄 단위 JSON-RPC, 모델 호출 없는 상태·요금제·모델 확인, ACP 로그아웃. `src/antigravity-panel.ts`: 기본 AI 창. `src/agent-session/antigravity.ts`: 에이전트 모드). 지킬 것:
+  - `agy acp`만 띄우고 `agy -p`와 `--dangerously-skip-permissions`는 쓰지 않는다. `--gemini-dir`은 세션마다 새 빈 폴더다. `~/.gemini`와 키링을 읽지 않는다. 요금 경로 변수 8개는 `SUBSCRIPTION_STRIPPED_ENV_VARS`가 뺀다.
+  - 요금제는 `parseAntigravityTier`가 정한다. `g1-*`만 구독이고 나머지는 `metered`다.
+  - 사람이 입력한 차례에만 쓴다. `streamForProvider`는 `onAcpNativeDone`(공용 처리기가 `interactive` 차례에만 준다) 없이는 거절하고, `chatForProvider`는 늘 거절한다. 자동·일괄 호출자는 `selectAiProvider(…, { subscriptions: AI_BATCH_SUBSCRIPTION_PROVIDERS })`로 고른다. `accountDefaultProvider`도 이 목록만 본다.
+  - 기본 AI 창은 그 차례의 도구만 루프백 MCP(`ieumoffice_panel`, 세션 토큰)로 보이고, `matchPanelMcpTool`이 아닌 권한 요청은 모두 거절한다. 허락하지 않은 도구가 "완료"되면 트리를 끝내고 `unsafe-tools`다.
+  - 에이전트 모드는 `antigravityPolicyVerdict`로 판단한다. 명령은 늘 묻고, 경로 없는 읽기·쓰기도 묻는다. 앱 MCP 말고 다른 `mcp_*` 도구는 거절한다.
+  - 원본에 있고 한판에 없는 것(생각 수준, "이 앱에서 끄기", 사용자 MCP 중계, 임시 폴더 추적)은 덜어 냈다. 시험은 가짜 ACP 프로그램(Node 스크립트)으로 한다(`tests/antigravity-*.test.ts`, `tests/agent-session-antigravity.test.ts`).
 - **상태가 없을 때.** `auto`와 보내기 문지기는 `subscriptionStateOf`로 읽는다. CLI의 상태가 없으면 `checking`(기다린다), ChatGPT의 상태가 없으면 `signed-out`이다. `subscriptionStatusMapOf`도 답이 왔는데 `chatgpt`가 없으면 `signed-out`으로 채운다.
 - CLI만의 표와 함수(찾기, 설치, 업데이트, 로그인 창, 종량 허용)는 `AiSubscriptionCliId`로 받는다. `chatgpt`가 들어오면 `invalid`로 답한다.
 

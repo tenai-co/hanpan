@@ -5,6 +5,8 @@
 ## 맡은 범위
 
 - 루프: `AgentLoop`(`src/loop.ts`). 대화 이력, 턴 반복, 도구 인자 검증(`missingRequiredFields`, `invalidArgumentFields`, `coerceArgumentFields`), 이력 압축, 실패한 실행의 되돌림.
+- ACP 네이티브 실시간 도구(Antigravity, 결정 0103): 전송이 `onLiveToolCall`로 넘긴 호출을 루프가 자기 차례의 도구처럼 실행한다(인자 검증, 첫 변경 전 스냅샷, `skill.executeTool`의 가리기·인터넷·드라이브·사용자 MCP 막기, 하나씩 차례로). `onDone({ acpNative: true })`가 오면 두 번째 차례를 열지 않고 그 기록만 이력에 넣는다. `createIpcTransport`는 `acp-tool-call` 조각을 받아 결과를 `window.aiOfficeAcpTool.sendResult`로 돌려준다.
+- 사람이 입력한 차례 표시(결정 0103): `AgentLoop`의 `interactive: true`(AI 창)이면 그 실행의 차례에 `interactive`가 붙고, `createIpcTransport`가 뒷단으로 넘긴다. `run(…, { interactive: false })`(만들기 창이 넘긴 요청), 대화 요약, `streamText`에는 붙지 않는다. 뒷단은 이 표시가 있는 차례에만 Antigravity를 쓴다. 새 자동 기능에 이 표시를 붙이지 않는다.
 - skill 계약: `AgentSkill`과 `composeSkills`(`src/skill.ts`). 에디터 하나의 능력(system prompt 구역, 도구 목록, 턴마다 붙는 문맥, 도구 실행기)을 묶는 단위다.
 - 전송 계약 `AgentTransport`(`src/types.ts`)와 그 IPC 구현 `createIpcTransport`(`src/electron-transport.ts`). 렌더러에서 돌며, 메인 프로세스가 보낸 스트림 조각(`IpcStreamChunk`)을 루프의 콜백으로 옮긴다.
 - 도구 없이 답 본문이 곧 결과물인 요청 `streamText`(`src/stream-text.ts`), 별표 파일 묶음을 읽는 `createKnowledgeBaseSkill`(`src/knowledge-base-skill.ts`).
