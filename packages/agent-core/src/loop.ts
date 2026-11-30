@@ -60,6 +60,13 @@ export interface CompactionOptions {
 export interface AgentLoopOptions<TSnapshot = unknown> {
   transport: AgentTransport
   skill: AgentSkill
+  /**
+   * This loop serves an AI panel a person types in: its runs' turns are marked
+   * `interactive` unless a run says otherwise (`run(…, { interactive: false })`
+   * for a request the app hands in, such as a generate hand-off). Only marked
+   * turns may run on Google Antigravity (Hanpan decision 0103).
+   */
+  interactive?: boolean
   events?: AgentLoopEvents<TSnapshot>
   /** hard cap on model round-trips per run (default DEFAULT_MAX_TURNS) */
   maxTurns?: number
@@ -521,6 +528,8 @@ export class AgentLoop<TSnapshot = unknown> {
   private verifyRetryUsed = false
   /** user message of the in-flight run; a failed run rolls it (and everything after) back out of history */
   private runUserMsg: AgentMessage | null = null
+  /** the current run's turns are marked interactive (see AgentLoopOptions.interactive) */
+  private runInteractive = false
   /** usage the provider reported for the turn now streaming (null until it reports) */
   private turnUsage: AgentTokenUsage | null = null
   /** usage summed across the turns of the in-flight run (null when nothing reported) */
@@ -608,10 +617,14 @@ export class AgentLoop<TSnapshot = unknown> {
     this.trimHistory()
   }
 
-  /** images: inline attachments for this user turn (vision input; see AgentImage) */
-  run(instruction: string, images?: AgentImage[]): void {
+  /**
+   * images: inline attachments for this user turn (vision input; see AgentImage).
+   * options.interactive overrides the loop's `interactive` for this run.
+   */
+  run(instruction: string, images?: AgentImage[], options?: { interactive?: boolean }): void {
     if (this.running || !instruction) return
     this.running = true
+    this.runInteractive = options?.interactive ?? this.options.interactive === true
     this.cancelled = false
     this.turns = 0
     this.finalizing = false
@@ -978,10 +991,126 @@ export class AgentLoop<TSnapshot = unknown> {
     // A call this model emitted with tools off is delivered but never executed;
     // the retry guards below must not replay the turn as if nothing arrived.
     let ignoredToolCall = false
+    // ACP-native transports (Google Antigravity) run their own tool loop inside
+    // one stream turn and hand each editor tool call here; the records become
+    // history once the run is done
+    const liveToolRecords: Array<{
+      text: string
+      call: AgentToolCall
+      result: AgentToolResult
+    }> = []
+    let liveToolChain: Promise<void> = Promise.resolve()
     try {
       // A model that cannot call tools gets none, plus a paragraph saying so;
       // true or absent keeps the skill's tools exactly as before.
       const toolsAllowed = this.options.toolsAllowed?.() !== false
+      const runLiveTool = async (rawCall: AgentToolCall): Promise<AgentToolResult> => {
+        if (generation !== this.generation || settled || !toolsAllowed) {
+          return {
+            id: rawCall.id,
+            name: rawCall.name,
+            output: 'Tool execution is not allowed for this turn',
+            isError: true,
+          }
+        }
+        const { events, skill, captureSnapshot } = this.options
+        const tool = skill.tools.find((t) => t.name === rawCall.name)
+        const call =
+          rawCall.truncated || rawCall.inputError
+            ? rawCall
+            : { ...rawCall, input: coerceArgumentFields(tool, rawCall.input) }
+        if (this.cancelled) {
+          return {
+            id: call.id,
+            name: call.name,
+            output: '(the user stopped the run; this tool was not executed)',
+            isError: true,
+          }
+        }
+        if (!tool) {
+          const output = `Unknown tool "${call.name}"; it is not available in this editor.`
+          events?.onToolExecuted?.({
+            call,
+            execution: { output, isError: true, summary: call.name },
+          })
+          return { id: call.id, name: call.name, output, isError: true }
+        }
+        const unreadable = call.truncated || call.inputError
+        const missing = unreadable ? [] : missingRequiredFields(tool, call.input)
+        const invalid =
+          unreadable || missing.length > 0 ? [] : invalidArgumentFields(tool, call.input)
+        if (unreadable || missing.length > 0 || invalid.length > 0) {
+          const output = call.truncated
+            ? 'Tool arguments were cut off by the output length limit; the tool was not executed.'
+            : call.inputError
+              ? `Tool input JSON failed to parse; the tool was not executed: ${call.inputError}`
+              : missing.length > 0
+                ? `Tool call ${call.name} is missing the required argument(s) ${missing.map((f) => `"${f}"`).join(', ')}; the tool was not executed.`
+                : `Tool call ${call.name} got ${invalid.length === 1 ? 'an argument' : 'arguments'} that do not match the tool's input schema — ${invalid.join('; ')}; the tool was not executed.`
+          events?.onToolExecuted?.({
+            call,
+            execution: { output, isError: true, summary: call.name },
+          })
+          return { id: call.id, name: call.name, output, isError: true }
+        }
+        const textBeforeTool = this.turnText
+        events?.onToolStart?.(call)
+        // the same undo snapshot as a tool of the loop's own turns: before the first change
+        const snapshot = !this.mutationSeen ? captureSnapshot?.() : undefined
+        let raced: ToolExecution | typeof TOOL_ABORTED
+        try {
+          raced = await awaitToolOrAbort(
+            skill.executeTool(call, this.abortController?.signal),
+            this.abortController?.signal,
+          )
+        } catch (e) {
+          raced = {
+            output: e instanceof Error ? e.message : String(e),
+            isError: true,
+            summary: call.name,
+          }
+        }
+        if (generation !== this.generation) {
+          return { id: call.id, name: call.name, output: TOOL_ABORTED_OUTPUT, isError: true }
+        }
+        if (raced === TOOL_ABORTED) {
+          const aborted: ToolExecution = {
+            output: TOOL_ABORTED_OUTPUT,
+            isError: true,
+            summary: call.name,
+          }
+          this.executedCalls.push({ name: call.name, ok: false })
+          const result: AgentToolResult = {
+            id: call.id,
+            name: call.name,
+            output: aborted.output,
+            isError: true,
+          }
+          events?.onToolExecuted?.({ call, execution: aborted })
+          liveToolRecords.push({ text: textBeforeTool, call, result })
+          this.turnText = ''
+          return result
+        }
+        const execution = raced
+        this.executedCalls.push({ name: call.name, ok: !execution.isError })
+        const firstMutation = !!execution.mutated && !this.mutationSeen
+        if (execution.mutated) this.mutationSeen = true
+        const result: AgentToolResult = {
+          id: call.id,
+          name: call.name,
+          output: execution.output,
+          isError: execution.isError,
+        }
+        events?.onToolExecuted?.({
+          call,
+          execution,
+          snapshotBefore: firstMutation ? snapshot : undefined,
+        })
+        liveToolRecords.push({ text: textBeforeTool, call, result })
+        this.turnText = ''
+        if (!this.cancelled) events?.onTurnEnd?.()
+        return result
+      }
       this.handle = this.options.transport.stream(
         {
           system:
@@ -994,6 +1123,7 @@ export class AgentLoop<TSnapshot = unknown> {
           tools: this.finalizing || !toolsAllowed ? [] : this.options.skill.tools,
           // one id for every turn of this run, so the context gate asks once
           ...(this.runId ? { runId: this.runId } : {}),
+          ...(this.runInteractive ? { interactive: true } : {}),
         },
         {
           onDelta: (text) => {
@@ -1032,6 +1162,17 @@ export class AgentLoop<TSnapshot = unknown> {
             }
             this.toolCalls.push(call)
           },
+          onLiveToolCall: (call) => {
+            // one at a time, so document changes and their snapshots never race
+            let resolveResult!: (res: AgentToolResult) => void
+            const resultPromise = new Promise<AgentToolResult>((res) => {
+              resolveResult = res
+            })
+            liveToolChain = liveToolChain.then(async () => {
+              resolveResult(await runLiveTool(call))
+            })
+            return resultPromise
+          },
           onStopReason: (reason) => {
             if (generation !== this.generation || settled) return
             this.turnStopReason = reason
@@ -1046,9 +1187,44 @@ export class AgentLoop<TSnapshot = unknown> {
               this.failRun(err instanceof Error ? err.message : String(err))
             }
           },
-          onDone: () => {
+          onDone: (meta) => {
             if (generation !== this.generation || settled) return
             settled = true
+            if (meta?.acpNative) {
+              void liveToolChain
+                .then(() => {
+                  if (generation !== this.generation) return
+                  for (const rec of liveToolRecords) {
+                    this.history.push({
+                      role: 'assistant',
+                      text: rec.text,
+                      toolCalls: [{ id: rec.call.id, name: rec.call.name, input: rec.call.input }],
+                    })
+                    this.history.push({ role: 'tool', results: [rec.result] })
+                  }
+                  this.dropTurnLimitNote()
+                  this.history.push({
+                    role: 'assistant',
+                    text: this.turnText || COMPLETED_VIA_TOOLS_TEXT,
+                  })
+                  this.running = false
+                  this.runUserMsg = null
+                  this.mergeRunUsage()
+                  this.options.events?.onDone?.({
+                    text: this.turnText,
+                    cancelled: this.cancelled,
+                    turnLimit: false,
+                    ...(this.turnStopReason === 'max_tokens' && !this.cancelled
+                      ? { truncated: true }
+                      : {}),
+                    ...(this.runUsage ? { usage: this.runUsage } : {}),
+                  })
+                })
+                .catch((err: unknown) => {
+                  this.failRun(err instanceof Error ? err.message : String(err))
+                })
+              return
+            }
             this.settleTurn()
           },
           onError: (error) => {
