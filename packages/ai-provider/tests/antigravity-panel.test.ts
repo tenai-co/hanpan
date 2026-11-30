@@ -10,6 +10,7 @@ import {
   matchPanelMcpTool,
   streamAntigravityPanel,
   type AntigravityPanelDeps,
+  geminiSafeSchema,
 } from '../src/antigravity-panel'
 import { AiRunError } from '../src/run-error'
 import type { SubscriptionProgram } from '../src/subscription/locate'
@@ -497,5 +498,42 @@ describe('streamAntigravityPanel', () => {
     expect(caught).toBeInstanceOf(AiRunError)
     expect((caught as AiRunError).kind).toBe('metered-not-accepted')
     expect(fake.removedTemps).toEqual(fake.createdTemps)
+  })
+})
+
+// Seen with a real Antigravity turn (2026-11-30): Gemini refuses a tool whose
+// schema has an empty string among its enum values ("enum[4]: cannot be empty").
+describe('geminiSafeSchema', () => {
+  it('drops empty enum values, and the enum itself when nothing is left, at any depth', () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        paragraph: {
+          type: 'object',
+          properties: {
+            align: { type: 'string', enum: ['left', 'center', 'right', 'justify', ''] },
+            only: { type: 'string', enum: [''] },
+            nullable: { type: ['string', 'null'], enum: ['left', null] },
+          },
+        },
+        list: { type: 'array', items: { type: 'string', enum: ['a', ''] } },
+      },
+    }
+    const safe = geminiSafeSchema(schema) as typeof schema
+    expect(safe.properties.paragraph.properties.align.enum).toEqual([
+      'left',
+      'center',
+      'right',
+      'justify',
+    ])
+    expect('enum' in safe.properties.paragraph.properties.only).toBe(false)
+    const nullable = (
+      safe.properties.paragraph.properties as Record<string, { enum?: unknown[]; type?: unknown }>
+    ).nullable!
+    expect(nullable.enum).toEqual(['left'])
+    expect(nullable.type).toEqual(['string', 'null'])
+    expect(safe.properties.list.items.enum).toEqual(['a'])
+    // the schema the editor gave is left as it was
+    expect(schema.properties.paragraph.properties.align.enum).toHaveLength(5)
   })
 })

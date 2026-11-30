@@ -89,6 +89,29 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
  * Match an ACP MCP tool name belonging to `ieumoffice_panel` and return the
  * bare editor tool name ONLY when it is in `allowedToolNames`.
  */
+/**
+ * A copy of a tool's JSON schema that Gemini accepts. Gemini refuses a schema
+ * whose `enum` holds an empty string or null ("enum[4]: cannot be empty", seen
+ * with a real Antigravity turn on 2026-11-30, from the Word style tool's
+ * `[...aligns, null]`), which Claude and OpenAI accept, so those values are dropped and an enum left with none is removed. The
+ * editor's own schema is never changed.
+ */
+export function geminiSafeSchema(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(geminiSafeSchema)
+  if (!schema || typeof schema !== 'object') return schema
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(schema as Record<string, unknown>)) {
+    if (key === 'enum' && Array.isArray(value)) {
+      // null is sent on as an empty value, so it goes too; the type still allows null
+      const kept = value.filter((v) => v !== '' && v !== null)
+      if (kept.length > 0) out.enum = kept
+      continue
+    }
+    out[key] = geminiSafeSchema(value)
+  }
+  return out
+}
+
 export function matchPanelMcpTool(
   rawName: string,
   allowedToolNames: ReadonlySet<string>,
@@ -310,7 +333,7 @@ async function startPanelMcpServer(initialTools: readonly AgentToolDef[]): Promi
             tools: activeTools.map((t) => ({
               name: t.name,
               description: t.description,
-              inputSchema: t.inputSchema,
+              inputSchema: geminiSafeSchema(t.inputSchema),
             })),
           },
         })
