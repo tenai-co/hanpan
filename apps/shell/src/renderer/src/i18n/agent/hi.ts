@@ -87,4 +87,7 @@ export const hi = {
   errNeedsUpdate: 'प्रोग्राम एजेंट मोड के लिए बहुत पुराना है। इसे अपडेट करें और फिर से कोशिश करें।',
   errNotInstalled: 'प्रोग्राम इंस्टॉल नहीं है।',
   errGeneric: 'कुछ गड़बड़ हो गई। फिर से कोशिश करें।',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Antigravity के आधिकारिक ACP प्रोटोकॉल से चलता है, आपकी ~/.gemini सेटिंग से अलग। अनुमति का कोई भी तरीका हो, हर कमांड से पहले पूछा जाता है।',
 } satisfies Record<keyof typeof zh, string>

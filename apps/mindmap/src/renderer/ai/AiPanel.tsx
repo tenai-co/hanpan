@@ -679,6 +679,8 @@ export function AiPanel({
   const loopRef = useRef<AgentLoop<MapTurn> | null>(null)
   if (!loopRef.current) {
     loopRef.current = new AgentLoop<MapTurn>({
+      // a person types here: the run's turns may use Antigravity (Hanpan decision 0103)
+      interactive: true,
       transport: transportRef.current,
       // a local model that reported no tool support answers in text only
       toolsAllowed: () =>
@@ -987,8 +989,12 @@ export function AiPanel({
         settingsRef.current = settings
         const images = sentAtts.length > 0 ? await collectImages(sentAtts) : []
         if (!mountedRef.current || seq !== sendSeqRef.current) return
+        const handedOver = handedOverTextRef.current === instruction
+        if (handedOver) handedOverTextRef.current = null
         // the skill text rides with this request only; the bubble and the record keep the chips
-        await loop.run(instruction + skillUse.text, images.length > 0 ? images : undefined)
+        await loop.run(instruction + skillUse.text, images.length > 0 ? images : undefined, {
+          interactive: !handedOver,
+        })
       } catch (err) {
         if (!mountedRef.current || seq !== sendSeqRef.current) return
         patchLast({
@@ -1076,6 +1082,9 @@ export function AiPanel({
 
   // a run asked for from outside: its files and text go into the composer, then the usual send
   const requestNonceRef = useRef(0)
+  // the text of a request the shell's make window handed over: the app sends it, not a
+  // person typing here, so its run does not use Antigravity (Hanpan decision 0103)
+  const handedOverTextRef = useRef<string | null>(null)
   useEffect(() => {
     if (!request || request.nonce === requestNonceRef.current) return
     requestNonceRef.current = request.nonce
@@ -1084,7 +1093,10 @@ export function AiPanel({
       if (!mountedRef.current) return
       setPrompt(request.text)
       // while a run is active the request waits in the composer; refused or held, it stays there too
-      if (!loopRef.current?.busy) sendRef.current(request.text)
+      if (!loopRef.current?.busy) {
+        handedOverTextRef.current = request.text.trim()
+        sendRef.current(request.text)
+      }
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request])

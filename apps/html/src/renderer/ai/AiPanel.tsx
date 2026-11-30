@@ -912,6 +912,8 @@ export function AiPanel({
   const loopRef = useRef<AgentLoop<DocSnapshot> | null>(null)
   if (!loopRef.current) {
     loopRef.current = new AgentLoop<DocSnapshot>({
+      // a person types here: the run's turns may use Antigravity (Hanpan decision 0103)
+      interactive: true,
       transport: transportRef.current,
       // a local model that reported no tool support answers in text only
       toolsAllowed: () =>
@@ -1206,6 +1208,9 @@ export function AiPanel({
     stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48
   }
 
+  // the text of a request the shell's make window handed over: the app sends it, not a
+  // person typing here, so its run does not use Antigravity (Hanpan decision 0103)
+  const handedOverTextRef = useRef<string | null>(null)
   /** a new tab opened by "make" takes its request once and sends it through `send` (8.5) */
   const generateHandoff = useGenerateHandoff({
     filePath,
@@ -1213,7 +1218,10 @@ export function AiPanel({
     attach: mergeAttachments,
     setComposer: setPrompt,
     designIntent: () => setIntent('design'),
-    send: (text) => send(text),
+    send: (text) => {
+      handedOverTextRef.current = text.trim()
+      return send(text)
+    },
     onTaken: onGenerateHandoff,
   })
 
@@ -1297,8 +1305,12 @@ export function AiPanel({
         settingsRef.current = await window.htmlApi.getAiSettings()
         const images = sentAtts.length > 0 ? await collectImages(sentAtts) : []
         if (!mountedRef.current || seq !== sendSeqRef.current) return
+        const handedOver = handedOverTextRef.current === instruction
+        if (handedOver) handedOverTextRef.current = null
         // the skill text rides with this request only; the bubble and the record keep the chips
-        await loop.run(instruction + skillUse.text, images.length > 0 ? images : undefined)
+        await loop.run(instruction + skillUse.text, images.length > 0 ? images : undefined, {
+          interactive: !handedOver,
+        })
       } catch (err) {
         // a send cancelled during its pre-run reads must not paint its error onto a later turn's bubble
         if (!mountedRef.current || seq !== sendSeqRef.current) return

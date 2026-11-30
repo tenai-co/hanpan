@@ -112,6 +112,8 @@ import {
   subscriptionStatusMapOf,
   type SubscriptionApi,
 } from '../shared/subscription-api'
+import { ACP_TOOL_BRIDGE_KEY } from '@genoffice/electron-utils/acp-tool-channels'
+import { acpToolBridge } from '@genoffice/electron-utils/acp-tool-bridge'
 
 // The subscription channels are registered once per process (see main/ai-ipc.ts).
 // Until that handler exists an invoke rejects; the renderer reads that as
@@ -557,6 +559,8 @@ contextBridge.exposeInMainWorld('slidesApi', api)
 // Google Drive for this editor's AI: search and read only (decision 0033)
 contextBridge.exposeInMainWorld('aiOfficeDriveAi', driveAiBridge())
 contextBridge.exposeInMainWorld('aiOfficeOutbound', outboundBridge())
+// Antigravity's live editor tools hand their results back here (Hanpan decision 0103)
+contextBridge.exposeInMainWorld(ACP_TOOL_BRIDGE_KEY, acpToolBridge())
 // the person's skills: the AI panel's `/` list and skill reads, skill cards (shell main checks each)
 contextBridge.exposeInMainWorld(USER_SKILLS_BRIDGE_KEY, userSkillsBridge())
 // The shell's document picker, for this editor's AI attach button

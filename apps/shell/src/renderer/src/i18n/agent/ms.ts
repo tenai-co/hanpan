@@ -85,4 +85,7 @@ export const ms = {
   errNeedsUpdate: 'Program terlalu lama untuk mod ejen. Kemas kini dan cuba lagi.',
   errNotInstalled: 'Program tidak dipasang.',
   errGeneric: 'Berlaku masalah. Cuba lagi.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Berjalan melalui protokol ACP rasmi Antigravity, berasingan daripada tetapan ~/.gemini anda. Setiap arahan bertanya dahulu, apa pun mod kebenarannya.',
 } satisfies Record<keyof typeof zh, string>

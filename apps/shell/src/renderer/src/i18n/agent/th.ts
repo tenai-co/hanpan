@@ -81,4 +81,7 @@ export const th = {
   errNeedsUpdate: 'โปรแกรมเก่าเกินไปสำหรับโหมดเอเจนต์ อัปเดตแล้วลองอีกครั้ง',
   errNotInstalled: 'ยังไม่ได้ติดตั้งโปรแกรม',
   errGeneric: 'เกิดข้อผิดพลาด ลองอีกครั้ง',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'ทำงานผ่านโปรโตคอล ACP อย่างเป็นทางการของ Antigravity แยกจากการตั้งค่าใน ~/.gemini ของคุณ ทุกคำสั่งจะถามก่อนเสมอ ไม่ว่าจะใช้โหมดอนุญาตแบบใด',
 } satisfies Record<keyof typeof zh, string>

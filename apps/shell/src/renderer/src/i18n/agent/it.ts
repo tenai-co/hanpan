@@ -85,4 +85,7 @@ export const it = {
   errNeedsUpdate: 'Il programma è troppo vecchio per la modalità agente. Aggiornalo e riprova.',
   errNotInstalled: 'Il programma non è installato.',
   errGeneric: 'Si è verificato un problema. Riprova.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Funziona con il protocollo ACP ufficiale di Antigravity, separato dalle tue impostazioni di ~/.gemini. Ogni comando chiede prima, qualunque sia la modalità dei permessi.',
 } satisfies Record<keyof typeof zh, string>

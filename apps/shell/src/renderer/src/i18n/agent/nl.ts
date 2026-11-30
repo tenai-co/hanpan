@@ -88,4 +88,7 @@ export const nl = {
     'Het programma is te oud voor de agentmodus. Werk het bij en probeer het opnieuw.',
   errNotInstalled: 'Het programma is niet geïnstalleerd.',
   errGeneric: 'Er ging iets mis. Probeer het opnieuw.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Draait via het officiële ACP-protocol van Antigravity, los van je instellingen in ~/.gemini. Elke opdracht vraagt eerst, welke toestemmingsmodus je ook kiest.',
 } satisfies Record<keyof typeof zh, string>

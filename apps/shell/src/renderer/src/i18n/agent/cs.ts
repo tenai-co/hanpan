@@ -84,4 +84,7 @@ export const cs = {
   errNeedsUpdate: 'Program je pro režim agenta příliš starý. Aktualizujte ho a zkuste to znovu.',
   errNotInstalled: 'Program není nainstalován.',
   errGeneric: 'Něco se pokazilo. Zkuste to znovu.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Běží přes oficiální protokol ACP od Antigravity, odděleně od vašeho nastavení v ~/.gemini. Před každým příkazem se zeptá, ať je nastaven jakýkoli režim povolení.',
 } satisfies Record<keyof typeof zh, string>

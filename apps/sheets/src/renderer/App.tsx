@@ -1628,6 +1628,8 @@ export function App({
   const agentLoopRef = useRef<AgentLoop | null>(null)
   if (!agentLoopRef.current) {
     agentLoopRef.current = new AgentLoop({
+      // a person types here: the run's turns may use Antigravity (Hanpan decision 0103)
+      interactive: true,
       transport: createElectronTransport(() => aiSettingsRef.current!, {
         onStreamError: (error) => {
           streamErrorRef.current = error

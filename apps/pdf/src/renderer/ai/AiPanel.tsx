@@ -582,6 +582,8 @@ export function AiPanel({
       fetchImage: (url) => apiRef.current.fetchImage(url),
     }
     loopRef.current = new AgentLoop({
+      // a person types here: the run's turns may use Antigravity (Hanpan decision 0103)
+      interactive: true,
       transport: createElectronTransport(() => settingsRef.current!, {
         lang: () => langRef.current,
         onStreamError: (error) => {

@@ -4,6 +4,7 @@
  * provider's callbacks and failures become stream chunks.
  */
 import {
+  AI_BATCH_SUBSCRIPTION_PROVIDERS,
   aiStreamErrorFields,
   isSubscriptionProvider,
   maxOutputTokensOf,
@@ -50,7 +51,12 @@ export function resolveStreamTarget(
   settings: AiSettings,
   statuses: AiSubscriptionStatuses,
 ): AiStreamTarget {
-  const choice = selectAiProvider(settings, statuses)
+  // this editor's own handlers (run when it is started on its own) have no live
+  // tool bridge for Antigravity: they choose among the other subscriptions only
+  // (Hanpan decision 0103); inside the app the shared handler serves the panels
+  const choice = selectAiProvider(settings, statuses, {
+    subscriptions: AI_BATCH_SUBSCRIPTION_PROVIDERS,
+  })
   if (!choice.connected) {
     return {
       connected: false,

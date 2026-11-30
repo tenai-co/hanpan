@@ -87,4 +87,7 @@ export const ja = {
     'プログラムが古いため、エージェントモードを使えません。更新してから、もう一度お試しください。',
   errNotInstalled: 'プログラムがインストールされていません。',
   errGeneric: '問題が発生しました。もう一度お試しください。',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Antigravity の公式 ACP プロトコルで動き、PC の ~/.gemini の個人設定からは切り離されます。許可の方式にかかわらず、コマンドは毎回先に確認します。',
 } satisfies Record<keyof typeof zh, string>

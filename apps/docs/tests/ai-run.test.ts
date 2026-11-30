@@ -274,7 +274,7 @@ describe('stored settings', () => {
     })
     expect(read.provider).toBe('auto')
     expect('retiredSwitch' in read).toBe(false)
-    expect(read.meteredAccepted).toEqual({ 'claude-code': false, codex: false })
+    expect(read.meteredAccepted).toEqual({ 'claude-code': false, codex: false, antigravity: false })
     expect(read.subscriptionNoticeSeen).toBe(false)
   })
 
@@ -304,13 +304,21 @@ describe('stored settings', () => {
   it('records and withdraws "use anyway" per provider', () => {
     const accepted = withMeteredAccepted(settings({ provider: 'codex' }), 'codex', true)
     expect(accepted.provider).toBe('codex')
-    expect(accepted.meteredAccepted).toEqual({ 'claude-code': false, codex: true })
+    expect(accepted.meteredAccepted).toEqual({
+      'claude-code': false,
+      codex: true,
+      antigravity: false,
+    })
 
     const both = withMeteredAccepted(accepted, 'claude-code', true)
-    expect(both.meteredAccepted).toEqual({ codex: true, 'claude-code': true })
+    expect(both.meteredAccepted).toEqual({ codex: true, 'claude-code': true, antigravity: false })
 
     const withdrawn = withMeteredAccepted(both, 'codex', false)
-    expect(withdrawn.meteredAccepted).toEqual({ codex: false, 'claude-code': true })
+    expect(withdrawn.meteredAccepted).toEqual({
+      codex: false,
+      'claude-code': true,
+      antigravity: false,
+    })
   })
 
   it('recording an answer on a legacy file also drops the removed switch', () => {
@@ -332,10 +340,51 @@ describe('stored settings', () => {
     const next = withMeteredAccepted({}, 'claude-code', true)
     expect(next.provider).toBe('auto')
     expect(next.providers.codex).toBeDefined()
-    expect(next.meteredAccepted).toEqual({ 'claude-code': true, codex: false })
+    expect(next.meteredAccepted).toEqual({ 'claude-code': true, codex: false, antigravity: false })
     // what was written reads back the same way
     expect(normalizeAiSettings(JSON.parse(JSON.stringify(next))).meteredAccepted).toEqual(
       next.meteredAccepted,
     )
+  })
+})
+
+describe('Antigravity only for a person typing (Hanpan decision 0103)', () => {
+  const antigravityReady: AiSubscriptionStatuses = {
+    'claude-code': { provider: 'claude-code', state: 'signed-out', meteredAccepted: false },
+    chatgpt: { provider: 'chatgpt', state: 'signed-out', meteredAccepted: false },
+    codex: { provider: 'codex', state: 'signed-out', meteredAccepted: false },
+    antigravity: {
+      provider: 'antigravity',
+      state: 'ready',
+      loginMethod: 'subscription',
+      meteredAccepted: false,
+    },
+  }
+
+  it('runs a panel turn a person typed on it', () => {
+    const target = resolveAiRun(settings(), antigravityReady, TEXTS, { interactive: true })
+    expect(target).toMatchObject({ ok: true, provider: 'antigravity' })
+  })
+
+  it('never runs any other request on it, under auto or when it is the selection', () => {
+    expect(resolveAiRun(settings(), antigravityReady, TEXTS)).toMatchObject({
+      ok: false,
+      refusal: { errorCode: 'not-connected' },
+    })
+    expect(
+      resolveAiRun(settings({ provider: 'antigravity' }), antigravityReady, TEXTS, {
+        interactive: false,
+      }),
+    ).toMatchObject({ ok: false, refusal: { errorCode: 'not-connected' } })
+  })
+
+  it('keeps an earlier subscription first for a panel turn too', () => {
+    const target = resolveAiRun(
+      settings(),
+      { ...antigravityReady, codex: { provider: 'codex', state: 'ready', meteredAccepted: false } },
+      TEXTS,
+      { interactive: true },
+    )
+    expect(target).toMatchObject({ ok: true, provider: 'codex' })
   })
 })

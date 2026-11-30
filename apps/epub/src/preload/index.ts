@@ -34,6 +34,8 @@ import {
   subscriptionStatusMapOf,
 } from '../shared/subscription-api'
 import type { EpubSubscriptionApi } from '../shared/subscription-api'
+import { ACP_TOOL_BRIDGE_KEY } from '@genoffice/electron-utils/acp-tool-channels'
+import { acpToolBridge } from '@genoffice/electron-utils/acp-tool-bridge'
 
 /** Subscribes to a channel the main process sends on; returns the way to stop. */
 function listen<Args extends unknown[]>(
@@ -184,6 +186,8 @@ const projectApi: Pick<ProjectApi, 'resolveChat' | 'appendChat' | 'loadChat' | '
 }
 
 contextBridge.exposeInMainWorld('epubApi', api)
+// Antigravity's live editor tools hand their results back here (Hanpan decision 0103)
+contextBridge.exposeInMainWorld(ACP_TOOL_BRIDGE_KEY, acpToolBridge())
 // Google Drive for this editor's AI: search and read only (decision 0033)
 contextBridge.exposeInMainWorld('aiOfficeDriveAi', driveAiBridge())
 // the person's skills: the AI panel's `/` list and skill reads, skill cards (shell main checks each)

@@ -982,6 +982,8 @@ export function AiPanel({
       ordered: findNumId(blocksRef.current, 'ordered') ?? numIdFallbackRef.current?.ordered ?? null,
     })
     loopRef.current = new AgentLoop<ProseMirrorNode>({
+      // a person types here: the run's turns may use Antigravity (Hanpan decision 0103)
+      interactive: true,
       transport: transportRef.current,
       systemSuffix: aiLangDirective,
       // a local model that reported no tool support answers in text only

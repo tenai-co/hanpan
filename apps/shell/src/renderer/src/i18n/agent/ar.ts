@@ -82,4 +82,7 @@ export const ar = {
   errNeedsUpdate: 'البرنامج قديم جدًا لوضع الوكيل. حدّثه ثم حاول مرة أخرى.',
   errNotInstalled: 'البرنامج غير مثبّت.',
   errGeneric: 'حدث خطأ ما. حاول مرة أخرى.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'يعمل عبر بروتوكول ACP الرسمي من Antigravity، بمعزل عن إعداداتك في ‎~/.gemini. يُطلب الإذن قبل كل أمر مهما كانت طريقة الإذن.',
 } satisfies Record<keyof typeof zh, string>

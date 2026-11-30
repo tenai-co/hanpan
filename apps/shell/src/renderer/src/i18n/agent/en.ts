@@ -83,4 +83,7 @@ export const en = {
   errNeedsUpdate: 'The program is too old for agent mode. Update it and try again.',
   errNotInstalled: 'The program is not installed.',
   errGeneric: 'Something went wrong. Try again.',
+  providerAntigravity: 'Antigravity',
+  providerAntigravityNote:
+    'Runs through Antigravity’s official ACP protocol, kept apart from your ~/.gemini settings. Every command asks first, whatever the permission mode.',
 } satisfies Record<keyof typeof zh, string>
