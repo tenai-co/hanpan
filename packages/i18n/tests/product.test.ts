@@ -41,9 +41,7 @@ describe('productName', () => {
 describe('brandText', () => {
   it('swaps the upstream name for the product name of the language', () => {
     expect(brandText('Welcome to GenOffice', 'en')).toBe('Welcome to Hanpan')
-    expect(brandText('GenOffice에 오신 것을 환영합니다', 'ko')).toBe(
-      '한판에 오신 것을 환영합니다',
-    )
+    expect(brandText('GenOffice에 오신 것을 환영합니다', 'ko')).toBe('한판에 오신 것을 환영합니다')
     expect(brandText('GenOffice のインストール', 'ja')).toBe('Hanpan のインストール')
     expect(brandText('关于 GenOffice', 'zh')).toBe('关于 Hanpan')
   })
@@ -149,16 +147,18 @@ describe('registered names derived from the product name', () => {
   })
 
   it('names the public repository once', () => {
-    expect(PRODUCT_REPO_OWNER).toBe('SamulChung')
+    expect(PRODUCT_REPO_OWNER).toBe('tenai-co')
     expect(PRODUCT_REPO_NAME).toBe('hanpan')
-    expect(PRODUCT_REPO_SLUG).toBe('SamulChung/hanpan')
+    expect(PRODUCT_REPO_SLUG).toBe('tenai-co/hanpan')
   })
 })
 
 describe('Korean particles after a name ending in a final consonant', () => {
   it('turns the vowel-form particle into the consonant form', () => {
     expect(brandText('GenOffice가 문서를 엽니다', 'ko')).toBe('한판이 문서를 엽니다')
-    expect(brandText('GenOffice를 실행하고 GenOffice는 닫습니다', 'ko')).toBe('한판을 실행하고 한판은 닫습니다')
+    expect(brandText('GenOffice를 실행하고 GenOffice는 닫습니다', 'ko')).toBe(
+      '한판을 실행하고 한판은 닫습니다',
+    )
     expect(brandText('GenOffice와 함께, GenOffice로 열기, GenOffice로는 못 함', 'ko')).toBe(
       '한판과 함께, 한판으로 열기, 한판으로는 못 함',
     )

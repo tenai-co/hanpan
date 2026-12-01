@@ -7,7 +7,7 @@ Status: Hanpan is applying to SignPath Foundation's program for open-source proj
 ## What is signed
 
 - The Windows installer `Hanpan-Setup-<version>.exe` and the program files it installs that this project builds from this repository (`Hanpan.exe` and the helper programs under `resources\`).
-- Only files built by the [Windows build workflow](../.github/workflows/windows-build.yml) on GitHub-hosted runners, from a commit on `main` of [tenaico/hanpan](https://github.com/tenaico/hanpan). Files built on a developer's PC are never signed.
+- Only files built by the [Windows build workflow](../.github/workflows/windows-build.yml) on GitHub-hosted runners, from a commit on `main` of [tenai-co/hanpan](https://github.com/tenai-co/hanpan). Files built on a developer's PC are never signed.
 - Third-party open-source files bundled in the installer (for example libraries and fonts) keep their own publishers' signatures, or stay unsigned when their projects publish none. They are listed with their licenses in [NOTICE](../NOTICE).
 
 Every signing request is approved by hand, by one of the approvers below, for one release.

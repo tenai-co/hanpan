@@ -26,7 +26,7 @@ const PRODUCT_NAME = 'Hanpan'
 // folder that caches the installer and downloaded updates after it
 // (<local app data>/<name>-updater), so a shared name is a shared folder.
 const PACKAGED_APP_NAME = 'hanpan'
-const REPO_OWNER = 'SamulChung'
+const REPO_OWNER = 'tenai-co'
 const REPO_NAME = 'hanpan'
 const MAINTAINER = 'SamulChung <SamulChung@users.noreply.github.com>'
 

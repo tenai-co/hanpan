@@ -46,7 +46,7 @@ export const USER_DATA_DIR_NAME = PRODUCT_NAME
 export const DEV_USER_DATA_DIR_NAME = `${PRODUCT_NAME}-Dev`
 
 /** The product's public GitHub repository: issues, releases and update checks all point here. */
-export const PRODUCT_REPO_OWNER = 'SamulChung'
+export const PRODUCT_REPO_OWNER = 'tenai-co'
 export const PRODUCT_REPO_NAME = 'hanpan'
 /** `owner/repo`; the URLs built from it live in @genoffice/electron-utils (github-menu.ts) */
 export const PRODUCT_REPO_SLUG = `${PRODUCT_REPO_OWNER}/${PRODUCT_REPO_NAME}`
