@@ -61,7 +61,13 @@ describe('interactive turns (Hanpan decision 0103)', () => {
     const loop = new AgentLoop({ transport: recordingTransport(seen), skill })
     await runOnce(loop)
     expect(seen.at(-1)?.interactive).toBeUndefined()
-    await streamText({ transport: recordingTransport(seen), system: 's', user: 'u' })
+    await streamText({
+      transport: recordingTransport(seen),
+      system: 's',
+      user: 'u',
+      maxChars: 1000,
+      extract: (raw) => ({ text: raw }),
+    })
     expect(seen.at(-1)?.interactive).toBeUndefined()
   })
 
