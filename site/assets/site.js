@@ -41,7 +41,7 @@ document.querySelectorAll('ol.news').forEach((list) => {
 })
 
 // the installer of the newest release, asked from GitHub; the release page stays the link if that fails
-fetch('https://api.github.com/repos/tenaico/hanpan/releases/latest')
+fetch('https://api.github.com/repos/tenai-co/hanpan/releases/latest')
   .then((r) => (r.ok ? r.json() : null))
   .then((release) => {
     const asset =

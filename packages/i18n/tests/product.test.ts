@@ -149,9 +149,9 @@ describe('registered names derived from the product name', () => {
   })
 
   it('names the public repository once', () => {
-    expect(PRODUCT_REPO_OWNER).toBe('SamulChung')
+    expect(PRODUCT_REPO_OWNER).toBe('tenai-co')
     expect(PRODUCT_REPO_NAME).toBe('hanpan')
-    expect(PRODUCT_REPO_SLUG).toBe('SamulChung/hanpan')
+    expect(PRODUCT_REPO_SLUG).toBe('tenai-co/hanpan')
   })
 })
 
