@@ -14,7 +14,7 @@ export const zhTW = {
   noticeTooLarge: '檔案太大，無法開啟（上限 100 MB）。已開啟空白圖面。',
   noticeUnreadable: '無法讀取此檔案。已開啟空白圖面。',
   noticeUnsupported:
-    '無法開啟此類檔案。可開啟的檔案為 .ttukcad、.dxf、.stl、.obj、.3mf、.glb 和 .ply。',
+    '無法開啟此類檔案。可開啟的檔案為 .ttukcad、.dxf、.dwg、.stl、.obj、.3mf、.glb 和 .ply。',
   noticeImportFailed: '無法讀取此檔案中的圖形。已開啟空白圖面。',
   saveRefused: '無法儲存圖面。變更仍保留在畫面上，請再試一次或另存新檔。',
   saveFailed: '儲存圖面時發生錯誤。變更仍保留在畫面上，請再試一次或另存新檔。',

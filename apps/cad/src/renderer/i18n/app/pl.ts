@@ -14,7 +14,7 @@ export const pl = {
   noticeTooLarge: 'Plik jest za duży, aby go otworzyć (limit: 100 MB). Otwarto pusty rysunek.',
   noticeUnreadable: 'Nie można odczytać tego pliku. Otwarto pusty rysunek.',
   noticeUnsupported:
-    'Tego rodzaju pliku nie można tu otworzyć. Otwierane są pliki .ttukcad, .dxf, .stl, .obj, .3mf, .glb i .ply.',
+    'Tego rodzaju pliku nie można tu otworzyć. Otwierane są pliki .ttukcad, .dxf, .dwg, .stl, .obj, .3mf, .glb i .ply.',
   noticeImportFailed: 'Nie można odczytać kształtów z tego pliku. Otwarto pusty rysunek.',
   saveRefused:
     'Nie udało się zapisać rysunku. Zmiany nadal tu są; spróbuj ponownie lub użyj polecenia Zapisz jako.',

@@ -14,7 +14,7 @@ export const ja = {
   noticeTooLarge: 'ファイルが大きすぎて開けません (上限 100 MB)。空の図面を開きました。',
   noticeUnreadable: 'このファイルを読み取れませんでした。空の図面を開きました。',
   noticeUnsupported:
-    'この種類のファイルは開けません。開けるのは .ttukcad、.dxf、.stl、.obj、.3mf、.glb、.ply ファイルです。',
+    'この種類のファイルは開けません。開けるのは .ttukcad、.dxf、.dwg、.stl、.obj、.3mf、.glb、.ply ファイルです。',
   noticeImportFailed: 'このファイルの図形を読み取れませんでした。空の図面を開きました。',
   saveRefused:
     '図面を保存できませんでした。変更はそのまま残っています。もう一度保存するか、名前を付けて保存してください。',

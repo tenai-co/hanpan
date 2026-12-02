@@ -14,7 +14,7 @@ export const en = {
   noticeTooLarge: 'This file is too large to open (the limit is 100 MB). An empty drawing is open.',
   noticeUnreadable: 'This file could not be read. An empty drawing is open.',
   noticeUnsupported:
-    'This kind of file cannot be opened here. Files that open: .ttukcad, .dxf, .stl, .obj, .3mf, .glb and .ply.',
+    'This kind of file cannot be opened here. Files that open: .ttukcad, .dxf, .dwg, .stl, .obj, .3mf, .glb and .ply.',
   noticeImportFailed: 'The shapes in this file could not be read. An empty drawing is open.',
   saveRefused:
     'The drawing could not be saved. Your changes are still here; try again or use Save As.',

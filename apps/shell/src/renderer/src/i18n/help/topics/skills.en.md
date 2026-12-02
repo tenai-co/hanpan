@@ -4,7 +4,7 @@ A skill is a set of working instructions for the AI. Write down something you do
 
 ## Turning skills on and off
 
-**Settings ▸ Skills** lists the skills on this PC, grouped by where they come from. Each skill is shown by its name, the way coding agents show it. Use the search box at the top to find one by name or description.
+**Settings ▸ Skills** lists the skills on this PC, grouped by where they come from. Each skill is shown by its name, the way coding agents show it. Use the search box at the top to find one by title, name or description.
 
 | Source                   | What it holds                                     | At first |
 | ------------------------ | ------------------------------------------------- | -------- |
@@ -14,7 +14,7 @@ A skill is a set of working instructions for the AI. Write down something you do
 | **Claude plugins**       | The skills of installed Claude plugins            | Off      |
 | **Codex skills folder**  | The skills in `~/.agents/skills`                  | Off      |
 
-- The switch turns a skill on or off. The same setting applies to the AI panel of every editor, Ask AI on Home, and the agent window.
+- The switch turns a skill on or off. The same setting applies to the AI panel of every editor, Ask AI on Home, and the AI folder work window.
 - For a skill that is on, choose **AI decides** or **Only when called**. It starts as AI decides. With Only when called, the skill is used only when you call it yourself.
 - Skills from different sources can share a name. The source label on each row tells them apart.
 - The more menu has **View contents**, **Edit** (my skills only), **Export (zip)** (my skills only) and **Open folder**.
@@ -46,11 +46,11 @@ Below the preview it always says: "Install skills only from sources you trust. A
 ## Calling a skill in the AI panel
 
 1. Type `/` or `$` at the start of the AI input box or right after a space. The list of skills that are on appears.
-2. Keep typing to narrow the list. For example, `/meet` finds `meeting-minutes`. Words in the description work too.
+2. Keep typing to narrow the list. For example, `/meet` finds `meeting-minutes`. Words in the description work too, so `/notes` finds it as well.
 3. Pick one with the arrow keys and press Enter or Tab. The skill becomes a chip above the input box.
 4. Write what you want and send. GenOffice adds the skill's contents to the request.
 
-- In the Excel AI panel, `$` opens the list only at the very start of the input box, so it does not get in the way of cell addresses such as `$A$1`.
+- In the AI panel of AI Sheets, `$` opens the list only at the very start of the input box, so it does not get in the way of cell addresses such as `$A$1`.
 - You can add several chips and remove one with ×. Esc only closes the list; it does not stop an AI run.
 - **Manage skills…** at the bottom of the list opens **Settings ▸ Skills**.
 - Chips stay on the message you sent and in the saved chat. When you reopen a chat and send again, the skill's current contents are read again. A skill removed or turned off in the meantime shows as "Unavailable" on its chip.
@@ -85,13 +85,13 @@ When you make a skill in an editor's AI panel, the current document can go along
 - A skill with a template shows **Has a template** in the list.
 - Call it as a chip and send, and a copy of the template opens as a new untitled document; the AI in that tab carries on with your request. The original panel keeps "Working with the template in a new tab" and **Go to the tab**.
 - When the AI picks a template skill by itself, no tab opens at once. The chat shows an **Open a new document from this template** button instead.
-- You usually choose where the new document goes the first time you save it. The Markdown and HTML editors save to the default folder as they always do. The template file itself stays as it was.
+- You usually choose where the new document goes the first time you save it. AI Markdown and AI HTML still save to the default folder, as they always have. The template file itself stays as it was.
 
 ## Skills with scripts
 
 - In the regular AI panel and in Ask AI on Home, a skill's scripts never run. Only the skill's text reaches the AI.
 - A skill with scripts shows **Has scripts · works fully in the agent window**, and adding it as a chip shows "This skill's scripts do not run in the regular AI panel". Sending is not blocked.
-- To use the scripts too, call the skill in the agent window. See [Agent mode](help://agent-mode).
+- To use the scripts too, call the skill in the AI folder work window. See [AI folder work](help://agent-mode).
 
 ## Built-in skills
 
@@ -101,14 +101,14 @@ When you make a skill in an editor's AI panel, the current document can go along
 | `internal-comms`  | Writes announcements, newsletters, progress updates, FAQs and other internal messages |
 | `humanizer`       | Finds phrasing that sounds AI-written and makes it natural                            |
 | `copy-editing`    | Goes over English text you have written and makes it clearer and tighter              |
-| `find-skills`     | Finds skills you need in the agent window and suggests installing them                |
+| `find-skills`     | Finds skills you need in the AI folder work window and suggests installing them       |
 
-`copy-editing` is made for English marketing text. `find-skills` works only in the agent window.
+`copy-editing` is made for English marketing text. `find-skills` works only in the AI folder work window, and the list marks it **Agent window only**.
 
-## In the agent window
+## In the AI folder work window
 
-- The agent window follows the same on/off settings in **Settings ▸ Skills**, and you call skills in its input box with `/` or `$` the same way.
-- Skills in the project folder's `.claude/skills` and `.agents/skills` are used in that session without being turned on.
+- The AI folder work window follows the same on/off settings in **Settings ▸ Skills**, and you call skills in its input box with `/` or `$` the same way.
+- If the project folder has skills in `.claude/skills` or `.agents/skills`, the start screen shows **Skills in this folder**. It starts on **Leave off**, and the skills are used in the session only while you choose **Turn on**. Your choice is kept for each folder. If any of the skills' files changes after you turned them on, they go back off and you are asked to choose again. If someone else gave you the folder, look at its skills first.
 - The skill list is fixed when the session starts. If you turn skills on or off during a session, "Changed skills apply from the next session" appears.
 - When the agent makes a skill, the same card appears in the window. For the template, choose among the documents open in tabs and the files in the project folder.
 - When the agent finds a skill worth installing, an install proposal appears. Open it with **Open preview** and click **Install** yourself; nothing is installed otherwise. An installed skill is available from the next session.

@@ -1,6 +1,6 @@
 # Keyboard shortcuts
 
-Every editor has its own key bindings, and only a few of them work everywhere. This page is the full list, grouped by application, with the macOS and the Windows / Linux chord side by side.
+Every editor has its own key bindings, and only a few of them work everywhere. This page lists all of them grouped by app, with the keys to press on Windows and on macOS side by side. The app names are the ones on the Home screen (AI Docs, AI Sheets, AI Slides, AI PDF, AI Markdown, AI HTML, AI HWP, Mind map, EPUB e-books, AI Photo, AI Illustration, AI Drawing, AI Design).
 
 ## Read this first
 
@@ -18,38 +18,39 @@ Every editor has its own key bindings, and only a few of them work everywhere. T
 
 **From here on the keys belong to the editor in front of you, and change when you switch tabs.**
 
-| Action                                          | Windows / Linux | macOS |
-| ----------------------------------------------- | --------------- | ----- |
-| Open the User Guide — works anywhere in the app | F1              | F1    |
-| Collapse / expand the ribbon — every editor     | Ctrl+F1         | ⌥⌘R   |
-| Compact the ribbon — Docs only                  | Ctrl+Alt+K      | ⌥⌘K   |
-| Open the Keyboard Shortcuts sheet — Word only   | Ctrl+/          | ⌘/    |
+| Action                                           | Windows / Linux | macOS |
+| ------------------------------------------------ | --------------- | ----- |
+| Open the User Guide — works anywhere in the app  | F1              | F1    |
+| Collapse / expand the ribbon — every editor      | Ctrl+F1         | ⌥⌘R   |
+| Compact the ribbon — AI Docs only                | Ctrl+Alt+K      | ⌥⌘K   |
+| Open the Keyboard Shortcuts sheet — AI Docs only | Ctrl+/          | ⌘/    |
+| Back to Home — every editor tab                  | Ctrl+Shift+H    | ⇧⌘H   |
 
-- **F1 opens this manual**, not the shortcut sheet. It belongs to the application menu, so it works from Word, Sheets, Slides, PDF or the Home tab alike.
-- **The ribbon toggle is `Ctrl+F1`, or `⌥⌘R` on macOS.** Pressing bare `F1` does nothing — F1 is the manual, and the ribbon key deliberately does not share it. `Ctrl+F1` is accepted on macOS as well, though `⌥⌘R` is the key Office for Mac uses.
-- **The Keyboard Shortcuts sheet is Word's alone** (`⌘/`). It lists exactly the Word table below. No other editor has one.
+- **F1 opens this user guide**, not the shortcut sheet. F1 is in the app menu (Help ▸ User Guide), so it works on Home and in every editor tab.
+- **Folding and unfolding the ribbon is `Ctrl+F1`, or `⌥⌘R` on macOS.** Pressing `F1` alone leaves the ribbon as it is and opens the user guide. The ribbon key deliberately does not share F1. `Ctrl+F1` works on macOS as well, but `⌥⌘R` is the key Office for Mac actually uses.
+- **The keyboard shortcuts sheet exists only in AI Docs** (`⌘/` / `Ctrl+/`). It holds exactly the AI Docs tables below, and no other editor has one.
 
-![Word's own Keyboard Shortcuts sheet: the action on the left, the chord on the right, grouped by File, Edit, Text, Paragraph, Insert, Review and View](img/word-shortcuts.png)
+![The keyboard shortcuts sheet that only AI Docs has: the action on the left, the chord on the right, grouped by File, Edit, Text, Paragraph, Insert, Review and View](img/word-shortcuts.png)
 
-- **`⌘O`, `⌘S` and `⌘P` are implemented separately behind each editor**, and they do not quite behave alike. Word's `⌘P` first lays out a print preview so one printed sheet equals one on-screen page; PDF's opens the PDF print dialog; Sheets and Slides have their own again.
-- **The rest is per-application.** When the Word tab is active, `⌘B` is Word's Bold. When Slides is active, `⌘B` is Slides' Bold, and the menu it belongs to is not the one you are used to. Where a binding only fires with something selected, or in a particular pane, the Action column says so.
+- **`⌘O`, `⌘S` and `⌘P` are built separately in each editor**, so they behave a little differently. AI Docs' `⌘P` first lays out a print preview so that one printed sheet is exactly one on-screen page. AI PDF's `⌘P` opens the PDF print dialog, and AI Sheets and AI Slides print in their own ways again.
+- **The rest differs per app.** While the AI Docs tab is in front, `⌘B` is AI Docs' Bold. While the AI Slides tab is in front, `⌘B` is AI Slides' Bold, and the menu it sits in is different too. Keys that only work with something selected, or only in a particular pane, say so in the Action column.
 
 ## Presentation mode
 
-- **Start**: F5 in Word, PDF, Mindmap, HTML and Markdown. In a spreadsheet use Ctrl+F5 (from A1) or Shift+F5 (from the current cell). In an HWP document use Ctrl+F5 (F5 selects table cells there).
-- **Other entry points**: in Word, Ctrl+F5 and Shift+F5 open the reading view without fullscreen; in PDF they start from the current page; in HTML they present inside the tab.
+- **Start**: press F5 in AI Docs, AI PDF, Mind map, AI HTML and AI Markdown. In AI Sheets press Ctrl+F5 (from cell A1) or Shift+F5 (from the current cell). In AI HWP press Ctrl+F5 (F5 in AI HWP selects a block of table cells).
+- **Other ways**: in AI Docs, Ctrl+F5 and Shift+F5 open the reading view without full screen. AI PDF starts from the current page, and AI HTML presents inside the tab.
 - **End**: Esc or F5. F11 is the window's own fullscreen and does not change the document view.
 
 ## Conventions
 
 - The macOS column uses the familiar symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control.
 - The Windows / Linux column spells them out: `Ctrl`, `Alt`, `Shift`.
-- Where GenOffice genuinely needs different keys on the two platforms, the table shows it. The common cases are `⌃H` for Find & Replace (macOS owns `⌘H` for Hide), `⌥⌘G` for Go To, and Slides' close key.
+- Where GenOffice genuinely needs different keys on the two platforms, the table shows it. The common cases are `⌃H` for Find & Replace (macOS owns `⌘H` for Hide), `⌥⌘G` for Go To, and AI Slides' new-slide key.
 - A chord that only works with a selection is written in the Action column rather than given its own column, so a table stays three columns wide.
 
-## Word
+## AI Docs
 
-Word has a full menu bar, so the file and formatting chords below work whenever a Word tab has focus, whichever document is open. The editing chords need a loaded, editable document with the caret in the text; they do not fire while you are typing in the Find box, the AI prompt or any other field.
+AI Docs has a full menu, so the file and formatting chords below work whenever an AI Docs tab is in front, whichever document is open. The editing chords need a loaded, editable document with the caret in the text; they do not fire while you are typing in the Find box, the AI prompt or any other field.
 
 ### File
 
@@ -63,7 +64,7 @@ Word has a full menu bar, so the file and formatting chords below work whenever 
 | Print       | Ctrl+P          | ⌘P    |
 | Close (tab) | Ctrl+W          | ⌘W    |
 
-⌘P is not the browser's print. Word lays out a print preview first, so one printed sheet is exactly one on-screen page, then opens its own print dialog.
+⌘P is not the browser's print. AI Docs lays out a print preview first, so one printed sheet is exactly one on-screen page, then opens its own print dialog.
 
 ### Edit
 
@@ -81,7 +82,7 @@ Word has a full menu bar, so the file and formatting chords below work whenever 
 | Go To               | Ctrl+G          | ⌥⌘G   |
 | Keyboard Shortcuts  | Ctrl+/          | ⌘/    |
 
-Replace is Ctrl+H on both platforms because ⌘H hides the window on macOS and never reaches Word. Go To follows Word's own split: ⌥⌘G on the Mac so ⇧⌘G stays free for Word Count.
+Replace is Ctrl+H on both platforms because ⌘H hides the window on macOS and never reaches AI Docs. Go To follows Microsoft Word's own split: ⌥⌘G on the Mac, so ⇧⌘G stays free for Word Count.
 
 ### Text Formatting
 
@@ -148,7 +149,7 @@ Indent, hanging indent and Clear Paragraph Formatting are Ctrl-only on both plat
 | Non-breaking Space  | Ctrl+Shift+Space | ⇧⌘␣   |
 | Non-breaking Hyphen | Ctrl+Shift+-     | ⇧⌘-   |
 
-Insert Endnote is a real platform split, not a rename: Word uses ⌥⌘E on the Mac because ⌥⌘D belongs to the Dock there.
+Insert Endnote really uses different keys on the two platforms: AI Docs uses ⌥⌘E on the Mac because ⌥⌘D belongs to the Dock there.
 
 ### Review & Tools
 
@@ -171,17 +172,17 @@ F7 runs the AI proofread and F9 updates fields; both need a loaded document. Onc
 | Zoom to 100%               | Ctrl+0          | ⌘0    |
 | Show/hide formatting marks | Ctrl+Shift+8    | ⌘8    |
 
-The formatting-marks chord follows Word's own split, ⌘8 against Ctrl+Shift+8. Word takes zoom only through the three menu chords above — ⌘+ does nothing here.
+The formatting-marks chord also follows Microsoft Word: ⌘8 on the Mac, Ctrl+Shift+8 on Windows. AI Docs zooms only through the three menu chords above; ⌘+ does nothing here.
 
-F1 opens the **User Guide**, not this list. The shortcut sheet is ⌘/ or Ctrl+/, and it is a Word menu item, so it only appears while a Word tab is active.
+F1 opens the **User Guide**, not this list. The shortcut sheet opens with ⌘/ or Ctrl+/, and it is an AI Docs menu item, so it only opens while an AI Docs tab is in front.
 
-## Sheets
+## AI Sheets
 
-GenOffice Sheets opens and saves .xlsx workbooks. Most of the shortcuts below are the ones spreadsheet programs commonly use, so many will already be familiar.
+AI Sheets opens and saves .xlsx workbooks. Most of the shortcuts below are the ones spreadsheet programs commonly use, so many will already be familiar.
 
-> **Editing wins.** Almost every shortcut in Sheets is ignored while you are editing a cell or typing in the **formula bar**, so that typing, moving the caret and Backspace keep their normal text-editing meaning. If a key seems to do nothing, check whether you are mid-edit: press Esc or Enter first, then try again. Commands that act on the selection also do nothing while a dialog is open. Where a chord is an exception to this rule, the table says so.
+> **Editing wins.** Almost every shortcut in AI Sheets is ignored while you are editing a cell or typing in the **formula bar**, so that typing, moving the caret and Backspace keep their normal text-editing meaning. If a key seems to do nothing, check whether you are mid-edit: press Esc or Enter first, then try again. Commands that act on the selection also do nothing while a dialog is open. Where a chord is an exception to this rule, the table says so.
 
-Two conventions are specific to Sheets. `⌘` and `⌃` are the same modifier slot — both are accepted on every platform, so `⌘1` and `Ctrl+1` are the same chord. **An empty Windows / Linux cell means the chord exists on macOS only.**
+Two conventions are specific to AI Sheets. `⌘` and `⌃` are the same modifier slot — both are accepted on every platform, so `⌘1` and `Ctrl+1` are the same chord. **An empty Windows / Linux cell means the chord exists on macOS only.**
 
 ### Navigation
 
@@ -303,9 +304,9 @@ Excel's filter shortcut, Ctrl+Shift+L, does nothing on Windows or Linux. Press �
 | Show or hide formulas in the cells                          | Ctrl+`          | ⌘`         |
 | Expand or collapse the formula bar                          | Ctrl+Shift+U    | ⌘⇧U        |
 
-## Slides
+## AI Slides
 
-GenOffice Slides is a PowerPoint-style presentation editor. Most keys do the same thing wherever you are, but a few change meaning with focus — inside a text box, or while the **thumbnail pane**, **outline pane** or **slide sorter** has keyboard focus. Those cases are marked in the Action column.
+AI Slides is a presentation editor you use the same way as PowerPoint. Most keys do the same thing wherever you are, but a few change meaning with focus — inside a text box, or while the **thumbnail pane**, **outline pane** or **slide sorter** has keyboard focus. Those cases are marked in the Action column.
 
 ### File and app
 
@@ -314,13 +315,13 @@ GenOffice Slides is a PowerPoint-style presentation editor. Most keys do the sam
 | Save                   | Ctrl+S          | ⌘S    |
 | Save as                | Ctrl+Shift+S    | ⇧⌘S   |
 | Open                   | Ctrl+O          | ⌘O    |
-| Close current tab      | Ctrl+Q          | ⌘W    |
+| Close current tab      | Ctrl+W          | ⌘W    |
 | Print                  | Ctrl+P          | ⌘P    |
 | Undo                   | Ctrl+Z          | ⌘Z    |
 | Redo                   | Ctrl+Shift+Z    | ⇧⌘Z   |
 | Redo (alternate chord) | Ctrl+Y          | ⌘Y    |
 
-Closing a tab is the one place the two platforms split completely: ⌘W on macOS, and on Windows and Linux Ctrl+Q, which quits the whole app rather than the tab.
+Closing a tab works as in the other editors: ⌘W on macOS and Ctrl+W on Windows and Linux close only the current tab, not the whole app.
 
 ### Editing
 
@@ -379,7 +380,7 @@ The font-ladder keys also take the . and , keys with Shift held, for the keyboar
 
 Inside a text box, copy, cut and paste act on the text rather than on the shape. Shift with the arrow keys resizes each shape about its own centre, leaves connectors alone, and commits a multi-selection as one undo step.
 
-### Slides — thumbnail pane, outline pane or sorter focused
+### AI Slides — thumbnail pane, outline pane or sorter focused
 
 Slide-level commands of the PowerPoint kind only fire while one of those three panes has keyboard focus.
 
@@ -439,9 +440,9 @@ Press **Esc** to back out of whatever you are in — a crop, a shape you are dra
 
 Two more are modifiers rather than chords: hold **Shift** while drawing to keep the new shape's proportions, and hold **Shift** while rotating to snap to 15° steps.
 
-## PDF
+## AI PDF
 
-PDF has no menu of its own, so every chord below follows the active tab and works only while a PDF tab is in front.
+AI PDF has no menu of its own, so every chord below works only while an AI PDF tab is in front.
 
 ### File and Editing
 
@@ -509,9 +510,9 @@ Picked pages are tinted. Right-click one of them, or use the Page tab, to rotate
 
 Escape unwinds one layer at a time — an open dialog first, then the AI popover, a text draft, the search panel and finally the selection itself. With the cursor in the search box, Enter and ⇧Enter step to the next and previous match, and Escape closes the panel; with the cursor in a new text note, ⌘⏎ commits it.
 
-## Markdown
+## AI Markdown
 
-GenOffice Markdown edits Markdown with a live preview alongside.
+AI Markdown edits Markdown documents with a live preview alongside.
 
 ### File and view
 
@@ -550,9 +551,9 @@ These apply only while the floating LaTeX editor is open.
 
 Applying an empty formula deletes the block instead. The editor also closes on any change to the document, and clicking outside dismisses it.
 
-## HTML
+## AI HTML
 
-GenOffice HTML shows a code editor beside a live preview. The keys that act on a page element apply only when the preview itself has keyboard focus.
+AI HTML shows a code editor beside a live preview. The keys that act on a page element apply only when the preview itself has keyboard focus.
 
 ### File and source view
 
@@ -607,9 +608,9 @@ Each of these needs an element to be selected already; with nothing selected the
 
 Committing keeps what you typed and returns the element to the selected state.
 
-## HWP/HWPX
+## AI HWP (HWP/HWPX)
 
-These keys work while the HWP/HWPX tab is in front and the document has focus. The two columns show how to press each one on macOS and on Windows / Linux.
+These keys work while the AI HWP tab is in front and the document has focus. The two columns show how to press each one on macOS and on Windows / Linux.
 
 ### File
 
@@ -757,3 +758,182 @@ These work only while the caret is in an empty table cell. Separate keys calcula
 | Go to the Home tab (outside a table) | Ctrl+Shift+H    | ⇧⌘H   |
 
 A key written `Ctrl+N,T` means press Ctrl+N, release it, then press T. `F5 → S` means select a cell block with F5 and then press S. `Ctrl+1 … Ctrl+0` stand for the document’s first through tenth styles; `Ctrl+Alt+1 … Ctrl+Alt+0` apply the same styles. While a block of cells is selected, `Ctrl+Shift+S` (on macOS `⇧⌘S`) is the block sum; elsewhere that key saves under a new name.
+
+## Mind map
+
+These keys work while a mind map tab is in front and the map has focus. While you type a topic title, every key goes into the text.
+
+### File
+
+| Action       | Windows / Linux | macOS |
+| ------------ | --------------- | ----- |
+| New mind map | Ctrl+N          | ⌘N    |
+| Open         | Ctrl+O          | ⌘O    |
+| Save         | Ctrl+S          | ⌘S    |
+| Save As      | Ctrl+Shift+S    | ⇧⌘S   |
+| Print        | Ctrl+P          | ⌘P    |
+| Close tab    | Ctrl+W          | ⌘W    |
+| Back to Home | Ctrl+Shift+H    | ⇧⌘H   |
+
+### Making and editing topics
+
+| Action                                        | Windows / Linux          | macOS             |
+| --------------------------------------------- | ------------------------ | ----------------- |
+| Add a subtopic                                | Tab                      | Tab               |
+| Add the next sibling topic                    | Enter                    | ⏎                 |
+| Add a sibling topic before                    | Shift+Enter              | ⇧⏎                |
+| Add a parent topic (above the selected topic) | Ctrl+Enter               | ⌘⏎                |
+| Edit the title                                | F2 or Space              | F2 or Space       |
+| Delete the topic                              | Delete or Backspace      | ⌦ or ⌫            |
+| Move between topics                           | arrow keys               | arrow keys        |
+| Move up / down among its siblings             | Alt+↑ / Alt+↓            | ⌥↑ / ⌥↓           |
+| Move up / down (other keys)                   | PageUp / PageDown        | PageUp / PageDown |
+| Copy / cut topics                             | Ctrl+C / Ctrl+X          | ⌘C / ⌘X           |
+| Paste under the selected topic                | Ctrl+V                   | ⌘V                |
+| Bold / italic / underline (selected topics)   | Ctrl+B / Ctrl+I / Ctrl+U | ⌘B / ⌘I / ⌘U      |
+| Undo                                          | Ctrl+Z                   | ⌘Z                |
+| Redo                                          | Ctrl+Y or Ctrl+Shift+Z   | ⇧⌘Z or ⌘Y         |
+
+### Find and view
+
+| Action                                                                        | Windows / Linux       | macOS         |
+| ----------------------------------------------------------------------------- | --------------------- | ------------- |
+| Find                                                                          | Ctrl+F                | ⌘F            |
+| Replace                                                                       | Ctrl+H                | ⌃H            |
+| Zoom in / out                                                                 | Ctrl+= / Ctrl+-       | ⌘= / ⌘-       |
+| Actual size (100%)                                                            | Ctrl+0                | ⌘0            |
+| Unfold the main branches down to level N                                      | Ctrl+K, 1 … 9         | ⌘K, 1 … 9     |
+| Fold / unfold all main branches                                               | Ctrl+K, 0 / Ctrl+K, = | ⌘K, 0 / ⌘K, = |
+| Stop what you were doing (picking a relationship, format painter, a boundary) | Esc                   | Esc           |
+
+`Ctrl+K, 1` means press Ctrl+K, release it, then press 1 within two seconds. Click a boundary to select it and press Delete to remove it. Ctrl+← / Ctrl+→ / Ctrl+↑ deliberately do nothing. The map's layout is saved in the file, so it only changes when you pick one on the ribbon, never by a stray key.
+
+### Presenting
+
+| Action               | Windows / Linux                    | macOS                      |
+| -------------------- | ---------------------------------- | -------------------------- |
+| Start presenting     | F5 (Ctrl+F5 and Shift+F5 work too) | F5 (⌘F5 and ⇧F5 work too)  |
+| Next main branch     | → or ↓, Space, PageDown, Enter     | → or ↓, Space, PageDown, ⏎ |
+| Previous main branch | ← or ↑, PageUp, Backspace          | ← or ↑, PageUp, ⌫          |
+| End the presentation | Esc or F5                          | Esc or F5                  |
+
+## EPUB e-books
+
+These keys work while an EPUB tab is in front. While the cursor is in an input field, that field takes undo, redo, bold and italic first.
+
+### File and editing
+
+| Action           | Windows / Linux        | macOS     |
+| ---------------- | ---------------------- | --------- |
+| Open             | Ctrl+O                 | ⌘O        |
+| Save             | Ctrl+S                 | ⌘S        |
+| Save As          | Ctrl+Shift+S           | ⇧⌘S       |
+| Close tab        | Ctrl+W                 | ⌘W        |
+| Back to Home     | Ctrl+Shift+H           | ⇧⌘H       |
+| Undo             | Ctrl+Z                 | ⌘Z        |
+| Redo             | Ctrl+Y or Ctrl+Shift+Z | ⇧⌘Z or ⌘Y |
+| Find in the book | Ctrl+F                 | ⌘F        |
+| Find and Replace | Ctrl+H                 | ⌃H        |
+| Bold             | Ctrl+B                 | ⌘B        |
+| Italic           | Ctrl+I                 | ⌘I        |
+
+### In the text
+
+| Action                                                         | Windows / Linux       | macOS             |
+| -------------------------------------------------------------- | --------------------- | ----------------- |
+| Split the paragraph                                            | Enter                 | ⏎                 |
+| Line break inside the paragraph                                | Shift+Enter           | ⇧⏎                |
+| At the start of a paragraph, join it to the previous one       | Backspace             | ⌫                 |
+| At the end of a paragraph, join the next one to it             | Delete                | ⌦                 |
+| At the edge of a paragraph, go on into the next (previous) one | arrow keys            | arrow keys        |
+| At the end of a chapter, go to the next chapter                | PageDown or Space     | PageDown or Space |
+| At the start of a chapter, go to the previous chapter          | PageUp or Shift+Space | PageUp or ⇧Space  |
+
+Replace is ⌃H on the Mac because ⌘H hides the window there, the same as in AI Docs.
+
+## AI Photo and AI Illustration
+
+In these two editors, the keys Hanpan sets are the ones that handle files. Hanpan takes the keys below before the editor sees them.
+
+| Action                                       | Windows / Linux | macOS |
+| -------------------------------------------- | --------------- | ----- |
+| New document of the same kind                | Ctrl+N          | ⌘N    |
+| Open                                         | Ctrl+O          | ⌘O    |
+| Save                                         | Ctrl+S          | ⌘S    |
+| Save As (choose the location and the format) | Ctrl+Shift+S    | ⇧⌘S   |
+| Print preview                                | Ctrl+P          | ⌘P    |
+| Close tab                                    | Ctrl+W          | ⌘W    |
+| Back to Home                                 | Ctrl+Shift+H    | ⇧⌘H   |
+| Undo                                         | Ctrl+Z          | ⌘Z    |
+| Redo                                         | Ctrl+Y          | ⇧⌘Z   |
+
+Keys for drawing, such as the brush, eraser and selection tools, follow the editor screen's own shortcuts. This manual does not list them.
+
+## AI Drawing
+
+These keys work in an AI Drawing tab. They do not work while you are typing in the property panel or the AI prompt.
+
+| Action                           | Windows / Linux         | macOS                 |
+| -------------------------------- | ----------------------- | --------------------- |
+| New drawing                      | Ctrl+N                  | ⌘N                    |
+| Open                             | Ctrl+O                  | ⌘O                    |
+| Save                             | Ctrl+S                  | ⌘S                    |
+| Save As                          | Ctrl+Shift+S            | ⇧⌘S                   |
+| Close tab                        | Ctrl+W                  | ⌘W                    |
+| Back to Home                     | Ctrl+Shift+H            | ⇧⌘H                   |
+| Undo                             | Ctrl+Z                  | ⌘Z                    |
+| Redo                             | Ctrl+Y or Ctrl+Shift+Z  | ⌘Y or ⇧⌘Z             |
+| Select all                       | Ctrl+A                  | ⌘A                    |
+| Duplicate                        | Ctrl+D                  | ⌘D                    |
+| Group / ungroup                  | Ctrl+G / Ctrl+Shift+G   | ⌘G / ⇧⌘G              |
+| Delete                           | Delete                  | ⌦                     |
+| Hole ↔ solid                     | H                       | H                     |
+| Move 1 mm (10 mm with Shift)     | arrow keys              | arrow keys            |
+| Turn snapping off while dragging | hold Alt while dragging | hold ⌥ while dragging |
+| Cancel a drag                    | Esc                     | Esc                   |
+
+When editing lines, Delete or Backspace deletes the picked line and Esc clears the pick. See [AI Drawing](help://cad) for how it is used.
+
+## AI Design
+
+AI Design opens in a window of its own. The keys below work in that window. While you type in a text box, only the save and print keys work.
+
+### File and history
+
+| Action        | Windows / Linux        | macOS     |
+| ------------- | ---------------------- | --------- |
+| Save          | Ctrl+S                 | ⌘S        |
+| Save As       | Ctrl+Shift+S           | ⇧⌘S       |
+| Print preview | Ctrl+P                 | ⌘P        |
+| Undo          | Ctrl+Z                 | ⌘Z        |
+| Redo          | Ctrl+Y or Ctrl+Shift+Z | ⌘Y or ⇧⌘Z |
+
+### Working with elements
+
+| Action                                         | Windows / Linux          | macOS        |
+| ---------------------------------------------- | ------------------------ | ------------ |
+| Select all (except locked elements)            | Ctrl+A                   | ⌘A           |
+| Copy / cut / paste                             | Ctrl+C / Ctrl+X / Ctrl+V | ⌘C / ⌘X / ⌘V |
+| Duplicate                                      | Ctrl+D                   | ⌘D           |
+| Group / ungroup                                | Ctrl+G / Ctrl+Shift+G    | ⌘G / ⇧⌘G     |
+| Bring forward / bring to front                 | Ctrl+] / Ctrl+Shift+]    | ⌘] / ⇧⌘]     |
+| Send backward / send to back                   | Ctrl+[ / Ctrl+Shift+[    | ⌘[ / ⇧⌘[     |
+| Delete                                         | Delete or Backspace      | ⌦ or ⌫       |
+| Edit the selected text box                     | Enter                    | ⏎            |
+| Move 1 pixel (10 pixels with Shift)            | arrow keys               | arrow keys   |
+| Clear the selection, leave a menu, crop or pen | Esc                      | Esc          |
+
+### View and dragging
+
+| Action                                  | Windows / Linux           | macOS                 |
+| --------------------------------------- | ------------------------- | --------------------- |
+| Zoom in / out                           | Ctrl+= / Ctrl+-           | ⌘= / ⌘-               |
+| Back to 100%                            | Ctrl+0                    | ⌘0                    |
+| Zoom with the wheel                     | Ctrl + wheel              | ⌘ + wheel             |
+| Move the view                           | hold Space and drag       | hold Space and drag   |
+| Move in one direction only              | hold Shift while dragging | hold ⇧ while dragging |
+| Move without snapping to the guides     | hold Alt while dragging   | hold ⌥ while dragging |
+| Resize keeping the proportions (corner) | hold Shift while dragging | hold ⇧ while dragging |
+| Rotate in 15° steps                     | hold Shift while rotating | hold ⇧ while rotating |
+
+Photos, QR codes and text boxes keep their proportions from a corner handle even without Shift. Paste adds not only elements copied in the design but also pictures and text from the clipboard as new elements.

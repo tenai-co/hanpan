@@ -15,7 +15,7 @@ export const es = {
     'Este archivo es demasiado grande para abrirlo (límite: 100 MB). Hay un dibujo vacío abierto.',
   noticeUnreadable: 'No se pudo leer este archivo. Hay un dibujo vacío abierto.',
   noticeUnsupported:
-    'Este tipo de archivo no se puede abrir aquí. Se abren archivos .ttukcad, .dxf, .stl, .obj, .3mf, .glb y .ply.',
+    'Este tipo de archivo no se puede abrir aquí. Se abren archivos .ttukcad, .dxf, .dwg, .stl, .obj, .3mf, .glb y .ply.',
   noticeImportFailed:
     'No se pudieron leer las formas de este archivo. Hay un dibujo vacío abierto.',
   saveRefused:

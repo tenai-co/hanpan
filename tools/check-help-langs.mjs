@@ -66,6 +66,18 @@ function langsFrom(source) {
 }
 
 const SOURCE = 'en'
+
+/**
+ * Hanpan: topics rewritten in English and Korean only. Korean must still match
+ * English exactly; the other languages keep their older text until someone
+ * translates it, and a missing file falls back to English in the app
+ * (helpBody). Their differences are printed as a warning, not counted.
+ */
+const PENDING_TRANSLATION = new Set(
+  JSON.parse(readFileSync(join(TOPICS, '..', 'pending-translation.json'), 'utf-8')),
+)
+const STRICT_LANGS = new Set([SOURCE, 'ko'])
+let pendingNotes = 0
 const IDS = topicIdsFrom(readFileSync(REGISTRY, 'utf-8'))
 const LANGS = langsFrom(readFileSync(I18N, 'utf-8'))
 
@@ -167,17 +179,29 @@ const fail = (msg) => {
 
 console.log(`manual: ${IDS.length} topics x ${LANGS.length} languages\n`)
 
+// a pending id that names no topic is a typo or a deleted topic, and would
+// silently stop exempting the topic it was meant for
+for (const id of PENDING_TRANSLATION) {
+  if (!IDS.includes(id)) fail(`pending-translation.json: ${id} is not a topic`)
+}
+
 for (const lang of LANGS) {
   const missing = []
   const structural = []
   const content = []
   for (const id of IDS) {
     const text = read(id, lang)
+    const pending = PENDING_TRANSLATION.has(id) && !STRICT_LANGS.has(lang)
     if (text === null) {
-      missing.push(id)
+      if (pending) pendingNotes++
+      else missing.push(id)
       continue
     }
     const src = read(id, SOURCE)
+    if (pending) {
+      pendingNotes++
+      continue
+    }
     if (headings(text) !== headings(src)) {
       structural.push(`${id}: ${headings(text)} headings vs ${headings(src)}`)
     }
@@ -228,6 +252,13 @@ for (const lang of LANGS) {
 const known = new Set(IDS.flatMap((id) => LANGS.map((l) => `${id}.${l}.md`)))
 for (const f of readdirSync(TOPICS)) {
   if (f.endsWith('.md') && !known.has(f)) fail(`orphan: topics/${f} matches no topic+language`)
+}
+
+if (pendingNotes > 0) {
+  console.log(
+    `
+  note  ${PENDING_TRANSLATION.size} topics wait for translation beyond English and Korean (${pendingNotes} files skipped): ${[...PENDING_TRANSLATION].join(', ')}`,
+  )
 }
 
 console.log(

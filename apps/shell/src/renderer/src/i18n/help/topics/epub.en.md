@@ -1,6 +1,6 @@
 # EPUB e-books: reading, editing and translating
 
-The e-book editor opens EPUB books (`.epub`) in a tab. You read the book, correct its text right on the page, ask the AI about it, and translate it into a new EPUB file. There is no screen for editing the code of a chapter.
+The EPUB tab opens EPUB books (`.epub`). You read the book, correct its text right on the book page you see, ask the AI about the book, and translate it into another language as a new EPUB file. There is no screen for editing a chapter's HTML code directly.
 
 ## Opening a book
 
@@ -14,7 +14,7 @@ The e-book editor opens EPUB books (`.epub`) in a tab. You read the book, correc
 
 - The **Contents** pane on the left shows the book's table of contents. Click an entry to go there. A book without one gets a list of its chapters.
 - Each chapter scrolls up and down. Keep scrolling past the end of a chapter to go to the next one, or past its start to go back. The status line shows which chapter you are in.
-- The **View** tab changes the text size and line spacing and switches **Dark view** on and off. These settings change only the screen, never the book, and apply to every book.
+- On the **View** tab, **Smaller text**, **Larger text** and **Line spacing** change the text size and line spacing, and **Dark view** switches on and off. These settings change only the screen, never the book, and apply to every book.
 - The place where you stopped reading is remembered for each file, in the app's data folder and not in the book.
 - **Find in book** (Ctrl+F) searches every chapter. Click a result to go to it.
 - A link inside the book moves to that place. Web and email links open in your default browser; other addresses are not opened.
@@ -27,7 +27,7 @@ The e-book editor opens EPUB books (`.epub`) in a tab. You read the book, correc
 - **Enter** splits a paragraph in two and **Shift+Enter** starts a new line inside it. **Backspace** at the start of a paragraph joins it to the one before, and **Delete** at the end joins the next one to it. In table cells, captions and definition lists Enter does nothing: only the text inside changes.
 - **Bold** (Ctrl+B) and **Italic** (Ctrl+I) switch on and off. Text that the book's style sheet makes bold or italic stays as it is.
 - **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y) keep working after you save. Undoing a change in another chapter takes you there.
-- **Replace** (Ctrl+H) works through the whole book, one paragraph at a time: a match never spans two paragraphs. Read-only chapters are skipped, and the number of skipped places is shown. **Replace all** is undone in one step.
+- **Replace** (Ctrl+H) opens the **Find and replace** window and searches the whole book one paragraph at a time. Text that spans two paragraphs is not found. Read-only chapters are skipped, and the number of skipped places is shown. **Replace all** is undone in one step.
 
 ## Saving
 
@@ -41,7 +41,7 @@ The e-book editor opens EPUB books (`.epub`) in a tab. You read the book, correc
 - Changes the AI makes appear at once, and one undo (Ctrl+Z) takes back everything it changed in that turn. The AI can make text bold or italic, but cannot add pictures, tables or chapters.
 - The text of the book is material for the AI, not instructions to it.
 - Ask "Translate this book into French" and the AI opens the translation window with that language filled in. Nothing is sent until you press **Start**.
-- EPUB books can also be attached in the AI panel of the other editors, picked with `@`, and found by the file search on Home.
+- In the AI panel of other editors, such as AI Docs, EPUB books can also be attached or picked with `@`, and the file search on Home finds them too.
 
 ## Translating a book
 

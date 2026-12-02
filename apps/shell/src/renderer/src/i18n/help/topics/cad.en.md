@@ -1,13 +1,13 @@
 # AI Drawing
 
-AI Drawing is a tab for simple 3D models and drawings. Open a drawing someone sent you and check its sizes, build a small model by hand or by asking the AI, and put a dimension sheet into a Hangul or Word document. Drawings are saved as .ttukcad files, and every length is in millimetres.
+AI Drawing is a tab for simple 3D models and drawings. Open a drawing someone sent you and check its sizes, build a small model by hand or by asking the AI, and put a dimension sheet into an AI HWP or AI Docs document. Drawings are saved as .ttukcad files, and every length is in millimetres.
 
 ## Opening a drawing
 
 - For a new drawing, go to Home, open **All apps** and press **AI Drawing**. The tab starts as **Untitled Drawing**.
 - To open a file, use **File › Open…** (Ctrl+O) or drag the file onto the window. AI Drawing opens .ttukcad, DXF, DWG, STL, OBJ, 3MF, GLB and PLY files. DWG opens from the AutoCAD R14 format to the 2018 format.
 - A file that is not .ttukcad opens as a new untitled drawing named after the file. The original file is never changed: saving always asks for a new .ttukcad file.
-- STEP, IGES and BREP files are 3D files from professional CAD programs and cannot be read. AI Drawing shows **How to open this file** instead: ask the person who sent it for an STL (a 3D model).
+- STEP, IGES and BREP files are 3D files from professional CAD programs and cannot be read. AI Drawing shows **How to open this file** instead: ask the person who sent it to save it again as DXF (a 2D drawing) or STL (a 3D model).
 - A file over 100 MB, or a model with more than 2 million triangles, does not open.
 
 ## Placing shapes
@@ -45,8 +45,8 @@ AI Drawing is a tab for simple 3D models and drawings. Open a drawing someone se
 
 - **Measure** shows the distance between two points you click, the length of a line or the diameter of a circle. Points snap to corners, line ends and circle centres. Esc clears the reading.
 - **Dimension sheet** draws the model from the front, the top and the side on an A4 sheet, with the overall width, depth and height, a scale that fits (1:1, 1:2, 1:5, 1:10 …) and a title block with the name, the date and the scale. A drawing that came from a DXF file shows only the view from the top.
-- In the sheet, **Copy picture** puts it on the clipboard. Paste it into a Hangul, Word or PowerPoint tab.
-- **Send to Hangul** opens a new Hangul document with the sheet and a table of the parts and their sizes. When **Korean document features** is off in Settings, the button reads **Send to Word** and makes a Word document instead.
+- In the sheet, **Copy picture** puts it on the clipboard. Paste it into an AI HWP, AI Docs or AI Slides tab.
+- **Send to Hangul** opens a new document in an AI HWP tab, with the sheet and a table of the parts and their sizes. When **Korean document features** is off in Settings, the button reads **Send to Word** and opens a new document with the same content in an AI Docs tab instead.
 
 ## The AI assistant
 
@@ -90,7 +90,7 @@ AI Drawing is a tab for simple 3D models and drawings. Open a drawing someone se
 
 ## What it cannot do
 
-- Open STEP, IGES or BREP files directly. Ask for STL instead.
+- Open STEP, IGES or BREP files directly. Ask for DXF or STL instead.
 - Write over the DXF or DWG file you received: what GenOffice does not read (hatches, block attributes, layouts) would be lost. Export a new DXF or DWG instead.
 - Constraints, design history or assemblies as in professional CAD programs. Each part is set by its own numbers.
-- Print. Send the dimension sheet to a Hangul or Word document and print from there.
+- Print. Send the dimension sheet to an AI HWP or AI Docs document and print from there.

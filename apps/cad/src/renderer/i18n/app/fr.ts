@@ -15,7 +15,7 @@ export const fr = {
     'Ce fichier est trop volumineux pour être ouvert (limite : 100 Mo). Un dessin vide est ouvert.',
   noticeUnreadable: 'Ce fichier n’a pas pu être lu. Un dessin vide est ouvert.',
   noticeUnsupported:
-    'Ce type de fichier ne peut pas être ouvert ici. Fichiers acceptés : .ttukcad, .dxf, .stl, .obj, .3mf, .glb et .ply.',
+    'Ce type de fichier ne peut pas être ouvert ici. Fichiers acceptés : .ttukcad, .dxf, .dwg, .stl, .obj, .3mf, .glb et .ply.',
   noticeImportFailed: 'Les formes de ce fichier n’ont pas pu être lues. Un dessin vide est ouvert.',
   saveRefused:
     'Le dessin n’a pas pu être enregistré. Vos modifications sont conservées ; réessayez ou utilisez Enregistrer sous.',
