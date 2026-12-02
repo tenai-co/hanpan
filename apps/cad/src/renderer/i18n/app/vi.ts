@@ -14,7 +14,7 @@ export const vi = {
   noticeTooLarge: 'Tệp quá lớn để mở (giới hạn 100 MB). Đã mở một bản vẽ trống.',
   noticeUnreadable: 'Không đọc được tệp này. Đã mở một bản vẽ trống.',
   noticeUnsupported:
-    'Không thể mở loại tệp này ở đây. Có thể mở tệp .ttukcad, .dxf, .stl, .obj, .3mf, .glb và .ply.',
+    'Không thể mở loại tệp này ở đây. Có thể mở tệp .ttukcad, .dxf, .dwg, .stl, .obj, .3mf, .glb và .ply.',
   noticeImportFailed: 'Không đọc được các hình trong tệp này. Đã mở một bản vẽ trống.',
   saveRefused:
     'Không thể lưu bản vẽ. Các thay đổi của bạn vẫn còn; hãy thử lại hoặc dùng Lưu thành.',

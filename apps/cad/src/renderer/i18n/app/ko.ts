@@ -14,7 +14,7 @@ export const ko = {
   noticeTooLarge: '파일이 너무 커서 열 수 없습니다(한도 100MB). 빈 도면을 열었습니다.',
   noticeUnreadable: '이 파일을 읽을 수 없습니다. 빈 도면을 열었습니다.',
   noticeUnsupported:
-    '이 종류의 파일은 열 수 없습니다. 열 수 있는 파일은 .ttukcad, .dxf, .stl, .obj, .3mf, .glb, .ply입니다.',
+    '이 종류의 파일은 열 수 없습니다. 열 수 있는 파일은 .ttukcad, .dxf, .dwg, .stl, .obj, .3mf, .glb, .ply입니다.',
   noticeImportFailed: '이 파일의 도형을 읽을 수 없습니다. 빈 도면을 열었습니다.',
   saveRefused:
     '도면을 저장하지 못했습니다. 고친 내용은 그대로 있습니다. 다시 저장하거나 다른 이름으로 저장하세요.',

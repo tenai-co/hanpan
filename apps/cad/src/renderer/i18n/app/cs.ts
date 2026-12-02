@@ -14,7 +14,7 @@ export const cs = {
   noticeTooLarge: 'Soubor je příliš velký na otevření (limit: 100 MB). Je otevřen prázdný výkres.',
   noticeUnreadable: 'Tento soubor nelze přečíst. Je otevřen prázdný výkres.',
   noticeUnsupported:
-    'Tento druh souboru zde nelze otevřít. Otevírají se soubory .ttukcad, .dxf, .stl, .obj, .3mf, .glb a .ply.',
+    'Tento druh souboru zde nelze otevřít. Otevírají se soubory .ttukcad, .dxf, .dwg, .stl, .obj, .3mf, .glb a .ply.',
   noticeImportFailed: 'Tvary v tomto souboru nelze přečíst. Je otevřen prázdný výkres.',
   saveRefused:
     'Výkres se nepodařilo uložit. Vaše změny tu stále jsou; zkuste to znovu nebo použijte Uložit jako.',

@@ -15,7 +15,7 @@ export const de = {
     'Diese Datei ist zu groß zum Öffnen (Grenze: 100 MB). Eine leere Zeichnung ist geöffnet.',
   noticeUnreadable: 'Diese Datei konnte nicht gelesen werden. Eine leere Zeichnung ist geöffnet.',
   noticeUnsupported:
-    'Dieser Dateityp kann hier nicht geöffnet werden. Geöffnet werden .ttukcad-, .dxf-, .stl-, .obj-, .3mf-, .glb- und .ply-Dateien.',
+    'Dieser Dateityp kann hier nicht geöffnet werden. Geöffnet werden .ttukcad-, .dxf-, .dwg-, .stl-, .obj-, .3mf-, .glb- und .ply-Dateien.',
   noticeImportFailed:
     'Die Formen in dieser Datei konnten nicht gelesen werden. Eine leere Zeichnung ist geöffnet.',
   saveRefused:

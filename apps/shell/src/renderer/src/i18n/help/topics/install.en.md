@@ -1,38 +1,71 @@
 # Installing GenOffice
 
-Every version is published on the [Releases page](https://github.com/pblsketch/openoffice/releases/latest) of the project on GitHub. This version is released for Windows.
+Every version is published on the [Releases page](https://github.com/tenai-co/hanpan/releases/latest) of the project on GitHub (the download page where new versions are posted). The operating system Hanpan is released for is Windows. Versions for Mac (Apple Silicon and Intel) and Linux are posted alongside as betas. The betas are not checked by the maker directly; they are checked through users' reports.
 
 ## Pick the file for your machine
 
-| Platform    | Requirements                          | File                            |
-| ----------- | ------------------------------------- | ------------------------------- |
-| **Windows** | Windows 10 or later, 64-bit Intel/AMD | `GenOffice-Setup-<version>.exe` |
+| Platform                          | Requirements                          | File                            |
+| --------------------------------- | ------------------------------------- | ------------------------------- |
+| **Windows**                       | Windows 10 or later, 64-bit Intel/AMD | `GenOffice-Setup-<version>.exe` |
+| **Mac, Apple Silicon** (beta)     | macOS 12 or later, M1 chip or newer   | `GenOffice-<version>-arm64.dmg` |
+| **Mac, Intel** (beta)             | macOS 12 or later, Intel processor    | `GenOffice-<version>-x64.dmg`   |
+| **Linux** (beta)                  | 64-bit x86_64                         | `GenOffice-<version>.AppImage`  |
+| **Linux, Ubuntu / Debian** (beta) | 64-bit x86_64                         | `hanpan_<version>_amd64.deb`    |
+| **Linux, Fedora / RHEL** (beta)   | 64-bit x86_64                         | `hanpan-<version>.x86_64.rpm`   |
 
-Older versions stay on the Releases page.
+To see which Mac you have, open the Apple menu ▸ **About This Mac** and look at the "Chip" (Apple M…) or "Processor" (Intel …) line. Older versions stay on the Releases page.
 
 ## On Windows
 
 1. Download `GenOffice-Setup-<version>.exe` from the Releases page.
-2. Run it. The installer is not code-signed, so Windows may first show a blue "Windows protected your PC" window. Choose **More info**, then **Run anyway**. The exact wording depends on your Windows version.
+2. Run it. The installer is not code-signed (signed with an electronic certificate that proves who made it), so Windows may first show a blue "Windows protected your PC" window. Choose **More info**, then **Run anyway**. The exact wording depends on your Windows version.
 3. Follow the installer to the end.
 
-It puts GenOffice in the Start menu and registers `.docx`, `.xlsx`, `.pptx`, `.pdf` and friends so double-clicking a file opens it.
+It puts GenOffice in the Start menu and registers `.docx`, `.xlsx`, `.pptx`, `.pdf` and similar files, so double-clicking a file opens it in GenOffice. At its first start the Windows version makes a **security key**, the key file that opens the app (see [Settings, language, theme and MCP integrations](help://settings-integrations)).
 
 Because the installer is not signed, only run one you downloaded from the Releases page above.
 
+## On a Mac (beta)
+
+The Mac version has no Apple developer signature, so macOS warns that it cannot verify the app the first time you open it. Allow it once as follows.
+
+1. Download the `.dmg` file for your Mac and open it.
+2. Drag the app icon onto the **Applications** folder.
+3. Open the app from the Applications folder. When the warning appears, press **Done**.
+4. Open **System Settings ▸ Privacy & Security**.
+5. Near the bottom, next to the line saying the app was blocked, press **Open Anyway** and enter your Mac password.
+6. In the window that appears again, press **Open**. From then on it opens without a warning.
+
+If you see "is damaged and can't be opened", do not move it to the Trash. Run the line below in Terminal to remove the mark macOS puts on files downloaded from the internet, then open the app again.
+
+```sh
+xattr -dr com.apple.quarantine /Applications/GenOffice.app
+```
+
+The Mac version differs from the Windows one. **It does not update itself.** When a new version comes out it only tells you, so download the new `.dmg` and install it over the old one. It has no security key either.
+
+## On Linux (beta)
+
+- **AppImage**: a single file you run directly. After downloading it, make it executable (`chmod +x GenOffice-<version>.AppImage`) and run it.
+- **deb** (Ubuntu and Debian family): run `sudo apt install ./hanpan_<version>_amd64.deb` in a terminal.
+- **rpm** (Fedora, RHEL and openSUSE family): run `sudo dnf install ./hanpan-<version>.x86_64.rpm` in a terminal.
+
+On Linux **only the AppImage updates itself.** If you installed the deb or rpm, the app does not look for new versions on its own. **Menu (☰) ▸ Check for Updates…** points you to the download page; get the new file there and install it again. The Linux version has no security key either.
+
 ## Updates
 
-- GenOffice looks for a newer version on the same GitHub Releases page. When one is published, **Settings ▸ About** offers it: press **Update to …**, wait for the download, then press **Restart & install**. On Windows an installer window shows the progress; when it finishes, GenOffice opens again with the documents you had open. The update installs only when you press that button, never when you simply close the app.
-- **Menu (☰) ▸ Check for updates** checks whenever you ask. On a Mac it is **Help ▸ Check for updates**.
-- When the check fails — no network, or nothing published yet — nothing happens, and the app keeps working as before.
-- **Update Channel**, also under Settings ▸ About, is Stable or Beta. Changing it takes effect at once and checks for an update; it will not downgrade a Beta install back to Stable.
-- Updates are not code-signed either. Before installing one, the app checks the downloaded file against the checksum published with that release.
-- If **Restart & install** closes the app but the new version does not appear, the next launch says so and offers the update again. This time the installer opens in its own window, so you can follow it and answer an administrator prompt. If that does not work either, the update window points to the download page; installing from the file you get there keeps your settings and documents. What the updater did is written to `update-log.txt` in the app's data folder (type `%APPDATA%\GenOffice` into the File Explorer address bar to open it). Attach that file when you report the problem.
+- GenOffice looks for a newer version on the same GitHub Releases page. When one is published, the **A new version is available** window appears, and **Settings ▸ About** shows **Update available**. In Settings, press **Update to …**, wait for the download, then press **Restart & install**. On Windows an installer window shows the progress; when it finishes, GenOffice opens again with the documents you had open. The update installs only when you press that button, never when you simply close the app.
+- The Mac version and the Linux deb and rpm installs cannot install an update themselves. The Mac version tells you when a new version is out and points you to the download page. The deb and rpm installs point you to the download page when you check for updates.
+- To check right away, press **Menu (☰) ▸ Check for Updates…** at the left of the tab strip. On a Mac it is **Help ▸ Check for Updates…** in the menu bar.
+- When the check fails (no network, or nothing published yet), no error window appears and the app keeps working as before.
+- **Update Channel** is also under **Settings ▸ About**: choose **Stable** or **Beta**. Changing it checks for an update on the new channel at once. Switching from Beta back to Stable does not reinstall an older Stable version over the Beta you have.
+- Updates are not code-signed either. Instead, before installing one, the app checks that the downloaded file matches the checksum published with that release.
+- If **Restart & install** closes the app but the new version is not installed, the next start says so and offers the update again. This time the installer opens in its own window, so you can follow the progress and answer an administrator prompt. If that does not work either, the update window points you to the download page; installing from the file you get there keeps your settings and documents. What the updater did is written to `update-log.txt` in the app's data folder (type `%APPDATA%\GenOffice` into the File Explorer address bar to open that folder). Attach that file when you report the problem.
 
-## The build you are running
+## The version you are running
 
-**Settings ▸ About** is where the app reports the version you have, the channel it follows and where the project lives. It also names the open-source project this app is based on.
+**Settings ▸ About** shows the version you are running, the update channel it follows and where the project lives. It also names the open-source project this app is based on.
 
 ## The command line comes with it
 
-Every install ships an `ieumoffice` command that talks to the same engines the window does, so the two never disagree about a file. `ieumoffice install-cli` puts it on your `PATH`. See [Command line and agents](help://cli) for what it can do.
+Every install includes an `ieumoffice` command. It runs on the same document engines as the window, so the window and the command never disagree about a file. Run `ieumoffice install-cli` in a terminal to put it on your `PATH` (the list of folders where commands are looked up) so it works anywhere. See [Command line and agents](help://cli) for what it can do.

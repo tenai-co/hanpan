@@ -296,6 +296,13 @@ export const HELP_TOPICS: HelpTopicMeta[] = [
     ],
   },
   {
+    // Hanpan: the AI HWP editor (rhwp); written in English and Korean only
+    id: 'hwp',
+    group: 'apps',
+    order: 8.5,
+    keywords: ['AI 한글', 'AI HWP', '한글', 'hwp', 'hwpx', '공문', 'Hangul'],
+  },
+  {
     // Hanpan: the AI Drawing tab (decision 0101)
     id: 'cad',
     group: 'apps',

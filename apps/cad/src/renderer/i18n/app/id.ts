@@ -14,7 +14,7 @@ export const id = {
   noticeTooLarge: 'File ini terlalu besar untuk dibuka (batas 100 MB). Gambar kosong telah dibuka.',
   noticeUnreadable: 'File ini tidak dapat dibaca. Gambar kosong telah dibuka.',
   noticeUnsupported:
-    'Jenis file ini tidak dapat dibuka di sini. Yang dapat dibuka: file .ttukcad, .dxf, .stl, .obj, .3mf, .glb, dan .ply.',
+    'Jenis file ini tidak dapat dibuka di sini. Yang dapat dibuka: file .ttukcad, .dxf, .dwg, .stl, .obj, .3mf, .glb, dan .ply.',
   noticeImportFailed: 'Bentuk dalam file ini tidak dapat dibaca. Gambar kosong telah dibuka.',
   saveRefused:
     'Gambar tidak dapat disimpan. Perubahan Anda masih ada; coba lagi atau gunakan Simpan Sebagai.',

@@ -12,7 +12,7 @@ export const zh = {
   noticeTooLarge: '文件太大，无法打开（上限 100 MB）。已打开空白图纸。',
   noticeUnreadable: '无法读取此文件。已打开空白图纸。',
   noticeUnsupported:
-    '无法打开此类文件。可打开的文件为 .ttukcad、.dxf、.stl、.obj、.3mf、.glb 和 .ply。',
+    '无法打开此类文件。可打开的文件为 .ttukcad、.dxf、.dwg、.stl、.obj、.3mf、.glb 和 .ply。',
   noticeImportFailed: '无法读取此文件中的图形。已打开空白图纸。',
   saveRefused: '无法保存图纸。更改仍保留在屏幕上，请重试或另存为。',
   saveFailed: '保存图纸时出错。更改仍保留在屏幕上，请重试或另存为。',

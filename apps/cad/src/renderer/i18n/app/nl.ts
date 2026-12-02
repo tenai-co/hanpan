@@ -15,7 +15,7 @@ export const nl = {
     'Dit bestand is te groot om te openen (limiet: 100 MB). Er is een lege tekening geopend.',
   noticeUnreadable: 'Dit bestand kon niet worden gelezen. Er is een lege tekening geopend.',
   noticeUnsupported:
-    'Dit soort bestand kan hier niet worden geopend. Geopend worden .ttukcad-, .dxf-, .stl-, .obj-, .3mf-, .glb- en .ply-bestanden.',
+    'Dit soort bestand kan hier niet worden geopend. Geopend worden .ttukcad-, .dxf-, .dwg-, .stl-, .obj-, .3mf-, .glb- en .ply-bestanden.',
   noticeImportFailed:
     'De vormen in dit bestand konden niet worden gelezen. Er is een lege tekening geopend.',
   saveRefused:
