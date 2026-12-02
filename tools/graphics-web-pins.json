@@ -1,13 +1,13 @@
 {
   "photo": {
-    "repo": "tenaico/hanpan-graphics",
+    "repo": "tenai-co/hanpan-graphics",
     "tag": "photo-v0.20.2-h8",
     "asset": "hanpan-photo-web-0.20.2-h8.zip",
     "size": 14851550,
     "sha256": "d4c637bd904377cd99a585e108ad8175da3fe325d29c8cb215373c4f232a75d4"
   },
   "illust": {
-    "repo": "tenaico/hanpan-graphics",
+    "repo": "tenai-co/hanpan-graphics",
     "tag": "illust-v0.21.0-h8",
     "asset": "hanpan-illust-web-0.21.0-h8.zip",
     "size": 33941243,

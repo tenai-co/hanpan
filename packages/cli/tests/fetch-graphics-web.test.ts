@@ -40,7 +40,7 @@ afterEach(() => {
 })
 
 const ILLUST_PIN = {
-  repo: 'tenaico/hanpan-graphics',
+  repo: 'tenai-co/hanpan-graphics',
   tag: 'illust-v0.21.0-h1',
   asset: 'hanpan-illust-web-0.21.0-h1.zip',
   size: 3,
@@ -80,7 +80,7 @@ describe('readGraphicsPins', () => {
 describe('assetUrl', () => {
   it('builds the release download address', () => {
     expect(assetUrl(ILLUST_PIN)).toBe(
-      'https://github.com/tenaico/hanpan-graphics/releases/download/illust-v0.21.0-h1/hanpan-illust-web-0.21.0-h1.zip',
+      'https://github.com/tenai-co/hanpan-graphics/releases/download/illust-v0.21.0-h1/hanpan-illust-web-0.21.0-h1.zip',
     )
   })
 })
