@@ -71,7 +71,7 @@ export const fr = {
   aiEmptyBody2:
     "avec du texte sélectionné, les commandes de réécriture s'appliquent à la sélection.",
   aiNoHidingNote:
-    'Cet éditeur ne permet pas de masquer des parties du document à l’IA : ce que couvre la demande est envoyé tel quel.',
+    'Ce que vous masquez avec le clic droit « Masquer la sélection à l’IA », et ses copies exactes dans le document, n’apparaissent à l’IA que sous la forme {{nom}}. Cela ne s’applique pas quand la commande de terminal ou l’Agent lit directement un fichier.',
   aiStarterWeeklyReport: 'Rédiger un rapport hebdomadaire de projet',
   aiStarterLaunchPost: 'Rédiger une annonce de lancement de produit',
   aiStarterEventOutline: "Établir le plan d'un événement",

@@ -70,7 +70,7 @@ export const pt = {
   aiEmptyBody1: 'Dê uma instrução ou simplesmente faça uma pergunta;',
   aiEmptyBody2: 'com texto selecionado, comandos de reescrita se aplicam à seleção.',
   aiNoHidingNote:
-    'Este editor não permite ocultar partes do documento da IA: o que o pedido abrange é enviado como está.',
+    'O que você oculta com o clique direito “Ocultar a seleção da IA”, e as cópias exatas disso no documento, aparecem para a IA apenas como {{nome}}. Isso não se aplica quando o comando de terminal ou o Agente leem um arquivo diretamente.',
   aiStarterWeeklyReport: 'Escreva um relatório semanal do projeto para mim',
   aiStarterLaunchPost: 'Redija um anúncio de lançamento de produto',
   aiStarterEventOutline: 'Esboce um plano de evento',

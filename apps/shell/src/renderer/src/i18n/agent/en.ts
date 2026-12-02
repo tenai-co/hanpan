@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const en = {
   windowTitle: 'AI folder work',
-  homeCardSub: 'Work in a folder with Claude Code or Codex',
+  homeCardSub: 'Work in a folder with Claude Code, Codex or Antigravity',
   intro:
-    'The agent runs your Claude Code or Codex in a folder you choose. It can read the files there, create new ones, use your skills, run scripts and change documents open in GenOffice.',
+    'The agent runs your Claude Code, Codex or Antigravity in a folder you choose. It can read the files there, create new ones, use your skills, run scripts and change documents open in GenOffice.',
   folderLabel: 'Project folder',
   folderPick: 'Choose a folder…',
   folderNone: 'No folder chosen',
@@ -29,7 +29,7 @@ export const en = {
     'Only reading goes ahead. Writing a file and running a command both ask first.',
   modeTrust: 'Trust this project',
   modeTrustDesc:
-    'Nothing asks. Codex still stays in its isolated space; Claude Code’s own reviewer checks each action instead of you.',
+    'Nothing asks. Codex still stays in its isolated space; Claude Code’s own reviewer checks each action instead of you. Antigravity is the exception: it still asks before every command.',
   warningTitle: 'Before you start',
   warningCommands:
     'Commands the agent runs can change files and use the internet. A document someone sent you can contain hidden instructions.',

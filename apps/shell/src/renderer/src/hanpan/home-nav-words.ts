@@ -6,14 +6,14 @@
 const KO = {
   agent: 'AI 폴더 작업',
   agentTip:
-    '폴더 속 파일을 AI(Claude Code·Codex)가 직접 읽고 고치는 고급 기능입니다. 새 창에서 열립니다.',
+    '폴더 속 파일을 AI(Claude Code·Codex·Antigravity)가 직접 읽고 고치는 고급 기능입니다. 새 창에서 열립니다.',
 }
 
 /** Vietnamese names it by what it does too (0.17 리뷰 v2 shell #34: "Tác tử") */
 const VI: typeof KO = {
   agent: 'Làm việc thư mục với AI',
   agentTip:
-    'Tính năng nâng cao: AI (Claude Code·Codex) đọc và sửa trực tiếp các tệp trong thư mục. Mở trong cửa sổ mới.',
+    'Tính năng nâng cao: AI (Claude Code·Codex·Antigravity) đọc và sửa trực tiếp các tệp trong thư mục. Mở trong cửa sổ mới.',
 }
 
 export function homeNavText(lang: string, key: keyof typeof KO): string | undefined {

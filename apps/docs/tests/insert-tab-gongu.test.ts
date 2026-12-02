@@ -1,8 +1,10 @@
 // Hanpan: Insert → Gongu pictures sits next to Insert → Picture and opens the
-// shared picker, which searches through the preload's Gongu calls.
+// shared picker, which searches through the preload's Gongu calls. It is one of the
+// Korean document features: with the switch off it is not offered (decision 0091).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { applyKoreanDocFeatures } from '@genoffice/ui'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/renderer/editor/extensions'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
@@ -33,6 +35,7 @@ describe('Insert → Gongu pictures', () => {
       gonguSearch,
       gonguPicture: vi.fn(),
     }
+    applyKoreanDocFeatures(true)
     editor = makeEditor()
     container = document.createElement('div')
     document.body.appendChild(container)
@@ -45,6 +48,7 @@ describe('Insert → Gongu pictures', () => {
     editor.destroy()
     gonguSearch.mockClear()
     vi.unstubAllGlobals()
+    applyKoreanDocFeatures(null)
   })
 
   function insertTabButtons() {
@@ -78,6 +82,28 @@ describe('Insert → Gongu pictures', () => {
     expect(gonguSearch).toHaveBeenCalledWith('호랑이', 1)
 
     act(() => document.querySelector<HTMLButtonElement>('[data-action="gongu-close"]')!.click())
+    expect(document.querySelector('[data-hanpan="gongu-picker"]')).toBeNull()
+  })
+
+  it('is not offered with the Korean document features off, and comes back when on', () => {
+    applyKoreanDocFeatures(false)
+    let buttons = insertTabButtons()
+    expect(buttons.some((b) => b.dataset.action === 'insert-gongu')).toBe(false)
+    expect(buttons.some((b) => b.textContent === t('ribbonPicture'))).toBe(true)
+
+    // the switch reaches an open window without a restart
+    act(() => applyKoreanDocFeatures(true))
+    buttons = [...container.querySelectorAll<HTMLButtonElement>('button.rb-big')]
+    expect(buttons.some((b) => b.dataset.action === 'insert-gongu')).toBe(true)
+  })
+
+  it('closes an open picker when the switch goes off', () => {
+    const buttons = insertTabButtons()
+    act(() => buttons.find((b) => b.dataset.action === 'insert-gongu')!.click())
+    expect(document.querySelector('[data-hanpan="gongu-picker"]')).not.toBeNull()
+    act(() => applyKoreanDocFeatures(false))
+    expect(document.querySelector('[data-hanpan="gongu-picker"]')).toBeNull()
+    act(() => applyKoreanDocFeatures(true))
     expect(document.querySelector('[data-hanpan="gongu-picker"]')).toBeNull()
   })
 })

@@ -3,6 +3,11 @@ import {
   type WithheldMark,
   type WithheldNode,
 } from '@genoffice/agent-core/redact-range'
+import {
+  findHiddenCopies,
+  scrubHiddenCopies,
+  type HiddenSpan,
+} from '@genoffice/agent-core/redact-core'
 import { REDACT_MARK, placeholderSource } from './redact'
 
 /**
@@ -104,7 +109,9 @@ export function redactTextBetween(
   to: number,
   blockSeparator = '\n',
 ): string {
-  return redactRangeTextBetween(node, from, to, {
+  // copies are marked on the tree first, so a range that starts or ends inside
+  // one still reads it as a whole marker
+  const text = redactRangeTextBetween(withCopiesMarked(node), from, to, {
     markName: REDACT_MARK,
     marker: placeholderSource,
     blockSeparator,
@@ -112,6 +119,154 @@ export function redactTextBetween(
     // an empty container, so the set has to name every one the schema has
     isLeaf: (n) => ATOM_TYPES.has(nameOf(n as RedactableNode) ?? ''),
   })
+  // `node` is the whole document at every call site; the string pass is a
+  // backstop behind the marking above
+  return scrubHiddenCopies(text, hiddenSpansOf(node))
+}
+
+/** stands in for anything that is not plain unmarked text, so no copy is matched across it */
+const BREAK = '￼'
+
+/**
+ * The same tree with every copy of a withheld span's words marked as withheld
+ * too, under the span's label.
+ *
+ * A copy carries no mark of its own (a TOC line, a REF result, words typed
+ * again), and once a block is serialised its words can be split by
+ * formatting tags or a selection boundary, where a string search no longer
+ * sees them. So copies are found here, per block, on the plain text of its
+ * unmarked text nodes, and the text nodes they cover get the redaction mark.
+ * Lengths and positions do not change, so position-based reads (selections,
+ * ranges) stay valid on the result. What counts as a copy is
+ * `findHiddenCopies`'s rule. A tree without withheld spans comes back as is.
+ */
+export function withCopiesMarked<T extends RedactableNode>(
+  node: T,
+  spans: readonly HiddenSpan[] = hiddenSpansOf(node),
+): T {
+  if (spans.length === 0) return node
+  const visit = (n: RedactableNode): RedactableNode => {
+    const children = n.content
+    if (!Array.isArray(children)) return n
+    const plain = (c: RedactableNode) => nameOf(c) === 'text' && !isWithheld(c)
+    if (!children.some(plain)) return { ...n, content: children.map(visit) }
+    let text = ''
+    for (const c of children) text += plain(c) ? (c.text ?? '') : BREAK
+    const copies = findHiddenCopies(text, spans)
+    if (copies.length === 0) return { ...n, content: children.map(visit) }
+    const out: RedactableNode[] = []
+    let offset = 0
+    for (const c of children) {
+      if (!plain(c)) {
+        out.push(visit(c))
+        offset += 1
+        continue
+      }
+      const words = c.text ?? ''
+      const start = offset
+      const end = offset + words.length
+      offset = end
+      const cuts = new Set([start, end])
+      for (const k of copies) {
+        if (k.start > start && k.start < end) cuts.add(k.start)
+        if (k.end > start && k.end < end) cuts.add(k.end)
+      }
+      const points = [...cuts].sort((a, b) => a - b)
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i]!
+        const b = points[i + 1]!
+        const piece = words.slice(a - start, b - start)
+        const copy = copies.find((k) => k.start <= a && k.end >= b)
+        out.push(
+          copy
+            ? {
+                ...c,
+                text: piece,
+                marks: [
+                  ...(c.marks ?? []),
+                  { type: REDACT_MARK, attrs: { label: copy.label, rawRPr: null } },
+                ],
+              }
+            : { ...c, text: piece },
+        )
+      }
+    }
+    return { ...n, content: out }
+  }
+  return visit(node) as T
+}
+
+type PmDocLike = {
+  toJSON(): unknown
+  type: { schema: { nodeFromJSON(json: unknown): unknown } }
+}
+const modelDocs = new WeakMap<object, unknown>()
+
+/**
+ * The document as the model may read it: the same nodes and positions, with
+ * copies of withheld words carrying the redaction mark (`withCopiesMarked`).
+ * Every model-facing read that walks the live document walks this instead, so
+ * a copy reads as its marker before anything is serialised or clipped. Cached
+ * per document version.
+ */
+export function modelDocOf<D extends PmDocLike>(doc: D): D {
+  const cached = modelDocs.get(doc)
+  if (cached) return cached as D
+  const json = doc.toJSON() as RedactableNode
+  const spans = hiddenSpansOf(json)
+  const model =
+    spans.length === 0 ? doc : (doc.type.schema.nodeFromJSON(withCopiesMarked(json, spans)) as D)
+  modelDocs.set(doc, model)
+  return model
+}
+
+/**
+ * The words of every withheld span in a tree, with their labels.
+ *
+ * Neighbouring withheld text nodes with the same label are one span (a span
+ * half bold is two nodes): a copy elsewhere repeats the whole words, so the
+ * whole words are what the scrub has to find.
+ */
+export function hiddenSpansOf(node: RedactableNode): HiddenSpan[] {
+  const out: HiddenSpan[] = []
+  const visit = (n: RedactableNode) => {
+    const children = n.content
+    if (!Array.isArray(children)) return
+    let current: HiddenSpan | null = null
+    for (const child of children) {
+      if (isWithheld(child)) {
+        const label = labelOf(child)
+        const words = typeof child.text === 'string' ? child.text : ''
+        if (current && current.label === label) current.text += words
+        else {
+          current = { text: words, label }
+          out.push(current)
+        }
+      } else {
+        current = null
+      }
+      visit(child)
+    }
+  }
+  visit(node)
+  return out
+}
+
+const spansByDoc = new WeakMap<object, HiddenSpan[]>()
+
+/**
+ * The copy scrub for one document: every copy of a withheld span's words in a
+ * model-facing text becomes the span's marker. A ProseMirror document is
+ * immutable, so its spans are worked out once per version.
+ */
+export function copyScrubber(doc: { toJSON(): unknown }): (text: string) => string {
+  let spans = spansByDoc.get(doc)
+  if (!spans) {
+    spans = hiddenSpansOf(doc.toJSON() as RedactableNode)
+    spansByDoc.set(doc, spans)
+  }
+  const found = spans
+  return (text) => scrubHiddenCopies(text, found)
 }
 
 /** The same document with spans replaced, for callers that need the nodes. */
@@ -122,7 +277,13 @@ export function redactNode<T extends RedactableNode>(node: T): T {
       // travel: either one would let the model fetch the withheld image
       return { type: 'docInlineImage', attrs: { redact: labelOf(node) } } as unknown as T
     }
-    return { type: 'text', text: placeholderSource(labelOf(node)) } as unknown as T
+    // `withheldLength` keeps the span's real length, so a serialiser that maps
+    // selection offsets can skip the marker as one unit
+    return {
+      type: 'text',
+      text: placeholderSource(labelOf(node)),
+      withheldLength: typeof node.text === 'string' ? node.text.length : 1,
+    } as unknown as T
   }
   if (Array.isArray(node.content)) {
     return { ...node, content: node.content.map((c) => redactNode(c)) }
@@ -139,6 +300,16 @@ export function redactLabelsOf(node: RedactableNode): string[] {
   }
   visit(node)
   return out
+}
+
+/**
+ * Whether "save as is" must be refused when the document becomes a skill's
+ * template: the template is the file's bytes, which hold the hidden words, and
+ * an agent reads it from disk without hiding anything. No editor reads as yes.
+ */
+export function templateWithholds(editor: { getJSON(): unknown } | null): boolean {
+  if (!editor) return true
+  return redactionCount(editor.getJSON() as RedactableNode) > 0
 }
 
 /** How many spans a document withholds; the guard's "is there anything to check". */

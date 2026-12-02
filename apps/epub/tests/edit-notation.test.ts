@@ -263,6 +263,32 @@ describe('shortcuts', () => {
     expect(shortcutOf(key('k'))).toBeNull()
   })
 
+  // The shell's EPUB menu shows these keys without registering them
+  // (apps/shell/src/main/index.ts buildEpubMenu), so the page must answer each.
+  it('answers every key the menu shows: Replace on a Mac and the zoom keys', () => {
+    const cmd = { ctrlKey: false, metaKey: true }
+    // Mac Replace is Option+Cmd+F; Option turns the letter into ƒ, the code stays KeyF
+    expect(shortcutOf(key('ƒ', { ...cmd, altKey: true, code: 'KeyF' }))).toBe('replace')
+    expect(shortcutOf(key('f', { ...cmd, altKey: true }))).toBe('replace')
+    expect(shortcutOf(key('f', { altKey: true }))).toBeNull()
+    expect(shortcutOf(key('f', { ...cmd, altKey: true, shiftKey: true }))).toBeNull()
+    expect(shortcutOf(key('z', { ...cmd, altKey: true }))).toBeNull()
+    // View: actual size, zoom in, zoom out; Ctrl and Cmd alike, main row and number pad
+    for (const mods of [{}, cmd]) {
+      expect(shortcutOf(key('0', mods))).toBe('zoomReset')
+      expect(shortcutOf(key('=', mods))).toBe('zoomIn')
+      expect(shortcutOf(key('+', { ...mods, shiftKey: true }))).toBe('zoomIn')
+      expect(shortcutOf(key('-', mods))).toBe('zoomOut')
+      expect(shortcutOf(key('+', { ...mods, code: 'NumpadAdd' }))).toBe('zoomIn')
+      expect(shortcutOf(key('-', { ...mods, code: 'NumpadSubtract' }))).toBe('zoomOut')
+      expect(shortcutOf(key('0', { ...mods, code: 'Numpad0' }))).toBe('zoomReset')
+    }
+    expect(shortcutOf(key('0', { ctrlKey: false }))).toBeNull()
+    expect(shortcutOf(key('_', { shiftKey: true, code: 'Minus' }))).toBeNull()
+    // zooming is not a field's own command
+    expect(belongsToField('zoomIn', document.createElement('textarea'))).toBe(false)
+  })
+
   it('leaves undo and marks to a text field of the page', () => {
     const input = document.createElement('textarea')
     expect(belongsToField('undo', input)).toBe(true)

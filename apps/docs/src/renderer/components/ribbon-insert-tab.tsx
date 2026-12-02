@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { getMarkRange } from '@tiptap/core'
 import type { Editor } from '@tiptap/core'
@@ -7,6 +7,7 @@ import {
   ShapePreview,
   WORDART_PRESETS,
   gonguPickerText,
+  useKoreanDocFeatures,
   wordArtStrokePx,
 } from '@genoffice/ui'
 import { insertGonguPicture } from '../gongu-insert'
@@ -716,6 +717,12 @@ export function InsertTab({
   const [chartOpen, setChartOpen] = useState(false)
   /** Hanpan: the Gongu picture picker */
   const [gonguOpen, setGonguOpen] = useState(false)
+  /** Hanpan: Gongu is one of the Korean document features (decision 0091) */
+  const koreanDocs = useKoreanDocFeatures(lang)
+  // switched off with the picker open: it closes, and does not come back when switched on
+  useEffect(() => {
+    if (!koreanDocs) setGonguOpen(false)
+  }, [koreanDocs])
 
   const insertTable = (rows: number, cols: number) => {
     insertTableAt(editor, rows, cols)
@@ -867,19 +874,21 @@ export function InsertTab({
             </span>
             <span>{t('ribbonPicture')}</span>
           </button>
-          <button
-            className="rb-big"
-            disabled={!hasDoc}
-            data-tip={gonguPickerText(lang, 'find')}
-            data-action="insert-gongu"
-            onClick={() => setGonguOpen(true)}
-          >
-            <span className="rb-big-icon">
-              <IconPicture size={BIG} />
-            </span>
-            <span>{gonguPickerText(lang, 'title')}</span>
-          </button>
-          {gonguOpen && (
+          {koreanDocs && (
+            <button
+              className="rb-big"
+              disabled={!hasDoc}
+              data-tip={gonguPickerText(lang, 'find')}
+              data-action="insert-gongu"
+              onClick={() => setGonguOpen(true)}
+            >
+              <span className="rb-big-icon">
+                <IconPicture size={BIG} />
+              </span>
+              <span>{gonguPickerText(lang, 'title')}</span>
+            </button>
+          )}
+          {gonguOpen && koreanDocs && (
             <GonguPicker
               lang={lang}
               api={window.desktop}

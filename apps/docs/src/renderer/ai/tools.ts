@@ -13,7 +13,7 @@ import { MIND_MAP_LIMITS, MIND_MAP_TOOL, parseMindMapTree } from './mind-map'
 import { executeOps, opNames } from './ops'
 import { odtGuardRefusalText, odtToolRefusal, startOdtToolCall } from './odt-tools'
 import { clipExcerpt, repliesOf, resolveCommentAnchor } from './comment-ops'
-import { redactTextBetween } from './redact-view'
+import { copyScrubber, redactTextBetween } from './redact-view'
 import {
   PAGE_SETUP_TOOL,
   SECTION_BREAK_TOOL,
@@ -1323,6 +1323,15 @@ export function executeTool(
   const odtRefusal = odtToolRefusal(call)
   if (odtRefusal) return fail(t('appOdtOff'), odtRefusal)
   startOdtToolCall()
+  // Every tool result goes back to the model: copies of withheld words in it
+  // (a TOC line, a REF result, a comment quoting them) read as the marker. The
+  // spans of the document before the call count too, in case the call removed
+  // the original span while its words still sit in the result.
+  const scrubBefore = copyScrubber(editor.state.doc)
+  const scrubOutput = (exec: ToolExecution): ToolExecution => ({
+    ...exec,
+    output: copyScrubber(editor.state.doc)(scrubBefore(exec.output)),
+  })
   const result = executeToolUnguarded(
     editor,
     call,
@@ -1340,7 +1349,7 @@ export function executeTool(
   )
   const settleOdt = (exec: ToolExecution): ToolExecution => {
     const refused = odtGuardRefusalText()
-    return refused ? { ...exec, isError: true, output: refused } : exec
+    return scrubOutput(refused ? { ...exec, isError: true, output: refused } : exec)
   }
   return result instanceof Promise ? result.then(settleOdt) : settleOdt(result)
 }
@@ -1528,7 +1537,10 @@ function executeSyncTool(
     case 'read_blocks': {
       const range = validRange(editor, call.input.startBlockIndex, call.input.endBlockIndex)
       if (!range) return fail(t('aiSumReadBlocks'), rangeError(editor))
-      const html = serializeRangeToHtml(editor, range.start, range.end)
+      // scrubbed before it is cut into pages, so no page holds part of a copy
+      const html = copyScrubber(editor.state.doc)(
+        serializeRangeToHtml(editor, range.start, range.end),
+      )
       const offset = Math.max(0, Math.trunc(Number(call.input.offset)) || 0)
       if (offset > 0 && offset >= html.length) {
         return fail(

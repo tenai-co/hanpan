@@ -68,7 +68,7 @@ export const vi = {
   aiEmptyBody1: 'Đưa ra yêu cầu hoặc chỉ cần đặt câu hỏi;',
   aiEmptyBody2: 'khi có văn bản được chọn, các lệnh viết lại sẽ áp dụng cho phần đã chọn.',
   aiNoHidingNote:
-    'Trình soạn thảo này không thể ẩn một phần tài liệu khỏi AI: nội dung mà yêu cầu liên quan sẽ được gửi nguyên trạng.',
+    'Phần bạn ẩn bằng chuột phải “Ẩn phần đã chọn khỏi AI” và các bản sao y nguyên của nó trong tài liệu chỉ hiện với AI dưới dạng {{tên}}. Điều này không áp dụng khi lệnh terminal hoặc Làm việc thư mục với AI đọc trực tiếp một tệp.',
   aiStarterWeeklyReport: 'Viết báo cáo dự án hàng tuần cho tôi',
   aiStarterLaunchPost: 'Soạn thảo thông báo ra mắt sản phẩm',
   aiStarterEventOutline: 'Lập dàn ý kế hoạch sự kiện',

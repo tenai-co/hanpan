@@ -33,7 +33,7 @@ test.describe('home screen', () => {
       await expect(nav).toHaveText(['Home', 'Recent', 'Starred', 'Ask AI', 'AI folder work'])
       await expect(page.locator('.sidebar-nav .nav-item').nth(4)).toHaveAttribute(
         'title',
-        'Work in a folder with Claude Code or Codex',
+        'Work in a folder with Claude Code, Codex or Antigravity',
       )
       await expect(page.locator('.tab-bar .tab-item.tab-home')).toBeVisible()
       await page.screenshot({ path: screenshotPath('home-overview') })

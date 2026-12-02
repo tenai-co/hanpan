@@ -69,7 +69,7 @@ export const id = {
   aiEmptyBody1: 'Berikan instruksi atau langsung ajukan pertanyaan;',
   aiEmptyBody2: 'dengan teks terpilih, perintah penulisan ulang berlaku pada pilihan.',
   aiNoHidingNote:
-    'Editor ini tidak dapat menyembunyikan bagian dokumen dari AI: isi yang dicakup permintaan dikirim apa adanya.',
+    'Bagian yang Anda sembunyikan lewat klik kanan “Sembunyikan pilihan dari AI”, serta salinan persisnya di dokumen, hanya terlihat oleh AI sebagai {{nama}}. Ini tidak berlaku saat perintah terminal atau Agen membaca file secara langsung.',
   aiStarterWeeklyReport: 'Tuliskan laporan mingguan proyek',
   aiStarterLaunchPost: 'Buat pengumuman peluncuran produk',
   aiStarterEventOutline: 'Buat kerangka rencana acara',

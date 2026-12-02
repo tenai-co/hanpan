@@ -131,6 +131,29 @@ describe('the Gongu choice of the Picture command', () => {
     expect(document.querySelectorAll('.ieum-picture-choice')).toHaveLength(1)
   })
 
+  it('takes the choice off again with the Korean document features off (decision 0091)', () => {
+    const { plugin, executed, studioClick } = editor()
+    plugin.installPictureChoice(LABELS)
+    expect(plugin.removePictureChoice()).toEqual({ ok: true })
+    expect(menuItems()).toEqual(['insert:shape', 'insert:image', 'insert:textbox'])
+    // the Picture button is the editor's own again: no choice, its own listener runs
+    document.querySelector<HTMLButtonElement>('.toolbar [data-cmd="insert:image"]')!.click()
+    expect(popup()).toBeNull()
+    expect(studioClick).toHaveBeenCalledTimes(1)
+    expect(executed).toEqual([])
+    // switched on again: the item and the choice come back, once
+    plugin.installPictureChoice(LABELS)
+    expect(menuItems().filter((id) => id === 'ext:ieum-gongu-picture')).toHaveLength(1)
+    document.querySelector<HTMLButtonElement>('.toolbar [data-cmd="insert:image"]')!.click()
+    expect(popup()).not.toBeNull()
+  })
+
+  it('removes nothing it did not install', () => {
+    const { plugin } = editor()
+    expect(plugin.removePictureChoice()).toEqual({ ok: true })
+    expect(menuItems()).toEqual(['insert:shape', 'insert:image', 'insert:textbox'])
+  })
+
   it('refuses labels it cannot show', () => {
     const { plugin } = editor()
     expect(() => plugin.installPictureChoice({ fromPc: '', gongu: 'x' })).toThrow(/fromPc/)

@@ -199,6 +199,17 @@ const api: SlidesApi = {
     ipcRenderer.on('app:ai-panel-prefs-changed', listener)
     return () => ipcRenderer.removeListener('app:ai-panel-prefs-changed', listener)
   },
+  // Hanpan: the Korean document features switch (decision 0091), answered by the shell
+  getKoreanDocFeatures: () =>
+    ipcRenderer
+      .invoke('app:get-korean-doc-features')
+      .then((stored: unknown) => (typeof stored === 'boolean' ? stored : null)),
+  onKoreanDocFeaturesChanged: (handler) => {
+    const listener = (_event: IpcRendererEvent, stored: unknown) =>
+      handler(typeof stored === 'boolean' ? stored : null)
+    ipcRenderer.on('app:korean-doc-features-changed', listener)
+    return () => ipcRenderer.removeListener('app:korean-doc-features-changed', listener)
+  },
   onChromePressed: (handler) => {
     const listener = () => handler()
     ipcRenderer.on('app:chrome-pressed', listener)

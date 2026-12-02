@@ -1,11 +1,23 @@
 /**
  * The editor's keyboard shortcuts. The shell's menu shows these keys but
  * registers no accelerators for this editor, so the page handles them, in
- * its own document and inside the chapter frame alike.
+ * its own document and inside the chapter frame alike. Every key the menu
+ * shows must be answered here: Replace is Ctrl+H, and Option+Cmd+F on a Mac;
+ * the View menu's zoom keys are Ctrl/Cmd with 0, = and -.
  */
 
 export type EditCommand =
-  'undo' | 'redo' | 'find' | 'replace' | 'save' | 'saveAs' | 'bold' | 'italic'
+  | 'undo'
+  | 'redo'
+  | 'find'
+  | 'replace'
+  | 'save'
+  | 'saveAs'
+  | 'bold'
+  | 'italic'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'zoomReset'
 
 type KeyInfo = Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>
 
@@ -17,9 +29,26 @@ function letterOf(e: KeyInfo): string {
   return code ? code[1]!.toLowerCase() : key
 }
 
+/** The zoom a key asks for: the main row and the number pad alike, `+` with or without Shift. */
+function zoomOf(e: KeyInfo): EditCommand | null {
+  const key = e.key ?? ''
+  const code = e.code ?? ''
+  if (key === '=' || key === '+' || code === 'Equal' || code === 'NumpadAdd') return 'zoomIn'
+  if (e.shiftKey) return null
+  if (key === '-' || code === 'Minus' || code === 'NumpadSubtract') return 'zoomOut'
+  if (key === '0' || code === 'Digit0' || code === 'Numpad0') return 'zoomReset'
+  return null
+}
+
 /** The command a key press asks for, or null. */
 export function shortcutOf(e: KeyInfo): EditCommand | null {
-  if (!(e.ctrlKey || e.metaKey) || e.altKey) return null
+  if (!(e.ctrlKey || e.metaKey)) return null
+  // Option+Cmd+F is the Replace the Mac menu shows
+  if (e.altKey) {
+    return e.metaKey && !e.ctrlKey && !e.shiftKey && letterOf(e) === 'f' ? 'replace' : null
+  }
+  const zoom = zoomOf(e)
+  if (zoom) return zoom
   switch (letterOf(e)) {
     case 'z':
       return e.shiftKey ? 'redo' : 'undo'

@@ -13,4 +13,18 @@ describe('New HWP menu items and the Korean document features switch', () => {
       2,
     )
   })
+
+  it('the + menu offers the design board only behind the Korean switch', () => {
+    const src = readIndex()
+    expect(src.match(/tm\('menuNewDesign'\)/g)).toHaveLength(1)
+    expect(src).toMatch(/koreanDocsOn\(\)\s*\?\s*\[\s*\{\s*label: tm\('menuNewDesign'\)/)
+  })
+
+  it('Save as My Form (한판 양식) follows the Korean switch in the app menu and the tab menu', () => {
+    const src = readIndex()
+    expect(src).toMatch(
+      /front\.kind === 'hwp'\) && koreanDocsOn\(\)\s*\?\s*\[\s*\{\s*label: tm\('menuTabSaveMyForm'\)/,
+    )
+    expect(src).toMatch(/myForms: koreanDocsOn\(\),/)
+  })
 })

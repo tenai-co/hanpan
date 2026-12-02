@@ -19,7 +19,12 @@ import '@genoffice/ui/ai-scope-quote.css'
 import '@genoffice/ui/image-viewer.css'
 import './styles.css'
 import './fonts/fonts.css'
-import { applyAiPanelPrefs, installAiHelperHint, installScreenTips } from '@genoffice/ui'
+import {
+  applyAiPanelPrefs,
+  applyKoreanDocFeatures,
+  installAiHelperHint,
+  installScreenTips,
+} from '@genoffice/ui'
 import { setAltChunkHtmlConverter } from '@genoffice/docx-engine'
 import { registerTemplateFonts } from './template-fonts'
 
@@ -74,6 +79,12 @@ async function bootstrap(): Promise<void> {
     .then(setAuthorName)
     .catch(() => {})
   window.desktop?.onAuthorNameChanged?.(setAuthorName)
+  // Hanpan: Gongu pictures are a Korean document feature (decision 0091)
+  await window.desktop
+    ?.getKoreanDocFeatures?.()
+    .then(applyKoreanDocFeatures)
+    .catch(() => {})
+  window.desktop?.onKoreanDocFeaturesChanged?.(applyKoreanDocFeatures)
   createRoot(document.getElementById('root')!).render(
     <LocaleProvider initial={lang}>
       <App />

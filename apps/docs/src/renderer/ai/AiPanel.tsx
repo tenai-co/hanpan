@@ -1737,7 +1737,7 @@ export function AiPanel({
               <br />
               {t(docEmpty ? 'aiEmptyDraftBody2' : 'aiEmptyBody2')}
             </div>
-            {/* the other editors honour "hide from AI"; this one sends the text as written (docs/security.md) */}
+            {/* how "hide from AI" works here and where it stops: spans the reader hid (and copies of their words) reach the model only as {{label}}; the terminal command and AI folder work read files unredacted (docs/security.md) */}
             <div className="ai-chat-empty-note">{t('aiNoHidingNote')}</div>
             <div className="ai-starter-list">
               {(docEmpty ? DRAFT_STARTER_PROMPTS : EDIT_STARTER_PROMPTS).map((p) => (

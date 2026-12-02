@@ -68,7 +68,7 @@ export const ko = {
   aiEmptyBody1: '지시를 내리거나 바로 질문할 수 있습니다.',
   aiEmptyBody2: '텍스트를 선택하면 고쳐 쓰기 지시는 선택 영역에 적용됩니다.',
   aiNoHidingNote:
-    '이 편집기에서는 문서 일부를 AI에게서 가릴 수 없습니다. 요청이 다루는 내용은 그대로 보내집니다.',
+    '오른쪽 클릭 ‘선택한 부분을 AI에서 숨기기’로 가린 부분과 문서 안에 글자 그대로 있는 사본은 AI에 {{이름}}으로만 보입니다. 터미널 명령어와 AI 폴더 작업이 파일을 직접 읽을 때는 적용되지 않습니다.',
   aiStarterWeeklyReport: '프로젝트 주간 보고서 작성해 줘',
   aiStarterLaunchPost: '제품 출시 공지문 작성해 줘',
   aiStarterEventOutline: '행사 기획 개요 만들어 줘',

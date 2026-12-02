@@ -1,8 +1,14 @@
 /** Insert tab of the slides ribbon. Extracted from Ribbon.tsx. */
 import type { InsertKind } from '../../shared/ipc'
 import { platformShortcuts } from '@genoffice/i18n'
-import { useState, type ReactNode } from 'react'
-import { GonguPicker, WORDART_PRESETS, gonguPickerText, wordArtStrokePx } from '@genoffice/ui'
+import { useEffect, useState, type ReactNode } from 'react'
+import {
+  GonguPicker,
+  WORDART_PRESETS,
+  gonguPickerText,
+  useKoreanDocFeatures,
+  wordArtStrokePx,
+} from '@genoffice/ui'
 import { useI18n } from '../i18n/locale'
 import {
   CHART_GALLERY,
@@ -117,6 +123,12 @@ export function RibbonInsertTab({ rb }: { rb: RibbonTabCtx }) {
   /** Hanpan: the Gongu picture picker */
   const [gonguOpen, setGonguOpen] = useState(false)
   const { lang } = useI18n()
+  /** Hanpan: Gongu is one of the Korean document features (decision 0091) */
+  const koreanDocs = useKoreanDocFeatures(lang)
+  // switched off with the picker open: it closes, and does not come back when switched on
+  useEffect(() => {
+    if (!koreanDocs) setGonguOpen(false)
+  }, [koreanDocs])
   /** Office-style shrink: when the band is too narrow the Ribbon folds these groups
    *  (COLLAPSE_ORDER.insert) into one "group ▾" button each, so no button sits off-screen */
   const fold = (id: string, icon: ReactNode) => ({
@@ -255,19 +267,21 @@ export function RibbonInsertTab({ rb }: { rb: RibbonTabCtx }) {
           </span>
           <span>{t('ribbonPicture')}</span>
         </button>
-        <button
-          className="rb-big"
-          disabled={!hasDoc}
-          onClick={() => setGonguOpen(true)}
-          data-tip={gonguPickerText(lang, 'find')}
-          data-action="insert-gongu"
-        >
-          <span className="rb-big-icon">
-            <IconPicture size={BIG} />
-          </span>
-          <span>{gonguPickerText(lang, 'title')}</span>
-        </button>
-        {gonguOpen && (
+        {koreanDocs && (
+          <button
+            className="rb-big"
+            disabled={!hasDoc}
+            onClick={() => setGonguOpen(true)}
+            data-tip={gonguPickerText(lang, 'find')}
+            data-action="insert-gongu"
+          >
+            <span className="rb-big-icon">
+              <IconPicture size={BIG} />
+            </span>
+            <span>{gonguPickerText(lang, 'title')}</span>
+          </button>
+        )}
+        {gonguOpen && koreanDocs && (
           <GonguPicker
             lang={lang}
             api={window.slidesApi}

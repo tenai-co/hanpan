@@ -5760,6 +5760,19 @@ export const agentPlugin = {
       }),
 
       /**
+       * Take the Gongu choice off again (Hanpan's Korean document features switched off,
+       * decision 0091): the toolbar's Picture button opens the file window as before and the
+       * Insert menu loses its Gongu item. installPictureChoice puts it back.
+       */
+      removePictureChoice: guarded(() => {
+        if (stopPictureChoice) stopPictureChoice()
+        stopPictureChoice = null
+        const doc = globalThis.document
+        doc?.querySelector(`.md-item[data-cmd="${GONGU_PICTURE_COMMAND}"]`)?.remove()
+        return { ok: true }
+      }),
+
+      /**
        * Show a place in the editor: its caret goes there, the run is selected, and the view
        * scrolls to it. `place` is what a change handed back. Answers false when the editor
        * cannot (no caret yet, or the place is gone).

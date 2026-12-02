@@ -4,9 +4,9 @@
  */
 export const zh = {
   windowTitle: '智能体',
-  homeCardSub: '在文件夹中用 Claude Code 或 Codex 工作',
+  homeCardSub: '在文件夹中用 Claude Code、Codex 或 Antigravity 工作',
   intro:
-    '智能体会在你选择的文件夹中运行你的 Claude Code 或 Codex。它可以读取其中的文件、创建新文件、使用你的技能、运行脚本，并修改在 GenOffice 中打开的文档。',
+    '智能体会在你选择的文件夹中运行你的 Claude Code、Codex 或 Antigravity。它可以读取其中的文件、创建新文件、使用你的技能、运行脚本，并修改在 GenOffice 中打开的文档。',
   folderLabel: '项目文件夹',
   folderPick: '选择文件夹…',
   folderNone: '尚未选择文件夹',
@@ -28,7 +28,7 @@ export const zh = {
   modeAskWritesDesc: '只有读取直接进行。写入文件和运行命令前都会先询问。',
   modeTrust: '信任此项目',
   modeTrustDesc:
-    '不再询问。Codex 仍只在隔离空间中操作；Claude Code 由其自带的审查模型代替你检查每个操作。',
+    '不再询问。Codex 仍只在隔离空间中操作；Claude Code 由其自带的审查模型代替你检查每个操作。但 Antigravity 仍会在每条命令执行前先询问。',
   warningTitle: '开始之前',
   warningCommands:
     '智能体运行的命令可以修改文件并使用互联网。别人发给你的文档中可能含有隐藏的指令。',

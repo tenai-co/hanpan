@@ -43,11 +43,12 @@ In the AI panel of AI Docs, AI Sheets, AI Slides, AI HWP, AI HTML, Mind map, AI 
 
 ## Hiding a selection from the AI
 
-- In AI Slides, AI HTML and AI Markdown you can hide a selection so the AI cannot see it. Right-click ▸ **Hide the selection from AI**, name the placeholder, and the AI reads only `{{name}}`. (AI Markdown first turns this on with the eye-off button on its ribbon; AI HTML uses it in the source panel.) In the AI Docs panel you cannot hide parts of the document from the AI; what a request covers is sent as written. The AI Docs panel also shows this note before a conversation starts.
-- The file still holds the original text. Saving, export and printing are not affected, and the hiding mark stays after reopening. The same menu item removes it (AI Markdown has a separate **Show the selection to AI again** item).
+- In AI Docs, AI Slides, AI HTML and AI Markdown you can hide a selection so the AI cannot see it. Right-click ▸ **Hide the selection from AI**, name the placeholder, and the AI reads only `{{name}}`. (AI Markdown first turns this on with the eye-off button on its ribbon; AI HTML uses it in the source panel.) The AI Docs panel also shows this note before a conversation starts.
+- The file still holds the original text. Saving, export and printing are not affected, and the hiding mark stays after reopening. The same menu item removes it (AI Docs and AI Markdown have a separate **Show the selection to AI again** item).
+- In AI Docs, if the hidden text is copied exactly elsewhere in the document (a table of contents, a field that points to another place), the AI sees that place as `{{name}}` too. If the hidden text is very short, other places that use the same characters may be hidden as well. A copy in different letter case or only part of the hidden text, and text already sent to the AI before you hid it, are not hidden.
 - In AI HTML you can hide text inside elements, attribute values and strings inside scripts. The web page you see on screen does not change at all.
 - In AI Slides you can also hide whole picture, video and audio objects. A slide with hidden content is not sent to the AI as a screenshot, so the automatic layout check skips that slide and tells you it did.
-- This applies only to the AI inside the app. The terminal command, MCP tools (the way other AI programs use this app) and export without a window read the file directly, so they still see the hidden text.
+- This applies to the AI inside the app, and to MCP (the way other AI programs use this app) when it reads a document open in the app. The terminal command, MCP tools that read a file from disk and export without a window read the file directly, so they still see the hidden text.
 
 ## Privacy
 
