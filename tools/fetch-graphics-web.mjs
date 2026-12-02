@@ -1,7 +1,7 @@
 /**
  * Fetches the web builds of AI Photo (PhotoCraft) and AI Illustration
  * (VectorCraft) that the graphics tabs serve (decision 0093): each app's zip from
- * a tenaico/hanpan-graphics release, pinned by tag, size and SHA-256 in
+ * a tenai-co/hanpan-graphics release, pinned by tag, size and SHA-256 in
  * tools/graphics-web-pins.json, unpacked into apps/graphics/public/web/<app>/
  * (git-ignored). The graphics editor's build copies that folder into its
  * renderer output.

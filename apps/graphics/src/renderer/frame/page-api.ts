@@ -1,7 +1,7 @@
 /**
  * The web build's page API, as the host page sees it in the iframe's window.
  * Both apps install the same nine methods (VectorCraft natively, PhotoCraft
- * through the tenaico/hanpan-graphics patch); results resolve with the
+ * through the tenai-co/hanpan-graphics patch); results resolve with the
  * method's result and errors reject with an Error.
  */
 import type { Lang } from '@genoffice/i18n'
