@@ -283,6 +283,15 @@ describe('the tab context menu', () => {
     expect(given.saveMyForm).toHaveBeenCalledWith('a')
   })
 
+  it.each(['docs', 'hwp'] as const)(
+    'has no Save as My Form for a %s tab with the Korean document features off',
+    (kind) => {
+      const current = tab('a', { kind, filePath: '/x/a' })
+      const { items } = menu(current, [home, current], { myForms: false })
+      expect(items.has('Save as My Form…')).toBe(false)
+    },
+  )
+
   it.each(['sheets', 'slides', 'pdf', 'markdown', 'mindmap', 'photo'] as const)(
     'has no Save as My Form for a %s tab (forms are Word or HWP)',
     (kind) => {

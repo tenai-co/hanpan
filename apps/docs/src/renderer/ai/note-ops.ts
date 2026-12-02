@@ -3,6 +3,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { NoteInfo, NoteRun } from '@genoffice/docx-engine'
 import { posAfterText } from './after-text'
+import { copyScrubber } from './redact-view'
 
 export type NoteKind = 'footnote' | 'endnote'
 
@@ -229,6 +230,7 @@ export function buildNotesContext(
   protectedBlockOf?: (kind: NoteKind, id: string) => number | null,
 ): string {
   const anchors = noteAnchors(doc)
+  const scrub = copyScrubber(doc)
   const lines: string[] = []
   const section = (kind: NoteKind, notes: NoteInfo[]) => {
     if (notes.length === 0) return
@@ -241,7 +243,10 @@ export function buildNotesContext(
         : locked !== null && locked !== undefined
           ? `mark in protected block ${locked}, cannot be deleted here`
           : 'no reference mark in the text'
-      lines.push(`- id ${note.id} (${where}): ${clip(note.text.replace(/\s+/g, ' ').trim(), 300)}`)
+      // a note can quote the body's withheld words: scrubbed before the clip
+      lines.push(
+        `- id ${note.id} (${where}): ${clip(scrub(note.text).replace(/\s+/g, ' ').trim(), 300)}`,
+      )
     }
   }
   section('footnote', footnotes)

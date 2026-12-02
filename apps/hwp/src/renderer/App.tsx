@@ -12,6 +12,7 @@ import {
   skillTemplateText,
   templateDocumentOf,
   useAutoSavePref,
+  useKoreanDocFeatures,
   useSplitPaneFocusPing,
   type TemplateDocument,
 } from '@genoffice/ui'
@@ -183,6 +184,8 @@ export default function App() {
   }, [])
   /** the Gongu picture picker, opened from the editor's Picture choice (0.17.1 #15) */
   const [gonguOpen, setGonguOpen] = useState(false)
+  /** Gongu is one of the Korean document features: off, the Picture choice is not offered */
+  const koreanDocs = useKoreanDocFeatures(lang)
   /** a memo editor is open here or in another tab: save, close and quit must wait */
   const [memoBlocked, setMemoBlocked] = useState(false)
   const memoBlockedRef = useRef(false)
@@ -562,13 +565,6 @@ export default function App() {
         print: t('filePrint'),
       })
       .catch(() => {})
-    // the Picture button and the Insert menu offer Gongu pictures as well (0.17.1 #15)
-    void agentBridge
-      .installPictureChoice({
-        fromPc: t('pictureFromPc'),
-        gongu: `${gonguPickerText(lang, 'find')}…`,
-      })
-      .catch(() => {})
     const onGongu = () => setGonguOpen(true)
     frame.addEventListener(GONGU_PICTURE_EVENT, onGongu)
     const onCommand = (event: Event) => {
@@ -604,6 +600,20 @@ export default function App() {
       frame.removeEventListener(GONGU_PICTURE_EVENT, onGongu)
     }
   }, [phase, agentBridge, t, lang])
+
+  // the Picture button and the Insert menu offer Gongu pictures as well (0.17.1 #15), while
+  // the Korean document features are on (decision 0091); switched off, they go again
+  useEffect(() => {
+    if (phase !== 'ready') return
+    const change = koreanDocs
+      ? agentBridge.installPictureChoice({
+          fromPc: t('pictureFromPc'),
+          gongu: `${gonguPickerText(lang, 'find')}…`,
+        })
+      : agentBridge.removePictureChoice()
+    void change.catch(() => {})
+    if (!koreanDocs) setGonguOpen(false)
+  }, [phase, agentBridge, t, lang, koreanDocs])
 
   // crash-recovery copies while the document has unsaved changes; typing never waits on one
   useEffect(() => {
@@ -1081,7 +1091,7 @@ export default function App() {
           {previewJob && (
             <PrintPreview job={previewJob} onPrint={printPreviewed} onCancel={closePreview} />
           )}
-          {gonguOpen && (
+          {gonguOpen && koreanDocs && (
             <GonguPicker
               lang={lang}
               api={window.hwpApi}

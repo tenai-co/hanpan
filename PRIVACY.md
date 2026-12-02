@@ -75,8 +75,8 @@ address is saved either way.
 
 ## How far hiding reaches
 
-The PowerPoint, Markdown and HTML editors let you hide parts of a document
-from AI. The mark is saved in the file, and it is honoured:
+The Word, PowerPoint, Markdown and HTML editors let you hide parts of a
+document from AI. The mark is saved in the file, and it is honoured:
 
 - in that editor's own AI panel;
 - when the file is read inside the app as material for something else: as an
@@ -91,14 +91,15 @@ from AI. The mark is saved in the file, and it is honoured:
 
 It does **not** reach:
 
-- **Word documents.** The Word editor does not recognise hiding marks, and a
-  `.docx` file read as material (attachment, Ask, search index, "Make") is
-  read as written. A Word document whose parts were hidden in the program
-  this app is based on sends those parts to the AI provider when you use AI
-  on it here. The Word editor's AI panel says it cannot hide anything.
+- **Copies in other files.** In a Word document, a copy of hidden text
+  elsewhere in the same document (a table of contents line, a field result)
+  is read as the label too, but text you pasted into another file is not
+  hidden there. Very short hidden text may also hide the same characters
+  elsewhere in that document.
 - **The terminal command, its MCP server and the app's own MCP server.**
-  `ieumoffice` commands and MCP tools read PowerPoint, Markdown and HTML files
-  as written, hidden parts included. What an agent does with that text is
+  `ieumoffice` commands and MCP tools that read a file from disk read Word,
+  PowerPoint, Markdown and HTML files as written, hidden parts included (a
+  document open in a tab is read as its editor's AI panel reads it). What an agent does with that text is
   up to the agent you run.
 - **Agent mode.** The program reads files of the project folder straight from
   disk, so hidden parts of those files are sent as they are; so is anything a

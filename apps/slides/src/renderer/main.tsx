@@ -18,7 +18,12 @@ import '@genoffice/ui/ai-panel-prefs.css'
 import '@genoffice/ui/gongu-picker.css'
 import '@genoffice/ui/ai-scope-quote.css'
 import './styles.css'
-import { applyAiPanelPrefs, installAiHelperHint, installScreenTips } from '@genoffice/ui'
+import {
+  applyAiPanelPrefs,
+  applyKoreanDocFeatures,
+  installAiHelperHint,
+  installScreenTips,
+} from '@genoffice/ui'
 
 installScreenTips()
 installAiHelperHint('slides')
@@ -68,6 +73,12 @@ async function bootstrap(): Promise<void> {
       .then(applyAiPanelPrefs)
       .catch(() => {})
     window.slidesApi?.onAiPanelPrefsChanged?.(applyAiPanelPrefs)
+    // Hanpan: Gongu pictures are a Korean document feature (decision 0091)
+    await window.slidesApi
+      ?.getKoreanDocFeatures?.()
+      .then(applyKoreanDocFeatures)
+      .catch(() => {})
+    window.slidesApi?.onKoreanDocFeaturesChanged?.(applyKoreanDocFeatures)
   }
   createRoot(document.getElementById('root')!).render(
     <React.StrictMode>

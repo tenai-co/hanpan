@@ -16,6 +16,7 @@ import { TRACK_IGNORE, type RevisionRange } from '../editor/revisions'
 import { countWords, documentTextForWordCount, leafTextForWordCount } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import {
+  copyScrubber,
   modelTextOf,
   projectedNodeText,
   redactNode,
@@ -547,8 +548,8 @@ export interface AiHfState {
   multiSection: boolean
 }
 
-function hfContextLines(hf: AiHfState): string[] {
-  const fmt = (v: string) => (v ? `"${clip(v.replace(/\n/g, '\\n'), 160)}"` : '(empty)')
+function hfContextLines(hf: AiHfState, scrub: (text: string) => string): string[] {
+  const fmt = (v: string) => (v ? `"${clip(scrub(v).replace(/\n/g, '\\n'), 160)}"` : '(empty)')
   const lines = [
     'Headers & footers ({PAGE}/{NUMPAGES} are live page-number fields; change with set_header_footer):',
     `- header: ${fmt(hf.header)} | footer: ${fmt(hf.footer)}`,
@@ -590,6 +591,9 @@ export function buildDocumentContext(
   hf?: AiHfState,
 ): string {
   const entries: ContextEntry[] = []
+  // copies of withheld words (TOC lines, REF results) are scrubbed before any
+  // preview is clipped, so a cut can never leave a prefix of them behind
+  const scrub = copyScrubber(editor.state.doc)
   let index = 0
   let fullText = ''
   let hasPendingDeletions = false
@@ -620,8 +624,10 @@ export function buildDocumentContext(
       deleted = isTrackedDeleted(node)
       const live = liveText(node)
       // deleted blocks show their struck text so the model can talk about the
-      // revision, but that text never counts as current content
-      preview = deleted ? node.textContent : live
+      // revision, but that text never counts as current content; a deleted block's struck text is still quoted to the model, so a
+      // withheld span reads as its marker here too (textContent would hand
+      // over the words). Through toJSON for the reason given in commentAnchors.
+      preview = deleted ? modelTextOf(node.toJSON() as RedactableNode) : live
       // the stats text follows the status bar's word-count rules — blocks are
       // separated (or their words merge) and inline formulas/ruby carry text —
       // while still excluding deleted revisions and withheld spans
@@ -632,7 +638,9 @@ export function buildDocumentContext(
             leafText: leafTextForWordCount,
           }),
         )
-      if (deleted || live !== node.textContent) hasPendingDeletions = true
+      // compare unredacted text: `live` carries markers, so against
+      // textContent it would report a pending deletion for every withheld span
+      if (deleted || liveText(node, true) !== node.textContent) hasPendingDeletions = true
       if (node.type.name === 'docHeading') {
         type = `h${Math.min(Math.max(Number(node.attrs.level) || 1, 1), 6)}`
         isHeading = true
@@ -644,7 +652,13 @@ export function buildDocumentContext(
         type = 'p'
       }
     }
-    entries.push({ index, type, preview: preview.replace(/\s+/g, ' ').trim(), isHeading, deleted })
+    entries.push({
+      index,
+      type,
+      preview: scrub(preview).replace(/\s+/g, ' ').trim(),
+      isHeading,
+      deleted,
+    })
     index++
   })
 
@@ -699,7 +713,7 @@ export function buildDocumentContext(
           'Tracked changes: blocks tagged [tracked deletion] and struck-through text inside other blocks are pending deletion revisions — that text is already deleted, is excluded from stats/read_blocks, and must never be deleted or rewritten again; the user accepts/rejects revisions in the Review tab.',
         ]
       : []),
-    ...(hf ? hfContextLines(hf) : []),
+    ...(hf ? hfContextLines(hf, scrub) : []),
     selLine,
   ].join('\n')
 }
@@ -791,10 +805,11 @@ export function commentAnchors(editor: Editor): Map<string, CommentAnchor> {
     index++
   })
   const anchors = new Map<string, CommentAnchor>()
+  const scrub = copyScrubber(editor.state.doc)
   for (const [id, entry] of found) {
     anchors.set(id, {
       blockIndex: entry.blockIndex,
-      excerpt: clip(entry.text.replace(/\s+/g, ' ').trim(), 80),
+      excerpt: clip(scrub(entry.text).replace(/\s+/g, ' ').trim(), 80),
     })
   }
   return anchors
@@ -809,6 +824,8 @@ const COMMENTS_CONTEXT_MAX = 20
  */
 export function buildCommentsContext(editor: Editor, comments: CommentInfo[], all = false): string {
   const anchors = commentAnchors(editor)
+  // a comment's own words can quote the withheld text too
+  const scrub = copyScrubber(editor.state.doc)
   const roots = comments.filter((c) => !c.parentId && (all || c.done !== true))
   if (roots.length === 0) return all ? '(the document has no comments)' : ''
   const shown = all ? roots : roots.slice(0, COMMENTS_CONTEXT_MAX)
@@ -823,9 +840,11 @@ export function buildCommentsContext(editor: Editor, comments: CommentInfo[], al
       ? `block ${anchor.blockIndex}, anchored text "${anchor.excerpt}"`
       : 'anchor missing'
     const state = all && root.done === true ? ' [resolved]' : ''
-    lines.push(`- id ${root.id} by ${root.author} (${where})${state}: ${clip(root.text, 300)}`)
+    lines.push(
+      `- id ${root.id} by ${root.author} (${where})${state}: ${clip(scrub(root.text), 300)}`,
+    )
     for (const reply of comments.filter((c) => c.parentId === root.id)) {
-      lines.push(`  - reply id ${reply.id} by ${reply.author}: ${clip(reply.text, 300)}`)
+      lines.push(`  - reply id ${reply.id} by ${reply.author}: ${clip(scrub(reply.text), 300)}`)
     }
   }
   if (!all && roots.length > shown.length) {
@@ -857,11 +876,12 @@ export function buildDocContext(
   sections?: AiSectionState[],
 ): string {
   const isEmptyDoc = isBlankDocument(editor)
+  const scrub = copyScrubber(editor.state.doc)
   scope ??= getSelectionScope(editor)
   const partial = partialSelection(editor, scope)
   const selectionHtml = scope.isRange
     ? clip(
-        serializeRangeToHtml(editor, scope.startIndex, scope.endIndex, partial),
+        scrub(serializeRangeToHtml(editor, scope.startIndex, scope.endIndex, partial)),
         SELECTION_MAX_CHARS,
       )
     : ''
@@ -880,18 +900,21 @@ export function buildDocContext(
         `Content selected by the user (blocks ${scope.startIndex}-${scope.endIndex}):`,
         selectionHtml,
       ]
-  return [
-    isEmptyDoc
-      ? 'The document is currently blank.'
-      : `Document block list:\n${buildDocumentContext(editor, scope, hf)}`,
-    // a blank body can still carry headers/footers (template setup): keep them visible
-    isEmptyDoc && hf ? hfContextLines(hf).join('\n') : '',
-    sections ? pageSetupContextLines(sections).join('\n') : '',
-    selectionHtml ? selectionLines.join('\n') : '',
-    comments && comments.length > 0 ? buildCommentsContext(editor, comments) : '',
-  ]
-    .filter(Boolean)
-    .join('\n\n')
+  // every part is scrubbed before it is clipped; this last pass catches the rest
+  return scrub(
+    [
+      isEmptyDoc
+        ? 'The document is currently blank.'
+        : `Document block list:\n${buildDocumentContext(editor, scope, hf)}`,
+      // a blank body can still carry headers/footers (template setup): keep them visible
+      isEmptyDoc && hf ? hfContextLines(hf, scrub).join('\n') : '',
+      sections ? pageSetupContextLines(sections).join('\n') : '',
+      selectionHtml ? selectionLines.join('\n') : '',
+      comments && comments.length > 0 ? buildCommentsContext(editor, comments) : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+  )
 }
 
 // ---- restricted HTML fragment -> PmNode[] ----

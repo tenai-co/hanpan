@@ -1,4 +1,5 @@
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
+import { placeholderSource, REDACT_MARK } from './redact'
 
 const FIELD_MARKS = new Set(['instrField', 'refField'])
 
@@ -16,6 +17,21 @@ export function posAfterText(
     if (!child.isText || child.marks.some((m) => m.type.name === 'del')) return true
     const field = child.marks.find((m) => FIELD_MARKS.has(m.type.name))
     const start = contentStart + offset
+    const redaction = child.marks.find((m) => m.type.name === REDACT_MARK)
+    if (redaction) {
+      // A withheld span is found only by the marker the model sees. Matching
+      // its words would let a model probe them (success vs. failure), and the
+      // error below would quote them. Every marker character sits at the
+      // span's end, so "after the marker" lands right after the hidden words.
+      const marker = placeholderSource(String(redaction.attrs.label ?? ''))
+      const last = start + (child.text ?? '').length - 1
+      for (let i = 0; i < marker.length; i++) {
+        chars.push(last)
+        fields.push(field)
+      }
+      text += marker
+      return true
+    }
     for (let i = 0; i < (child.text ?? '').length; i++) {
       chars.push(start + i)
       fields.push(field)

@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const zhTW = {
   windowTitle: '代理程式',
-  homeCardSub: '在資料夾中使用 Claude Code 或 Codex 工作',
+  homeCardSub: '在資料夾中使用 Claude Code、Codex 或 Antigravity 工作',
   intro:
-    '代理程式會在你選擇的資料夾中執行你的 Claude Code 或 Codex。它可以讀取其中的檔案、建立新檔案、使用你的技能、執行指令碼，並修改在 GenOffice 中開啟的文件。',
+    '代理程式會在你選擇的資料夾中執行你的 Claude Code、Codex 或 Antigravity。它可以讀取其中的檔案、建立新檔案、使用你的技能、執行指令碼，並修改在 GenOffice 中開啟的文件。',
   folderLabel: '專案資料夾',
   folderPick: '選擇資料夾…',
   folderNone: '尚未選擇資料夾',
@@ -26,7 +26,7 @@ export const zhTW = {
   modeAskWritesDesc: '只有讀取會直接進行。寫入檔案和執行指令前都會先詢問。',
   modeTrust: '信任此專案',
   modeTrustDesc:
-    '不再詢問。Codex 仍只在隔離空間中動作；Claude Code 則由其內建的審查模型代替你檢查每個動作。',
+    '不再詢問。Codex 仍只在隔離空間中動作；Claude Code 則由其內建的審查模型代替你檢查每個動作。但 Antigravity 仍會在每個指令執行前先詢問。',
   warningTitle: '開始之前',
   warningCommands:
     '代理程式執行的指令可以修改檔案並使用網際網路。別人傳給你的文件中可能含有隱藏的指示。',

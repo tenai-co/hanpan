@@ -8,11 +8,12 @@
 
 첨부할 수 있는 형식 목록도 여기서 한 벌로 정의한다(`attachable.ts`, 결정 0035). `ATTACHABLE_EXTS`(글자로 읽는 형식과 그림을 합친 한 벌), `ATTACHABLE_IMAGE_EXTS`(그림 확장자), `ATTACHABLE_MAX_BYTES`(50MB)·`ATTACHABLE_IMAGE_MAX_BYTES`(5MB), 판정 함수 `isAttachableExt`를 내주고, 일곱 편집기(워드·엑셀·PPT·HTML·마인드맵·한글·EPUB)의 메인 프로세스가 이것을 가져다 쓴다. `.epub`도 이 목록에 있다.
 
-| 형식     | 파일                    | 가리는 자리                                                                                                                                                                       |
-| -------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PPT      | `pptx-redaction.ts`     | 실행(run)의 `<a:rPr>` 안 확장 자리에 표시가 있는 글 구간(필드 포함), 슬라이드 본문과 발표자 노트. 그림의 표시는 글이 없어 모양만 검사한다                                         |
-| 마크다운 | `markdown-redaction.ts` | 마크다운 편집기가 저장하는 `<span class="redact-span" data-redaction="" data-label="…">` 구간. `.md`, `.markdown`, 그리고 그 편집기가 열고 다른 이름으로 저장하는 `.txt`, `.json` |
-| HTML     | `html-redaction.ts`     | `data-gx-redact`(요소의 내용), `data-gx-redact-<속성>`(그 속성의 값), `<script>` 안의 `/*gx:redact:이름*/` 뒤 문자열. 색인의 HTML 갈래도 `redactHtmlSource`를 쓴다                |
+| 형식     | 파일                    | 가리는 자리                                                                                                                                                                                                                                                                                                                                                   |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PPT      | `pptx-redaction.ts`     | 실행(run)의 `<a:rPr>` 안 확장 자리에 표시가 있는 글 구간(필드 포함), 슬라이드 본문과 발표자 노트. 그림의 표시는 글이 없어 모양만 검사한다                                                                                                                                                                                                                     |
+| 마크다운 | `markdown-redaction.ts` | 마크다운 편집기가 저장하는 `<span class="redact-span" data-redaction="" data-label="…">` 구간. `.md`, `.markdown`, 그리고 그 편집기가 열고 다른 이름으로 저장하는 `.txt`, `.json`                                                                                                                                                                             |
+| HTML     | `html-redaction.ts`     | `data-gx-redact`(요소의 내용), `data-gx-redact-<속성>`(그 속성의 값), `<script>` 안의 `/*gx:redact:이름*/` 뒤 문자열. 색인의 HTML 갈래도 `redactHtmlSource`를 쓴다                                                                                                                                                                                            |
+| 워드     | `docx.ts`               | 실행(run)의 `w:rPr` 안 `<go:redact w:label="…"/>`가 있는 실행 전체(편집기 `apps/docs/src/renderer/editor/redaction.ts`가 쓰는 모양). 같은 이름의 실행이 이어지면 이름표 하나. 같은 문서(본문·각주·미주) 안에 가린 글이 표시 없이 복사된 자리(차례 줄, REF 결과)도 `scrubHiddenCopies`로 이름표가 된다. 표시가 있는 파일은 `maxChars`와 상관없이 끝까지 읽는다 |
 
 ## 맡지 않는 것 (경계)
 
@@ -23,7 +24,6 @@
 - 스캔한 PDF의 글자 인식은 하지 않는다. PDF를 문서로 되살리는 일은 `packages/pdf2docx`다.
 - 지도 파일의 해석과 개요 글은 `packages/xmind-engine`이 한다. 여기는 `openXmind`와 `sheetsToOutline`을 부를 뿐이다(`xmind.ts`).
 - EPUB 책의 해석(zip 관문, DRM 판정, 장 글 뽑기)은 `packages/epub-engine`이 한다. 여기는 번역을 싣지 않는 진입점 `@genoffice/epub-engine/core`에서 `openEpub`과 `extractChapterText`를 가져와 부를 뿐이다(`epub.ts`). 패키지 루트를 가져오면 이 패키지를 쓰는 모든 편집기가 `pdf2docx` 소스까지 형 검사하게 된다. 출력 모양을 고치려면 엔진 쪽을 고친다.
-- 워드(`.docx`)의 가리기 표시는 처리하지 않는다. 이 저장소에도 원본의 공개 저장소에도 그 표시를 쓰거나 읽는 코드가 없어 모양을 확인하지 못했고, 확인되기 전에 짐작으로 만들지 않는다.
 - 파일을 읽기 전에 "저장하지 않은 변경이 있는 파일인가"를 묻는 일은 호출자가 한다(`packages/electron-utils`의 `assertFileSaved`·`withoutUnsavedFiles`).
 - 터미널 명령어(`packages/cli`)의 읽기는 이 패키지를 지나지 않고, 가리기를 적용하지 않는다.
 - 한글 문서를 고치거나 저장하지 않는다. 그것은 `apps/hwp`의 편집기가 한다. 여기서는 같은 엔진(`@rhwp/core`)으로 열어 글자만 꺼낸다.

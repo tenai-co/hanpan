@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const cs = {
   windowTitle: 'Agent',
-  homeCardSub: 'Práce ve složce s Claude Code nebo Codex',
+  homeCardSub: 'Práce ve složce s Claude Code, Codex nebo Antigravity',
   intro:
-    'Agent spouští váš Claude Code nebo Codex ve složce, kterou si vyberete. Může číst soubory v ní, vytvářet nové, používat vaše dovednosti, spouštět skripty a měnit dokumenty otevřené v GenOffice.',
+    'Agent spouští váš Claude Code, Codex nebo Antigravity ve složce, kterou si vyberete. Může číst soubory v ní, vytvářet nové, používat vaše dovednosti, spouštět skripty a měnit dokumenty otevřené v GenOffice.',
   folderLabel: 'Složka projektu',
   folderPick: 'Vybrat složku…',
   folderNone: 'Není vybrána žádná složka',
@@ -30,7 +30,7 @@ export const cs = {
     'Hned proběhne jen čtení. Před zápisem souboru i před spuštěním příkazu se agent zeptá.',
   modeTrust: 'Důvěřovat tomuto projektu',
   modeTrustDesc:
-    'Na nic se neptá. Codex přesto zůstává ve svém izolovaném prostoru; u Claude Code kontroluje každou akci místo vás jeho vlastní kontrolor.',
+    'Na nic se neptá. Codex přesto zůstává ve svém izolovaném prostoru; u Claude Code kontroluje každou akci místo vás jeho vlastní kontrolor. Antigravity se ale před každým příkazem stejně zeptá.',
   warningTitle: 'Než začnete',
   warningCommands:
     'Příkazy, které agent spouští, mohou měnit soubory a používat internet. Dokument, který vám někdo poslal, může obsahovat skryté pokyny.',

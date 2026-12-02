@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const ko = {
   windowTitle: 'AI 폴더 작업',
-  homeCardSub: '폴더에서 Claude Code·Codex로 일하기',
+  homeCardSub: '폴더에서 Claude Code·Codex·Antigravity로 일하기',
   intro:
-    'AI 폴더 작업은 고른 폴더에서 Claude Code나 Codex를 실행합니다. 폴더 안의 파일을 읽고, 새 파일을 만들고, 스킬을 쓰고, 스크립트를 실행하고, GenOffice에 열린 문서를 고칠 수 있습니다.',
+    'AI 폴더 작업은 고른 폴더에서 Claude Code, Codex, Antigravity 중 하나를 실행합니다. 폴더 안의 파일을 읽고, 새 파일을 만들고, 스킬을 쓰고, 스크립트를 실행하고, GenOffice에 열린 문서를 고칠 수 있습니다.',
   folderLabel: '프로젝트 폴더',
   folderPick: '폴더 고르기…',
   folderNone: '고른 폴더가 없습니다',
@@ -29,7 +29,7 @@ export const ko = {
   modeAskWritesDesc: '읽기만 바로 합니다. 파일 쓰기와 명령 실행은 둘 다 먼저 묻습니다.',
   modeTrust: '이 프로젝트는 믿고 맡기기',
   modeTrustDesc:
-    '묻지 않습니다. Codex는 그래도 격리 공간 안에서만 움직이고, Claude Code는 자체 검사 모델이 행동마다 대신 확인합니다.',
+    '묻지 않습니다. Codex는 그래도 격리 공간 안에서만 움직이고, Claude Code는 자체 검사 모델이 행동마다 대신 확인합니다. 다만 Antigravity는 명령을 실행하기 전에 매번 묻습니다.',
   warningTitle: '시작하기 전에',
   warningCommands:
     '에이전트가 실행하는 명령은 파일을 바꾸고 인터넷을 쓸 수 있습니다. 남에게 받은 문서에는 숨은 지시가 들어 있을 수 있습니다.',

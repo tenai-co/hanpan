@@ -1340,6 +1340,9 @@ export interface SlidesApi {
   getAiPanelPrefs: () => Promise<AiPanelPrefs>
   setAiPanelPrefs(patch: Partial<AiPanelPrefs>): Promise<AiPanelPrefs>
   onAiPanelPrefsChanged: (handler: (prefs: AiPanelPrefs) => void) => () => void
+  /** Hanpan: the stored Korean document features switch (decision 0091), null when never set (absent in an older preload) */
+  getKoreanDocFeatures?(): Promise<boolean | null>
+  onKoreanDocFeaturesChanged?(handler: (stored: boolean | null) => void): () => void
   /** press on the shell chrome (tab strip is a sibling WebContentsView whose
    *  clicks produce no DOM event here) — dismiss open popovers */
   onChromePressed: (handler: () => void) => () => void

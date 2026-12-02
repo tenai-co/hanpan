@@ -4,7 +4,13 @@ import { REDACT_EL, REDACT_NS } from '@genoffice/agent-core/redact-range'
 // the writer's own helpers, by path: the marks under test are the ones the deck
 // engine really saves, not a copy of their shape kept in this file
 import { REDACT_EXT_URI, setRedactExt } from '../../pptx-engine/src/redaction-xml'
-import { parseFileToText, pptxToText, redactHtmlSource, redactMarkdownSource } from '../src/index'
+import {
+  docxToText,
+  parseFileToText,
+  pptxToText,
+  redactHtmlSource,
+  redactMarkdownSource,
+} from '../src/index'
 import { PPTX_REDACT_EXT_URI } from '../src/pptx-redaction'
 import { writeFixture } from './helpers/fixtures'
 
@@ -573,5 +579,197 @@ describe('html: a mark that cannot be processed fails the read', () => {
 
   it('throws from redactHtmlSource itself, for a caller that reads the file on its own', () => {
     expect(() => redactHtmlSource(`<span data-gx-redact>${SECRET}</span>`)).toThrow(/redaction/i)
+  })
+})
+
+// ---- docx: the document editor's "hide the selection from AI" ----
+
+const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+const GO_NS = `xmlns:${REDACT_EL.split(':')[0]}="${REDACT_NS}"`
+/** the rPr the editor (apps/docs `editor/redaction.ts`) writes on a withheld run */
+const wHiddenRPr = (label = LABEL) =>
+  `<w:rPr><w:bdr w:val="single" w:sz="6" w:color="6B4FC0"/><${REDACT_EL} w:label="${label}"/></w:rPr>`
+const wRun = (text: string, rPr = '') => `<w:r>${rPr}<w:t xml:space="preserve">${text}</w:t></w:r>`
+const wHidden = (text: string, label = LABEL) => wRun(text, wHiddenRPr(label))
+
+async function readWordDoc(body: string, opts: { footnotes?: string; rootAttrs?: string } = {}) {
+  const zip = new JSZip()
+  zip.file(
+    'word/document.xml',
+    `${XML_DECL}<w:document ${W_NS} ${opts.rootAttrs ?? GO_NS}><w:body>${body}</w:body></w:document>`,
+  )
+  if (opts.footnotes) {
+    zip.file(
+      'word/footnotes.xml',
+      `${XML_DECL}<w:footnotes ${W_NS} ${GO_NS}>${opts.footnotes}</w:footnotes>`,
+    )
+  }
+  const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
+  return parseFileToText(writeFixture(`withheld-${++fixtureSeq}.docx`, bytes))
+}
+
+describe('docx: a withheld run reads as its marker', () => {
+  it('replaces the run the editor marked, and keeps the words around it', async () => {
+    const r = await readWordDoc(`<w:p>${wRun('Call ')}${wHidden(SECRET)}${wRun(' now.')}</w:p>`)
+    expect(r.ok).toBe(true)
+    expect(r.text).toBe(`Call ${MARKER} now.`)
+  })
+
+  it('reads neighbouring runs of one span as one marker, different labels as two', async () => {
+    const r = await readWordDoc(
+      `<w:p>${wHidden('138')}${wHidden('0013')}${wHidden('8000', 'other')}${wRun(' end')}</w:p>`,
+    )
+    expect(r.text).toBe(`${MARKER}{{other}} end`)
+    expect(r.text).not.toMatch(/138|0013|8000/)
+  })
+
+  it('withholds a tab, a break and a symbol inside the run too', async () => {
+    const r = await readWordDoc(
+      `<w:p><w:r>${wHiddenRPr()}<w:t>${SECRET}</w:t><w:tab/><w:br/><w:sym w:char="0041"/></w:r></w:p>`,
+    )
+    expect(r.text).toBe(MARKER)
+  })
+
+  it('works in a table cell and in a footnote', async () => {
+    const r = await readWordDoc(
+      `<w:tbl><w:tr><w:tc><w:p>${wRun('Phone ')}${wHidden(SECRET)}</w:p></w:tc></w:tr></w:tbl>`,
+      {
+        footnotes: `<w:footnote w:id="1"><w:p>${wRun('Note ')}${wHidden(SECRET)}</w:p></w:footnote>`,
+      },
+    )
+    expect(r.ok).toBe(true)
+    expect(r.text).toContain(`Phone ${MARKER}`)
+    expect(r.text).toContain(`Note ${MARKER}`)
+    expect(r.text).not.toContain(SECRET)
+  })
+
+  it('withholds a text box that rides inside a withheld run', async () => {
+    const r = await readWordDoc(
+      `<w:p>${wRun('Before ')}<w:r>${wHiddenRPr()}<w:drawing><wps:txbx><w:txbxContent>` +
+        `<w:p>${wRun(SECRET)}</w:p></w:txbxContent></wps:txbx></w:drawing></w:r></w:p>`,
+    )
+    expect(r.ok).toBe(true)
+    expect(r.text).toContain(`Before ${MARKER}`)
+    expect(r.text).not.toContain(SECRET)
+  })
+
+  it('counts the mark inside a format-change revision, as the editor does', async () => {
+    const rPr = `<w:rPr><w:b/><w:rPrChange w:id="1" w:author="a">${wHiddenRPr()}</w:rPrChange></w:rPr>`
+    const r = await readWordDoc(`<w:p>${wRun(SECRET, rPr)}</w:p>`)
+    expect(r.text).toBe(MARKER)
+  })
+
+  it('decodes the label and falls back to a neutral one', async () => {
+    const r = await readWordDoc(
+      `<w:p>${wHidden('a', 'A &amp; B')}${wRun(' ')}<w:r><w:rPr><${REDACT_EL}/></w:rPr><w:t>${SECRET}</w:t></w:r></w:p>`,
+    )
+    expect(r.text).toBe('{{A & B}} {{private}}')
+  })
+
+  it('honours another prefix bound to the same namespace', async () => {
+    const r = await readWordDoc(
+      `<w:p><w:r><w:rPr><x:redact w:label="${LABEL}"/></w:rPr><w:t>${SECRET}</w:t></w:r></w:p>`,
+      { rootAttrs: `xmlns:x="${REDACT_NS}"` },
+    )
+    expect(r.text).toBe(MARKER)
+  })
+
+  it('ignores a mark on the paragraph mark, which carries no words', async () => {
+    const r = await readWordDoc(
+      `<w:p><w:pPr><w:rPr>${`<${REDACT_EL} w:label="x"/>`}</w:rPr></w:pPr>${wRun('Plain')}</w:p>`,
+    )
+    expect(r.ok).toBe(true)
+    expect(r.text).toBe('Plain')
+  })
+
+  it('leaves a document without marks exactly as before', async () => {
+    const r = await readWordDoc(`<w:p>${wRun(`Call ${SECRET} now`)}</w:p>`, { rootAttrs: '' })
+    expect(r.text).toBe(`Call ${SECRET} now`)
+  })
+})
+
+describe('docx: a mark that cannot be processed fails the read', () => {
+  it('a mark outside any run', async () => {
+    expectClosedFailure(await readWordDoc(`<w:p><${REDACT_EL} w:label="x"/>${wRun(SECRET)}</w:p>`))
+  })
+
+  it('a mark after the words of its run', async () => {
+    expectClosedFailure(
+      await readWordDoc(`<w:p><w:r><w:t>${SECRET}</w:t>${wHiddenRPr()}</w:r></w:p>`),
+    )
+  })
+
+  it('a mark in a run child that is not its rPr', async () => {
+    expectClosedFailure(
+      await readWordDoc(`<w:p><w:r><w:t>${SECRET}</w:t><w:x><${REDACT_EL}/></w:x></w:r></w:p>`),
+    )
+  })
+
+  it('an element of the namespace that this reader does not know', async () => {
+    expectClosedFailure(
+      await readWordDoc(
+        `<w:p><w:r><w:rPr><${REDACT_EL.split(':')[0]}:hide/></w:rPr><w:t>${SECRET}</w:t></w:r></w:p>`,
+      ),
+    )
+  })
+})
+
+describe('docx: copies of a withheld run read as its marker too', () => {
+  /** a TOC line as a field result: the heading's words, with no mark */
+  const tocLine = (words: string) =>
+    '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+    '<w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" </w:instrText></w:r>' +
+    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+    `${wRun(words)}<w:r><w:tab/></w:r>${wRun('1')}` +
+    '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'
+
+  it('a table of contents line above the hidden heading', async () => {
+    const r = await readWordDoc(
+      `${tocLine(`Plan for ${SECRET}`)}<w:p>${wRun('Plan for ')}${wHidden(SECRET)}</w:p>`,
+    )
+    expect(r.ok).toBe(true)
+    expect(r.text).not.toContain(SECRET)
+    expect(r.text).toContain(`Plan for ${MARKER}\t1`)
+  })
+
+  it('a REF field result after the bookmark', async () => {
+    const r = await readWordDoc(
+      `<w:p><w:bookmarkStart w:id="0" w:name="Phone"/>${wHidden(SECRET)}<w:bookmarkEnd w:id="0"/></w:p>` +
+        `<w:p>${wRun('Call ')}<w:fldSimple w:instr=" REF Phone "><w:r><w:t>${SECRET}</w:t></w:r></w:fldSimple></w:p>`,
+    )
+    expect(r.text).toBe(`${MARKER}\nCall ${MARKER}`)
+  })
+
+  it('a copy split across runs, and one in a footnote', async () => {
+    const r = await readWordDoc(
+      `<w:p>${wRun(SECRET.slice(0, 5))}${wRun(SECRET.slice(5))}</w:p><w:p>${wHidden(SECRET)}</w:p>`,
+      { footnotes: `<w:footnote w:id="1"><w:p>${wRun(`See ${SECRET}`)}</w:p></w:footnote>` },
+    )
+    expect(r.text).not.toContain(SECRET)
+    expect(r.text).toContain(`See ${MARKER}`)
+  })
+
+  it('a hidden span split across runs is matched as a whole', async () => {
+    const r = await readWordDoc(
+      `<w:p>${wHidden(SECRET.slice(0, 5))}${wHidden(SECRET.slice(5))}</w:p><w:p>${wRun(`copy ${SECRET}`)}</w:p>`,
+    )
+    expect(r.text).toBe(`${MARKER}\ncopy ${MARKER}`)
+  })
+
+  it('reads the whole document when it holds marks, even with a character budget', async () => {
+    // the copy comes first and the mark last: a budget that stopped early
+    // would never learn what to scrub
+    const zip = new JSZip()
+    const filler = Array.from(
+      { length: 50 },
+      (_, i) => `<w:p>${wRun(`line ${i} ${'y'.repeat(40)}`)}</w:p>`,
+    ).join('')
+    zip.file(
+      'word/document.xml',
+      `${XML_DECL}<w:document ${W_NS} ${GO_NS}><w:body>${tocLine(SECRET)}${filler}<w:p>${wHidden(SECRET)}</w:p></w:body></w:document>`,
+    )
+    const bytes = await zip.generateAsync({ type: 'uint8array' })
+    const text = await docxToText(bytes, { maxChars: 100 })
+    expect(text).not.toContain(SECRET)
   })
 })

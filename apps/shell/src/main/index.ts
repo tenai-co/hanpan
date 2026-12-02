@@ -8547,7 +8547,7 @@ function registerTabsIpc(): void {
         (item): item is MenuItemConstructorOptions => item !== null,
       ),
       // 내 양식으로 저장… here too, as in the tab menu (0.17 리뷰 v2 shell #21)
-      ...(front && (front.kind === 'docs' || front.kind === 'hwp')
+      ...(front && (front.kind === 'docs' || front.kind === 'hwp') && koreanDocsOn()
         ? [
             {
               label: tm('menuTabSaveMyForm'),
@@ -8639,6 +8639,8 @@ function registerTabsIpc(): void {
       canReopen: recentlyClosed.getEntries().length > 0,
       canShare: canShareTab(process.platform, tab.kind),
       sendTo: sendToAppItemFor(tab),
+      // 내 양식 belong to 한판 양식, one of the Korean document features (decision 0091)
+      myForms: koreanDocsOn(),
       tm,
       actions: tabMenuActions(),
     })
@@ -8730,7 +8732,8 @@ function registerTabsIpc(): void {
         icon: menuIcons().xlsx,
         click: () => void newSheetTab(),
       },
-      { label: tm('menuNewDesign'), click: () => openDesignWindow() },
+      // the design board is one of the Korean document features (decision 0091), like Home's card
+      ...(koreanDocsOn() ? [{ label: tm('menuNewDesign'), click: () => openDesignWindow() }] : []),
       {
         label: tm('menuNewMarkdown'),
         icon: menuIcons().md,

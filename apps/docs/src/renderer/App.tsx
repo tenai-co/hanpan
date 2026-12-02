@@ -114,6 +114,7 @@ import {
 import { ZoteroDocumentController } from './zotero/controller'
 import { AiPanel, AI_REVISION_AUTHOR } from './ai/AiPanel'
 import { useAiDock } from './ai/use-ai-dock'
+import { templateWithholds } from './ai/redact-view'
 import type { AiCommentsAccess, AiDocExtras, AiHeaderFooterAccess } from './ai/tools'
 import type { AiStyleInfo } from './ai/style-ops'
 import { applyResolvedPageSetup, describeSection, type AiPageSetupAccess } from './ai/page-setup'
@@ -7392,8 +7393,9 @@ export function App() {
 
   /**
    * The document as a skill's template (spec 5.7): a .docx or .odt file, or a
-   * new one, as a save would write it now. The Word editor recognizes no
-   * redaction marks (docs/security.md), so nothing blocks "save as is".
+   * new one, as a save would write it now. A document that hides words from
+   * AI cannot become a template "as is": the bytes hold the hidden words
+   * (docs/security.md, "template documents").
    */
   const templateFilePath = doc?.filePath ?? null
   const hasTemplateDoc = !!doc
@@ -7408,6 +7410,7 @@ export function App() {
             untitledTitle: () =>
               (fileCtxRef.current.doc?.fileName ?? '').replace(/\.(docx|odt)$/i, ''),
             bytes: () => templateDocBytes(fileCtxRef.current),
+            redacted: () => templateWithholds(editorRef.current),
           }),
     [hasTemplateDoc, templateFilePath],
   )

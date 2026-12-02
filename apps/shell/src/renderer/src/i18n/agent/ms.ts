@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const ms = {
   windowTitle: 'Ejen',
-  homeCardSub: 'Bekerja dalam folder dengan Claude Code atau Codex',
+  homeCardSub: 'Bekerja dalam folder dengan Claude Code, Codex atau Antigravity',
   intro:
-    'Ejen menjalankan Claude Code atau Codex anda dalam folder yang anda pilih. Ejen boleh membaca fail di dalamnya, mencipta fail baharu, menggunakan kemahiran anda, menjalankan skrip dan mengubah dokumen yang dibuka dalam GenOffice.',
+    'Ejen menjalankan Claude Code, Codex atau Antigravity anda dalam folder yang anda pilih. Ejen boleh membaca fail di dalamnya, mencipta fail baharu, menggunakan kemahiran anda, menjalankan skrip dan mengubah dokumen yang dibuka dalam GenOffice.',
   folderLabel: 'Folder projek',
   folderPick: 'Pilih folder…',
   folderNone: 'Tiada folder dipilih',
@@ -30,7 +30,7 @@ export const ms = {
     'Hanya membaca dilakukan terus. Sebelum menulis fail dan sebelum menjalankan arahan, ejen akan bertanya dahulu.',
   modeTrust: 'Percayai projek ini',
   modeTrustDesc:
-    'Tiada apa-apa ditanya. Codex tetap kekal dalam ruang terasingnya; bagi Claude Code, penyemaknya sendiri memeriksa setiap tindakan bagi pihak anda.',
+    'Tiada apa-apa ditanya. Codex tetap kekal dalam ruang terasingnya; bagi Claude Code, penyemaknya sendiri memeriksa setiap tindakan bagi pihak anda. Antigravity pengecualiannya: ia tetap bertanya sebelum setiap arahan.',
   warningTitle: 'Sebelum anda mula',
   warningCommands:
     'Arahan yang dijalankan oleh ejen boleh mengubah fail dan menggunakan internet. Dokumen yang dihantar oleh orang lain kepada anda mungkin mengandungi arahan tersembunyi.',

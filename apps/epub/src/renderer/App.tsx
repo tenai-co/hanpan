@@ -722,9 +722,18 @@ export default function App(): React.JSX.Element {
         case 'italic':
           void editor.toggleMark('italic')
           break
+        case 'zoomIn':
+          updatePrefs({ fontScale: stepFontScale(prefsRef.current.fontScale, 1) })
+          break
+        case 'zoomOut':
+          updatePrefs({ fontScale: stepFontScale(prefsRef.current.fontScale, -1) })
+          break
+        case 'zoomReset':
+          updatePrefs({ fontScale: 1 })
+          break
       }
     },
-    [editor, openReplace, openSearch, save],
+    [editor, openReplace, openSearch, save, updatePrefs],
   )
   const commandRef = useRef(runCommand)
   commandRef.current = runCommand
@@ -739,13 +748,13 @@ export default function App(): React.JSX.Element {
           runCommand(command)
           break
         case 'zoom-in':
-          updatePrefs({ fontScale: stepFontScale(prefsRef.current.fontScale, 1) })
+          runCommand('zoomIn')
           break
         case 'zoom-out':
-          updatePrefs({ fontScale: stepFontScale(prefsRef.current.fontScale, -1) })
+          runCommand('zoomOut')
           break
         case 'zoom-reset':
-          updatePrefs({ fontScale: 1 })
+          runCommand('zoomReset')
           break
         case 'translate-book':
           openTranslation()
@@ -754,7 +763,7 @@ export default function App(): React.JSX.Element {
           break
       }
     },
-    [runCommand, updatePrefs, openTranslation],
+    [runCommand, openTranslation],
   )
   const menuCommandRef = useRef(onMenuCommand)
   menuCommandRef.current = onMenuCommand

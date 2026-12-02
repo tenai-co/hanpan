@@ -69,7 +69,7 @@ export const ms = {
   aiEmptyBody1: 'Beri arahan atau terus ajukan soalan;',
   aiEmptyBody2: 'dengan teks dipilih, perintah tulis semula digunakan pada pilihan.',
   aiNoHidingNote:
-    'Editor ini tidak boleh menyembunyikan bahagian dokumen daripada AI: kandungan yang diliputi permintaan dihantar seadanya.',
+    'Bahagian yang anda sembunyikan melalui klik kanan “Sembunyikan pilihan daripada AI” hanya dilihat oleh AI sebagai {{nama}}. Ini tidak terpakai apabila arahan terminal atau Ejen membaca fail secara terus.',
   aiStarterWeeklyReport: 'Tuliskan laporan mingguan projek untuk saya',
   aiStarterLaunchPost: 'Sediakan pengumuman pelancaran produk',
   aiStarterEventOutline: 'Sediakan rangka rancangan acara',

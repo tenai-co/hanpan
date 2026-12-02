@@ -1,5 +1,12 @@
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits, assertZipWithinLimits } from '@genoffice/docx-engine'
+import {
+  placeholderSource,
+  scrubHiddenCopies,
+  type HiddenSpan,
+} from '@genoffice/agent-core/redact-core'
+import { REDACT_EL, REDACT_NS } from '@genoffice/agent-core/redact-range'
+import { RedactionMarkError } from './redaction-error'
 
 export interface DocxTextOptions {
   /** stop once this many characters have been collected (the caller slices anyway) */
@@ -24,23 +31,35 @@ export async function docxToText(bytes: Uint8Array, opts: DocxTextOptions = {}):
   if (!documentXml) throw new Error('docx: main document part not found')
   const dir = docPath!.slice(0, docPath!.lastIndexOf('/') + 1)
   const styleFacts = paragraphStyleFacts(await zip.file(`${dir}styles.xml`)?.async('string'))
-  const out = new TextSink(opts.maxChars ?? Infinity)
-  scanBody(documentXml, styleFacts, out)
+  const noteParts: Array<[string, string]> = []
   for (const [part, title] of [
     ['footnotes.xml', 'Footnotes'],
     ['endnotes.xml', 'Endnotes'],
   ] as const) {
-    if (out.full) break
     const xml = await zip.file(`${dir}${part}`)?.async('string')
-    if (!xml) continue
+    if (xml) noteParts.push([xml, title])
+  }
+  // A document with marks is read whole: a copy of a withheld span can come
+  // before the span itself (a table of contents does), and a read that stopped
+  // early would not know what to scrub. Any `:redact` counts, so a mark under
+  // an unexpected prefix cannot switch this off.
+  const marked = [documentXml, ...noteParts.map(([xml]) => xml)].some((xml) =>
+    xml.includes(':redact'),
+  )
+  const hidden: HiddenSpan[] = []
+  const out = new TextSink(marked ? Infinity : (opts.maxChars ?? Infinity))
+  scanBody(documentXml, styleFacts, out, { hidden })
+  for (const [xml, title] of noteParts) {
+    if (out.full) break
     const notes = new TextSink(Infinity)
-    scanBody(xml, styleFacts, notes, { notes: true })
+    scanBody(xml, styleFacts, notes, { notes: true, hidden })
     if (notes.lines.length > 0) {
       out.push(`## ${title}`)
       for (const line of notes.lines) out.push(line)
     }
   }
-  return out.lines.join('\n')
+  // copies of a withheld span elsewhere (TOC lines, REF results) carry no mark
+  return scrubHiddenCopies(out.lines.join('\n'), hidden)
 }
 
 async function mainDocumentPath(zip: JSZip): Promise<string | null> {
@@ -128,6 +147,42 @@ interface Para {
   text: string
   heading: number
   list: boolean
+  /** the marker this paragraph ended on, so neighbouring withheld runs read as one */
+  lastMarker: string | null
+}
+
+/**
+ * The document editor's "hide from AI" mark.
+ *
+ * The editor (apps/docs `editor/redaction.ts`) writes `<go:redact w:label="…"/>`
+ * into a withheld run's `w:rPr`, and on reopening withholds the whole run when
+ * its rPr holds that element (`REDACT_RPR_RE` in `convert.ts`). The same run is
+ * withheld here: its words never reach the output, one `{{label}}` does. This
+ * package cannot import the editor, so the shape is restated; the element name
+ * and namespace are the engine's own constants.
+ *
+ * Fails closed: a mark that is not in a run's rPr (a paragraph mark's rPr is
+ * allowed, it carries no words), a mark after its run's words, or any other
+ * element of the namespace means what is withheld cannot be pinned down, and
+ * the file is not read.
+ */
+const REDACT_LOCAL = REDACT_EL.slice(REDACT_EL.indexOf(':') + 1)
+
+/** the prefixes a part binds to the redaction namespace; the editor's own is always one */
+function redactPrefixesOf(xml: string): Set<string> {
+  const prefixes = new Set([REDACT_EL.slice(0, REDACT_EL.indexOf(':'))])
+  for (const m of xml.matchAll(/xmlns:([\w.-]+)\s*=\s*(["'])([^"']*)\2/g)) {
+    if (decodeEntities(m[3]!) === REDACT_NS) prefixes.add(m[1]!)
+  }
+  return prefixes
+}
+
+interface OpenRun {
+  /** index in the element stack */
+  at: number
+  redacted: boolean
+  /** the run already contributed text: a mark after it would come too late */
+  emitted: boolean
 }
 
 interface Cell {
@@ -168,7 +223,7 @@ function scanBody(
   xml: string,
   styleFacts: Map<string, StyleFacts>,
   out: TextSink,
-  options: { notes?: boolean } = {},
+  options: { notes?: boolean; hidden?: HiddenSpan[] } = {},
 ): void {
   const paras: Para[] = []
   const tables: Table[] = []
@@ -178,6 +233,12 @@ function scanBody(
   let runHidden = false
   let noteSeparator = false
   let noteLines: string[] = []
+  const redactPrefixes = redactPrefixesOf(xml)
+  const stack: string[] = []
+  const runs: OpenRun[] = []
+  const withheld = (): boolean => runs.some((r) => r.redacted)
+  /** the words of the span the current marker stands for, collected for the copy scrub */
+  let span: HiddenSpan | null = null
 
   const emitPara = (p: Para): void => {
     const table = tables.at(-1)
@@ -206,8 +267,48 @@ function scanBody(
     }
   }
   const appendText = (text: string): void => {
+    if (withheld()) {
+      if (span) span.text += text
+      return
+    }
     const p = paras.at(-1)
-    if (p) p.text += text
+    if (!p) return
+    p.text += text
+    if (text) {
+      p.lastMarker = null
+      span = null
+    }
+    const run = runs.at(-1)
+    if (run && text) run.emitted = true
+  }
+  /** a withheld run: its words never reach the output, its marker does (once per span) */
+  const withholdRun = (attrs: string): void => {
+    const r = runs.at(-1)
+    // the mark belongs to the run whose own rPr holds it (a revision's old rPr
+    // inside counts, as it does in the editor's raw-rPr test)
+    const rPrAt = r ? r.at + 1 : -1
+    if (!r || stack[rPrAt] !== 'w:rPr') {
+      // a paragraph mark's rPr carries no words: nothing there to withhold
+      if (stack.at(-1) === 'w:rPr' && stack.at(-2) === 'w:pPr') return
+      throw new RedactionMarkError('a mark that is not on a run')
+    }
+    if (r.emitted) throw new RedactionMarkError('a mark after the words it should withhold')
+    const label = decodeEntities(/(?:^|\s)w:label\s*=\s*"([^"]*)"/.exec(attrs)?.[1] ?? 'private')
+    const marker = placeholderSource(label)
+    const wasWithheld = withheld()
+    r.redacted = true
+    if (wasWithheld) return
+    const p = paras.at(-1)
+    if (p && p.lastMarker !== marker) {
+      p.text += marker
+      p.lastMarker = marker
+      span = null
+    }
+    // a run continuing the same marker extends its span's words
+    if (!span) {
+      span = { text: '', label }
+      options.hidden?.push(span)
+    }
   }
 
   TOKEN.lastIndex = 0
@@ -235,9 +336,16 @@ function scanBody(
       if (!selfClose) skip = { name: name!, depth }
       continue
     }
+    const colon = name!.indexOf(':')
+    if (opening && colon > 0 && redactPrefixes.has(name!.slice(0, colon))) {
+      if (name!.slice(colon + 1) !== REDACT_LOCAL)
+        throw new RedactionMarkError(`an unknown element ${name}`)
+      withholdRun(attrs!)
+    }
+    if (opening && !selfClose) stack.push(name!)
     switch (name) {
       case 'w:p':
-        if (opening) paras.push({ text: '', heading: 0, list: false })
+        if (opening) paras.push({ text: '', heading: 0, list: false, lastMarker: null })
         if (ending) {
           const p = paras.pop()
           if (p && !noteSeparator) emitPara(p)
@@ -276,6 +384,9 @@ function scanBody(
         break
       case 'w:r':
         if (opening) runHidden = false
+        if (opening && !selfClose)
+          runs.push({ at: stack.length - 1, redacted: false, emitted: false })
+        if (closing) runs.pop()
         break
       case 'w:vanish':
         if (opening && !/w:val="(0|false)"/.test(attrs!)) runHidden = true
@@ -342,7 +453,10 @@ function scanBody(
         }
         break
     }
-    if (closing) depth--
+    if (closing) {
+      depth--
+      stack.pop()
+    }
   }
 }
 

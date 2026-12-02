@@ -70,7 +70,7 @@ export const nl = {
   aiEmptyBody1: 'Geef een instructie of stel gewoon een vraag;',
   aiEmptyBody2: 'met geselecteerde tekst worden herschrijfopdrachten toegepast op de selectie.',
   aiNoHidingNote:
-    'In deze editor kun je geen delen van het document voor de AI verbergen: wat een verzoek omvat, wordt ongewijzigd verzonden.',
+    'Wat je verbergt met rechtsklik ‘Selectie verbergen voor de AI’, ziet de AI alleen als {{naam}}. Dit geldt niet wanneer de terminalopdracht of de Agent een bestand rechtstreeks leest.',
   aiStarterWeeklyReport: 'Schrijf een wekelijks projectverslag voor mij',
   aiStarterLaunchPost: 'Stel een productlanceringsaankondiging op',
   aiStarterEventOutline: 'Maak een opzet voor een evenementenplan',

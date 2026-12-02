@@ -21,8 +21,10 @@ const TOKENIZER_VERSION = 2
  * scratch. 1: text a file withholds from a model is indexed as its {{label}}
  * marker. An index with no stamp predates that and may hold the withheld words,
  * which search excerpts would quote. 2: pptx comments join the extracted body.
+ * 3: withheld spans of a .docx are indexed as their marker too; an older index
+ * may hold their words.
  */
-const EXTRACT_VERSION = 2
+const EXTRACT_VERSION = 3
 
 export type IndexStatus = 'ok' | 'name-only' | 'error'
 

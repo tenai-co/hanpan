@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const pt = {
   windowTitle: 'Agente',
-  homeCardSub: 'Trabalhe em uma pasta com Claude Code ou Codex',
+  homeCardSub: 'Trabalhe em uma pasta com Claude Code, Codex ou Antigravity',
   intro:
-    'O agente executa o seu Claude Code ou Codex em uma pasta que você escolher. Ele pode ler os arquivos dessa pasta, criar novos, usar suas habilidades, executar scripts e alterar documentos abertos no GenOffice.',
+    'O agente executa o seu Claude Code, Codex ou Antigravity em uma pasta que você escolher. Ele pode ler os arquivos dessa pasta, criar novos, usar suas habilidades, executar scripts e alterar documentos abertos no GenOffice.',
   folderLabel: 'Pasta do projeto',
   folderPick: 'Escolher uma pasta…',
   folderNone: 'Nenhuma pasta escolhida',
@@ -30,7 +30,7 @@ export const pt = {
     'Só a leitura acontece direto. Antes de gravar um arquivo e antes de executar um comando, o agente pergunta.',
   modeTrust: 'Confiar neste projeto',
   modeTrustDesc:
-    'Nada é perguntado. O Codex continua no seu espaço isolado; no Claude Code, o próprio revisor dele verifica cada ação no seu lugar.',
+    'Nada é perguntado. O Codex continua no seu espaço isolado; no Claude Code, o próprio revisor dele verifica cada ação no seu lugar. O Antigravity é a exceção: ainda pergunta antes de cada comando.',
   warningTitle: 'Antes de começar',
   warningCommands:
     'Os comandos que o agente executa podem alterar arquivos e usar a internet. Um documento que alguém enviou a você pode conter instruções ocultas.',

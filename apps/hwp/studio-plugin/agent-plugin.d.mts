@@ -864,6 +864,8 @@ export interface AgentPluginSurface {
   installFileMenu(labels: Record<AgentFileCommand, string>): { ok: boolean }
   /** the Picture button's "this PC / Gongu" choice and the Insert menu's Gongu item */
   installPictureChoice(labels: { fromPc: string; gongu: string }): { ok: boolean }
+  /** takes that choice and the Gongu item off again (the Korean document features off) */
+  removePictureChoice(): { ok: boolean }
   reveal(place: AgentPlace): { ok: boolean }
   selection(): AgentSelectionResult
   replaceSelection(

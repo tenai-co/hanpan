@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const ja = {
   windowTitle: 'エージェント',
-  homeCardSub: 'フォルダーで Claude Code や Codex を使って作業',
+  homeCardSub: 'フォルダーで Claude Code、Codex、Antigravity を使って作業',
   intro:
-    'エージェントは、選んだフォルダーで Claude Code または Codex を実行します。フォルダー内のファイルを読み、新しいファイルを作り、スキルを使い、スクリプトを実行し、GenOffice で開いている文書を編集できます。',
+    'エージェントは、選んだフォルダーで Claude Code、Codex、Antigravity のいずれか を実行します。フォルダー内のファイルを読み、新しいファイルを作り、スキルを使い、スクリプトを実行し、GenOffice で開いている文書を編集できます。',
   folderLabel: 'プロジェクトフォルダー',
   folderPick: 'フォルダーを選ぶ…',
   folderNone: 'フォルダーが選ばれていません',
@@ -30,7 +30,7 @@ export const ja = {
     '読み取りだけはそのまま進めます。ファイルの書き込みとコマンドの実行は、どちらも先に確認します。',
   modeTrust: 'このプロジェクトを信頼する',
   modeTrustDesc:
-    '確認しません。Codex はそれでも隔離された環境の中だけで動きます。Claude Code は、あなたの代わりに自身のチェック機能が操作ごとに確認します。',
+    '確認しません。Codex はそれでも隔離された環境の中だけで動きます。Claude Code は、あなたの代わりに自身のチェック機能が操作ごとに確認します。ただし Antigravity は、それでもコマンドごとに確認します。',
   warningTitle: '始める前に',
   warningCommands:
     'エージェントが実行するコマンドは、ファイルを変更したりインターネットを使ったりできます。他の人から受け取った文書には、隠れた指示が含まれていることがあります。',

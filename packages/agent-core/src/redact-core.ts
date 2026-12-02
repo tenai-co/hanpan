@@ -178,3 +178,77 @@ export function placeholderInstruction(labels: readonly string[], spec: Placehol
     list,
   ].join('\n')
 }
+
+/** A withheld span of a document: the words it holds and the label its marker carries. */
+export interface HiddenSpan {
+  text: string
+  label: string
+}
+
+/** an existing marker: copies are never searched for inside one */
+const MARKER_RE = /\{\{[^{}\n]*\}\}/g
+
+const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const escapeHtmlText = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** a literal pattern whose whitespace runs match any whitespace run (previews collapse them) */
+const loosePattern = (s: string): string => s.split(/\s+/).map(escapeRegExp).join('\\s+')
+
+/**
+ * Replace every copy of a withheld span's words with that span's marker.
+ *
+ * A mark covers the words where the reader put it, but a document copies text
+ * about: a table of contents repeats a heading, a REF field repeats a
+ * bookmark. Those copies carry no mark, so a reader of the model-facing text
+ * would find the words anyway. Run every model-facing text of a document
+ * through this with that document's spans.
+ *
+ * - Spans are trimmed; whitespace-only spans are skipped.
+ * - Longest first, in one pass, so a longer copy becomes one marker and a
+ *   marker this inserts is never searched again.
+ * - Whitespace inside a span matches any whitespace run, and the HTML-escaped
+ *   form matches too: previews collapse whitespace and read_blocks escapes.
+ * - A one-character span is replaced only as a whole token (not between
+ *   letters or digits); anything longer is replaced wherever it occurs, glued
+ *   to other words or not. Over-redaction is the accepted cost.
+ * - Text inside an existing `{{…}}` marker is never touched.
+ */
+export function scrubHiddenCopies(text: string, spans: readonly HiddenSpan[]): string {
+  if (!text || spans.length === 0) return text
+  const byText = new Map<string, string>()
+  for (const s of spans) {
+    const t = s.text.trim()
+    if (t && !byText.has(t)) byText.set(t, placeholderSource(s.label))
+  }
+  if (byText.size === 0) return text
+  const entries = [...byText].sort((a, b) => b[0].length - a[0].length)
+  const alternatives: string[] = []
+  const markers: string[] = []
+  entries.forEach(([t, marker], i) => {
+    const forms = [...new Set([t, escapeHtmlText(t)])].map(loosePattern)
+    const body = forms.join('|')
+    const single = [...t].length === 1
+    alternatives.push(
+      single ? `(?<g${i}>(?<![\\p{L}\\p{N}_])(?:${body})(?![\\p{L}\\p{N}_]))` : `(?<g${i}>${body})`,
+    )
+    markers.push(marker)
+  })
+  const re = new RegExp(alternatives.join('|'), 'gu')
+  const scrub = (segment: string): string =>
+    segment.replace(re, (...args: unknown[]) => {
+      const groups = args[args.length - 1] as Record<string, string | undefined>
+      for (let i = 0; i < markers.length; i++) {
+        if (groups[`g${i}`] !== undefined) return markers[i]!
+      }
+      return ''
+    })
+  let out = ''
+  let last = 0
+  for (const m of text.matchAll(MARKER_RE)) {
+    out += scrub(text.slice(last, m.index)) + m[0]
+    last = m.index! + m[0].length
+  }
+  return out + scrub(text.slice(last))
+}

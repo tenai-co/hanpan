@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const vi = {
   windowTitle: 'Làm việc thư mục với AI',
-  homeCardSub: 'Làm việc trong thư mục với Claude Code hoặc Codex',
+  homeCardSub: 'Làm việc trong thư mục với Claude Code, Codex hoặc Antigravity',
   intro:
-    'Làm việc thư mục với AI chạy Claude Code hoặc Codex của bạn trong thư mục bạn chọn. Nó có thể đọc các tệp trong đó, tạo tệp mới, dùng các kỹ năng của bạn, chạy tập lệnh và sửa các tài liệu đang mở trong GenOffice.',
+    'Làm việc thư mục với AI chạy Claude Code, Codex hoặc Antigravity của bạn trong thư mục bạn chọn. Nó có thể đọc các tệp trong đó, tạo tệp mới, dùng các kỹ năng của bạn, chạy tập lệnh và sửa các tài liệu đang mở trong GenOffice.',
   folderLabel: 'Thư mục dự án',
   folderPick: 'Chọn thư mục…',
   folderNone: 'Chưa chọn thư mục',
@@ -29,7 +29,7 @@ export const vi = {
     'Chỉ việc đọc được làm ngay. Trước khi ghi tệp và trước khi chạy lệnh, tác tử đều sẽ hỏi.',
   modeTrust: 'Tin tưởng dự án này',
   modeTrustDesc:
-    'Không hỏi gì cả. Codex vẫn chỉ ở trong không gian cách ly của nó; với Claude Code, bộ kiểm tra riêng của nó sẽ thay bạn kiểm tra từng hành động.',
+    'Không hỏi gì cả. Codex vẫn chỉ ở trong không gian cách ly của nó; với Claude Code, bộ kiểm tra riêng của nó sẽ thay bạn kiểm tra từng hành động. Riêng Antigravity vẫn hỏi trước mỗi lệnh.',
   warningTitle: 'Trước khi bắt đầu',
   warningCommands:
     'Các lệnh tác tử chạy có thể thay đổi tệp và dùng internet. Tài liệu người khác gửi cho bạn có thể chứa chỉ dẫn ẩn.',

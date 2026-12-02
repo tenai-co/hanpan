@@ -2,9 +2,9 @@ import type { zh } from './zh'
 
 export const id = {
   windowTitle: 'Agen',
-  homeCardSub: 'Bekerja di folder dengan Claude Code atau Codex',
+  homeCardSub: 'Bekerja di folder dengan Claude Code, Codex, atau Antigravity',
   intro:
-    'Agen menjalankan Claude Code atau Codex Anda di folder yang Anda pilih. Agen dapat membaca file di sana, membuat file baru, memakai skill Anda, menjalankan skrip, dan mengubah dokumen yang terbuka di GenOffice.',
+    'Agen menjalankan Claude Code, Codex, atau Antigravity Anda di folder yang Anda pilih. Agen dapat membaca file di sana, membuat file baru, memakai skill Anda, menjalankan skrip, dan mengubah dokumen yang terbuka di GenOffice.',
   folderLabel: 'Folder proyek',
   folderPick: 'Pilih folder…',
   folderNone: 'Belum ada folder yang dipilih',
@@ -29,7 +29,7 @@ export const id = {
     'Hanya membaca yang langsung dilakukan. Sebelum menulis file dan sebelum menjalankan perintah, agen bertanya dulu.',
   modeTrust: 'Percayai proyek ini',
   modeTrustDesc:
-    'Tidak ada pertanyaan. Codex tetap berada di ruang terisolasinya; pada Claude Code, pemeriksanya sendiri yang memeriksa setiap tindakan menggantikan Anda.',
+    'Tidak ada pertanyaan. Codex tetap berada di ruang terisolasinya; pada Claude Code, pemeriksanya sendiri yang memeriksa setiap tindakan menggantikan Anda. Antigravity pengecualiannya: tetap bertanya sebelum setiap perintah.',
   warningTitle: 'Sebelum mulai',
   warningCommands:
     'Perintah yang dijalankan agen dapat mengubah file dan memakai internet. Dokumen yang dikirim orang lain kepada Anda bisa berisi instruksi tersembunyi.',

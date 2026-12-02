@@ -9,6 +9,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { CommentInfo } from '@genoffice/docx-engine'
 import { liveText } from './doc-utils'
+import { placeholderSource, REDACT_MARK } from './redact'
 
 export interface CommentAnchorInput {
   blockIndex: unknown
@@ -24,6 +25,14 @@ interface Segment {
   pos: number
   /** an atom leaf (formula, ruby): its stand-in text has no character positions */
   leaf: boolean
+  /** document position just past the segment's characters */
+  posEnd: number
+  /**
+   * a withheld span, read as its marker: a match may only start at the
+   * marker's start and end at its end, so the hidden words cannot be matched
+   * (or probed) and the marker cannot be cut
+   */
+  hidden?: boolean
 }
 
 /** live text of the block with, per segment, the document position its characters start at */
@@ -36,12 +45,17 @@ function liveSegments(
   block.descendants((child, pos) => {
     if (child.marks.some((m) => m.type.name === 'del')) return false
     if (child.isText) {
-      const s = child.text ?? ''
+      const words = child.text ?? ''
+      const redaction = child.marks.find((m) => m.type.name === REDACT_MARK)
+      // the model sees a withheld span as its marker; it matches by that alone
+      const s = redaction ? placeholderSource(String(redaction.attrs.label ?? '')) : words
       segments.push({
         textStart: text.length,
         textEnd: text.length + s.length,
         pos: blockStart + pos,
+        posEnd: blockStart + pos + words.length,
         leaf: false,
+        ...(redaction ? { hidden: true } : {}),
       })
       text += s
     } else if (child.isLeaf) {
@@ -51,6 +65,7 @@ function liveSegments(
           textStart: text.length,
           textEnd: text.length + s.length,
           pos: blockStart + pos,
+          posEnd: blockStart + pos + child.nodeSize,
           leaf: true,
         })
       text += s
@@ -87,6 +102,11 @@ function posOfOffset(segments: Segment[], off: number, end = false): number | nu
       : off >= seg.textStart && off < seg.textEnd
     if (!inside) continue
     if (seg.leaf) return null
+    if (seg.hidden) {
+      // only the whole marker: its start, or (for the end of a match) its end
+      if (end) return off === seg.textEnd ? seg.posEnd : null
+      return off === seg.textStart ? seg.pos : null
+    }
     return seg.pos + (off - seg.textStart)
   }
   return null
@@ -125,9 +145,9 @@ export function resolveCommentAnchor(editor: Editor, input: CommentAnchorInput):
     const last = runs[runs.length - 1]!
     return {
       from: runs[0]!.pos,
-      to: last.pos + (last.textEnd - last.textStart),
-      // a person reads this: a comment preview must show the real words
-      excerpt: liveText(anchorBlock.node, true),
+      to: last.posEnd,
+      // quoted back to the model in add_comment's result: withheld spans as markers
+      excerpt: liveText(anchorBlock.node),
     }
   }
   if (typeof input.text !== 'string') return { error: 'text must be a string' }
@@ -164,7 +184,7 @@ export function resolveCommentAnchor(editor: Editor, input: CommentAnchorInput):
   const to = posOfOffset(segments, offset + needle.length, true)
   if (from === null || to === null) {
     return {
-      error: `"${clipText(needle)}" overlaps an inline object (formula or ruby); anchor to plain text`,
+      error: `"${clipText(needle)}" overlaps an inline object (formula or ruby) or cuts through a {{placeholder}}; anchor to plain text or include the whole placeholder`,
     }
   }
   return { from, to, excerpt: needle }

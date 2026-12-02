@@ -60,6 +60,8 @@ export interface TabMenuInput {
   canShare?: boolean
   /** 다른 앱으로 보내기 submenu (send-to-app/menu.ts), placed right below Share; null for a tab that cannot send */
   sendTo?: MenuItemConstructorOptions | null
+  /** 한판 양식 are offered (the Korean document features, decision 0091); false hides Save as My Form */
+  myForms?: boolean
   /** Translate through the shell's existing 21-locale main table. */
   tm(key: TabMenuStringKey): string
   actions: TabMenuActions
@@ -180,7 +182,7 @@ export function tabMenuTemplate(input: TabMenuInput): MenuItemConstructorOptions
       ? [{ ...input.sendTo, enabled: document && input.sendTo.enabled !== false }]
       : []),
     // 내 양식 are Word or HWP documents (the forms dialog lists only those tabs)
-    ...(MY_FORM_KINDS.has(tab.kind)
+    ...(MY_FORM_KINDS.has(tab.kind) && input.myForms !== false
       ? [
           {
             id: 'saveMyForm',

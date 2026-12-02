@@ -69,7 +69,7 @@ export const pl = {
   aiEmptyBody1: 'Wydaj polecenie lub po prostu zadaj pytanie;',
   aiEmptyBody2: 'przy zaznaczonym tekście polecenia przepisania dotyczą zaznaczenia.',
   aiNoHidingNote:
-    'W tym edytorze nie można ukryć fragmentów dokumentu przed AI: to, czego dotyczy prośba, jest wysyłane bez zmian.',
+    'To, co ukryjesz prawym przyciskiem „Ukryj zaznaczenie przed AI”, AI widzi tylko jako {{nazwa}}. Nie dotyczy to sytuacji, gdy polecenie terminala lub Agent czyta plik bezpośrednio.',
   aiStarterWeeklyReport: 'Napisz tygodniowy raport z projektu',
   aiStarterLaunchPost: 'Napisz ogłoszenie o premierze produktu',
   aiStarterEventOutline: 'Przygotuj konspekt planu wydarzenia',

@@ -38,6 +38,7 @@ const METHODS = [
   'deleteTable',
   'installFileMenu',
   'installPictureChoice',
+  'removePictureChoice',
   'reveal',
   'selection',
   'replaceSelection',
