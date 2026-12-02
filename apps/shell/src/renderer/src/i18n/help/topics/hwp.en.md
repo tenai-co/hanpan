@@ -8,11 +8,11 @@ AI HWP is the editor for Hangul word processor documents (.hwp, .hwpx). It opens
 - Alt+N in an AI HWP tab also opens a new HWP document. The Alt shortcuts in this article (Alt+N, Alt+O, Alt+S, Alt+V, Alt+P) work on Windows and Linux only.
 - Open an existing document with **Open Local File** on Home, or **Open…** in the editor's **File** menu (Ctrl+O or Alt+O). Dragging a file into the window opens it too. Each document gets its own tab.
 - To start from a template such as an official letter or a report, pick one in **Hanpan templates** on Home and click **Open as HWP**. A copy of the template opens in an AI HWP tab. See [Getting started with Hanpan](help://hanpan) for more.
-- For a password-protected document, the editor asks for the password. A document with tracked changes shows only its current content with the changes applied, and a notice says that saving writes that content without the change history.
+- For a password-protected document, the editor asks for the password. A document with tracked changes shows only its current content with the changes applied, and a notice says that saving writes that content without the change history. A document whose change history cannot be stripped (.hwpx, and some .hwp files) is not saved at all; a message explains why.
 
 ## The screen
 
-- AI HWP has no ribbon like AI Docs. Above the page is a menu bar much like Hancom Hangul's (**File**, **Edit**, **View**, **Insert**, **Format**, **Page**, **Table**, **Tools**) and a toolbar. The editor's menus come in Korean and English only: when the app's language is not Korean, they are in English.
+- AI HWP has no ribbon like AI Docs. Above the page is a menu bar much like Hancom Hangul's (**File**, **Edit**, **View**, **Insert**, **Format**, **Page**, **Table**, **Tools**) and a toolbar. The editor's menus come in Korean, English and Vietnamese; in any other app language they are in English. After you change the app language, a document that is already open switches its menus when you open it again.
 - The strip at the very top holds the **Memos** button, the **Hanpan tools** button and the **Auto save** switch.
 - Click the folded strip beside the document (**Open AI assistant**) to open the AI assistant panel. The panel appears only once a document is open.
 - Shortcuts follow Hancom Hangul 2024's default keys. For example, Ctrl+N,T makes a table, Ctrl+N,P numbers the pages, and F5 starts a cell block in a table. The full list is in the HWP section of [Keyboard shortcuts](help://shortcuts).
@@ -28,7 +28,7 @@ AI HWP is the editor for Hangul word processor documents (.hwp, .hwpx). It opens
 
 - Click **Memos** in the top strip to open the memo column beside the document. It lists the document's memos with their page numbers, each with **Edit** and **Delete**.
 - Start a new memo with the **Add memo** button in the memo column, the memo item in the **Insert** menu, or the menu you get by right-clicking body text or a table cell. The memo goes on the selected text, or at the caret when nothing is selected. Type the memo and press Ctrl+Enter to save it.
-- Memos cannot go inside headers, footers or footnotes, on a selection that spans several paragraphs, or on a range that already has a memo. A memo whose formatting differs from paragraph to paragraph, and the memos of a password-protected document, are read-only.
+- Memos cannot go inside headers, footers or footnotes, on a selection that spans several paragraphs, or on a range that already has a memo. A memo whose formatting differs from paragraph to paragraph, a memo that holds an object such as a table or picture, a memo placed in a header or footnote, and the memos of a password-protected document are read-only.
 - While the memo window is open, typing and saving in the document are locked. Save or cancel the memo first.
 
 ## Saving
@@ -83,7 +83,7 @@ AI HWP is the editor for Hangul word processor documents (.hwp, .hwpx). It opens
 ## What AI HWP cannot do
 
 - It does not save password-protected documents, because saving here would write them without the password.
-- It cannot save a document with its tracked-change history. It saves only the current content.
+- It cannot save a document with its tracked-change history. When the history can be stripped it saves only the current content; when it cannot, it does not save.
 - The AI does not change paragraph numbering, borders or page setup. It does not move, resize or delete pictures already in the document; it only adds new ones. It does not delete styles (a person does that in the F6 style dialog). It does not write memos.
 - The table of contents the AI inserts is a borderless two-column table (title | page). It is not a Hancom Hangul contents field, so Hangul's "update contents" does not refresh it, and its page numbers can be about one page off from Hangul's.
 - Footnotes and endnotes go only after text in the body, not inside table cells or text boxes. Rows and columns cannot be added to or removed from a table inside a table.

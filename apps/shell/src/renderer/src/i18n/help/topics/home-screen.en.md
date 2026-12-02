@@ -10,7 +10,7 @@ The **User guide** button next to the greeting at the top of the board opens the
 - **Recent**: files you opened recently. Each row says when you opened it: today, yesterday, or the date.
 - **Starred**: files you starred. Hover a file row and click the star to add or remove it. Choose **Move to group…** in the row's **⋯** menu to sort starred files into named groups; the Starred view lets you pick a group to show.
 - **Ask AI**: the knowledge-base panel. Ask about your starred files and get answers that cite their sources (see below).
-- **AI folder work**: an advanced feature where an AI (Claude Code or Codex) reads and changes the files in a folder directly. It opens in a new window. See [Agent mode](help://agent-mode) for more.
+- **AI folder work**: an advanced feature where an AI (Claude Code, Codex or Antigravity) reads and changes the files in a folder directly. It opens in a new window. See [AI folder work (agent mode)](help://agent-mode) for more.
 - **Google Drive**: see and open the files in your Google Drive from Home and edit them; saving uploads them back to Drive. Connect it under **Settings ▸ Integrations**. See [Google Drive](help://google-drive) for more.
 - **Folders**: folders you added with **Add folder…** or dragged in from the file manager. For each folder you can open it, create subfolders in it, rename it and take it off the list. A folder that is no longer reachable (for example an unplugged USB drive) shows as "Not available" and can be taken off the list. **New folder** makes a new folder inside the selected one.
 - **The row at the bottom**: shows whether AI is connected: **Connect AI** before, the name of the connected subscription after. Click it to open Settings.

@@ -179,6 +179,12 @@ const fail = (msg) => {
 
 console.log(`manual: ${IDS.length} topics x ${LANGS.length} languages\n`)
 
+// a pending id that names no topic is a typo or a deleted topic, and would
+// silently stop exempting the topic it was meant for
+for (const id of PENDING_TRANSLATION) {
+  if (!IDS.includes(id)) fail(`pending-translation.json: ${id} is not a topic`)
+}
+
 for (const lang of LANGS) {
   const missing = []
   const structural = []
