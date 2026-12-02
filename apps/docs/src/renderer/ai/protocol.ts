@@ -17,7 +17,9 @@ import { countWords, documentTextForWordCount, leafTextForWordCount } from '../w
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import {
   copyScrubber,
+  modelDocOf,
   modelTextOf,
+  withCopiesMarked,
   projectedNodeText,
   redactNode,
   redactTextBetween,
@@ -327,6 +329,26 @@ function inlineToHtml(
   for (const node of content) {
     // del-marked runs are pending deletions, not current content (but they still occupy positions)
     const deleted = (node.marks ?? []).some((m: PmMark) => m.type === 'del')
+    const withheldLength = (node as { withheldLength?: number }).withheldLength
+    if (node.type === 'text' && withheldLength !== undefined) {
+      // a withheld span's marker: one unit that a selection never cuts, and
+      // the span's real length in positions, so later offsets stay aligned
+      boundary(pos)
+      const end = pos + withheldLength
+      // a selection that only touches the span selects the whole marker
+      if (pending && !open && pending.from < end && pending.to > pos) {
+        html += '<sel>'
+        open = true
+      }
+      if (!deleted) html += wrapInlineText(node.text ?? '', node.marks ?? [])
+      if (pending && open && pending.to <= end) {
+        html += '</sel>'
+        open = false
+        pending = null
+      }
+      pos = end
+      continue
+    }
     if (node.type === 'text') {
       const text = node.text ?? ''
       const marks = node.marks ?? []
@@ -457,7 +479,10 @@ export function serializeRangeToHtml(
   // not travel in the HTML this produces. `redactNode` is total, so a
   // shape it does not recognise still comes through rather than
   // throwing and falling back to the unredacted text.
-  const json = redactNode(editor.getJSON() as RedactableNode) as PmNode
+  // Copies of withheld words are marked on the tree before serialising, so
+  // formatting tags and <sel> cannot split one out of the scrub's sight.
+  const json = redactNode(withCopiesMarked(editor.getJSON() as RedactableNode)) as PmNode
+  const scrub = copyScrubber(editor.state.doc)
   const children = (json.content ?? []).slice(startIndex, endIndex + 1)
   const parts: string[] = []
   let listBuffer: { kind: string; items: string[] } | null = null
@@ -519,8 +544,9 @@ export function serializeRangeToHtml(
         )
       } else {
         const label = String(node.attrs?.label ?? node.attrs?.blockType ?? 'content')
-        // fields (TOC lines, page numbers, dates…) expose their visible result text
-        const preview = String(node.attrs?.previewText ?? '')
+        // fields (TOC lines, page numbers, dates…) expose their visible result
+        // text; copies of withheld words in it are scrubbed before the clip
+        const preview = scrub(String(node.attrs?.previewText ?? ''))
           .replace(/\s+/g, ' ')
           .trim()
         parts.push(
@@ -596,6 +622,7 @@ export function buildDocumentContext(
   const scrub = copyScrubber(editor.state.doc)
   let index = 0
   let fullText = ''
+  const modelDoc = modelDocOf(editor.state.doc)
   let hasPendingDeletions = false
   // textBetween's blockSeparator: between block units, never leading or trailing
   let fullTextFirst = true
@@ -603,7 +630,7 @@ export function buildDocumentContext(
     fullText += fullTextFirst ? text : ` ${text}`
     fullTextFirst = false
   }
-  editor.state.doc.forEach((node) => {
+  modelDoc.forEach((node) => {
     let type: string
     let preview: string
     let isHeading = false
@@ -774,7 +801,8 @@ export interface CommentAnchor {
 export function commentAnchors(editor: Editor): Map<string, CommentAnchor> {
   const found = new Map<string, { blockIndex: number; text: string }>()
   let index = 0
-  editor.state.doc.forEach((block) => {
+  // the model's view of the document: copies of withheld words carry the mark
+  modelDocOf(editor.state.doc).forEach((block) => {
     block.descendants((node) => {
       if (!node.isText) return
       const mark = node.marks.find((m) => m.type.name === 'comment')

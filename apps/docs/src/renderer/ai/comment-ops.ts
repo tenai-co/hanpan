@@ -10,6 +10,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { CommentInfo } from '@genoffice/docx-engine'
 import { liveText } from './doc-utils'
 import { placeholderSource, REDACT_MARK } from './redact'
+import { modelDocOf } from './redact-view'
 
 export interface CommentAnchorInput {
   blockIndex: unknown
@@ -113,7 +114,8 @@ function posOfOffset(segments: Segment[], off: number, end = false): number | nu
 }
 
 export function resolveCommentAnchor(editor: Editor, input: CommentAnchorInput): AnchorResolution {
-  const doc = editor.state.doc
+  // the model's view: copies of withheld words read (and match) as their marker
+  const doc = modelDocOf(editor.state.doc)
   const count = doc.childCount
   const index = Number(input.blockIndex)
   if (!Number.isInteger(index) || index < 0 || index >= count) {

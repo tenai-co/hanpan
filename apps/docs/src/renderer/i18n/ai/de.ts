@@ -70,7 +70,7 @@ export const de = {
   aiEmptyBody1: 'Geben Sie eine Anweisung oder stellen Sie einfach eine Frage;',
   aiEmptyBody2: 'bei markiertem Text wirken Umschreibbefehle auf die Auswahl.',
   aiNoHidingNote:
-    'Was Sie per Rechtsklick „Auswahl vor der KI verbergen“ ausblenden, sieht die KI nur als {{Name}}. Das gilt nicht, wenn der Terminalbefehl oder der Agent eine Datei direkt liest.',
+    'Was Sie per Rechtsklick „Auswahl vor der KI verbergen“ ausblenden, und wörtliche Kopien davon im Dokument sieht die KI nur als {{Name}}. Das gilt nicht, wenn der Terminalbefehl oder der Agent eine Datei direkt liest.',
   aiStarterWeeklyReport: 'Schreibe einen wöchentlichen Projektbericht',
   aiStarterLaunchPost: 'Entwirf eine Produktankündigung',
   aiStarterEventOutline: 'Erstelle eine Gliederung für eine Veranstaltungsplanung',

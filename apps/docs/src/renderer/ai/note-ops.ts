@@ -3,7 +3,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { NoteInfo, NoteRun } from '@genoffice/docx-engine'
 import { posAfterText } from './after-text'
-import { copyScrubber } from './redact-view'
+import { copyScrubber, modelDocOf } from './redact-view'
 
 export type NoteKind = 'footnote' | 'endnote'
 
@@ -146,7 +146,8 @@ export function noteInsertPos(
       error: `block index invalid or out of range (the document has ${doc.childCount} blocks); call get_document_context for fresh indexes`,
     }
   }
-  const block = doc.child(blockIndex)
+  // the model's view (same positions): copies of withheld words match only as their marker
+  const block = modelDocOf(doc).child(blockIndex)
   let start = 0
   doc.forEach((node, offset, i) => {
     if (i === blockIndex) start = offset

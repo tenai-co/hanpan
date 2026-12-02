@@ -69,7 +69,7 @@ export const cs = {
   aiEmptyBody1: 'Zadejte pokyn nebo jen položte otázku;',
   aiEmptyBody2: 'při vybraném textu se příkazy k přepsání vztahují na výběr.',
   aiNoHidingNote:
-    'Co skryjete pravým tlačítkem „Skrýt výběr před AI“, uvidí AI jen jako {{název}}. Neplatí to, když příkaz v terminálu nebo Agent čte soubor přímo.',
+    'Co skryjete pravým tlačítkem „Skrýt výběr před AI“, a přesné kopie toho v dokumentu uvidí AI jen jako {{název}}. Neplatí to, když příkaz v terminálu nebo Agent čte soubor přímo.',
   aiStarterWeeklyReport: 'Napište mi týdenní zprávu o projektu',
   aiStarterLaunchPost: 'Připravte oznámení o uvedení produktu',
   aiStarterEventOutline: 'Sestavte osnovu plánu akce',

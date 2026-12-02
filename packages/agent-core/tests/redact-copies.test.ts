@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { scrubHiddenCopies, type HiddenSpan } from '../src/redact-core'
+import { findHiddenCopies, scrubHiddenCopies, type HiddenSpan } from '../src/redact-core'
 
 /**
  * A withheld span's words can sit elsewhere in the same document without the
@@ -27,10 +27,35 @@ describe('scrubHiddenCopies', () => {
     expect(scrubHiddenCopies(`keep ${SECRET}`, [])).toBe(`keep ${SECRET}`)
   })
 
-  it('never rewrites inside an existing marker', () => {
-    // a hidden word that is also part of a label must not break the marker
-    const out = scrubHiddenCopies('{{client phone}} and phone', [span('phone', 'tel')])
+  it('never rewrites inside a marker this document really produces', () => {
+    // a hidden word that is also part of a real label must not break the marker
+    const out = scrubHiddenCopies('{{client phone}} and phone', [
+      span('phone', 'tel'),
+      span('0101234', 'client phone'),
+    ])
     expect(out).toBe('{{client phone}} and {{tel}}')
+  })
+
+  it('scrubs a copy inside braces that are not one of the real markers', () => {
+    expect(scrubHiddenCopies('{{담당 홍길동}}', [span('홍길동', 'name')])).toBe('{{담당 {{name}}}}')
+    expect(scrubHiddenCopies('참조: {{홍길동}}', [span('홍길동', 'name')])).toBe(
+      '참조: {{{{name}}}}',
+    )
+  })
+
+  it('matches every HTML escape form, with or without quotes escaped', () => {
+    const spans = [span('"A&B" Corp', 'firm')]
+    expect(scrubHiddenCopies('copy "A&amp;B" Corp', spans)).toBe('copy {{firm}}')
+    expect(scrubHiddenCopies('copy &quot;A&amp;B&quot; Corp', spans)).toBe('copy {{firm}}')
+    expect(scrubHiddenCopies('copy "A&B" Corp', spans)).toBe('copy {{firm}}')
+  })
+
+  it('finds copy ranges with offsets, for a caller that keeps positions', () => {
+    const ranges = findHiddenCopies('ab SECRET-1234 cd SECRET-1234', [span(SECRET)])
+    expect(ranges).toEqual([
+      { start: 3, end: 14, label: 'client phone' },
+      { start: 18, end: 29, label: 'client phone' },
+    ])
   })
 
   it('prefers the longest span, so a longer copy becomes one marker', () => {

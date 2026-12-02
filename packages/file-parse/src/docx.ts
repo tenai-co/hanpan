@@ -47,6 +47,13 @@ export async function docxToText(bytes: Uint8Array, opts: DocxTextOptions = {}):
     xml.includes(':redact'),
   )
   const hidden: HiddenSpan[] = []
+  // tracked deletions are not read as text, but a hidden run inside one still
+  // tells what its copies elsewhere look like
+  if (marked) {
+    for (const xml of [documentXml, ...noteParts.map(([x]) => x)]) {
+      hidden.push(...deletedHiddenSpans(xml))
+    }
+  }
   const out = new TextSink(marked ? Infinity : (opts.maxChars ?? Infinity))
   scanBody(documentXml, styleFacts, out, { hidden })
   for (const [xml, title] of noteParts) {
@@ -175,6 +182,33 @@ function redactPrefixesOf(xml: string): Set<string> {
     if (decodeEntities(m[3]!) === REDACT_NS) prefixes.add(m[1]!)
   }
   return prefixes
+}
+
+/**
+ * Hidden runs inside tracked deletions (`w:del`, `w:moveFrom`): the reader skips
+ * those subtrees, so their words are gathered here only as copy sources.
+ */
+function deletedHiddenSpans(xml: string): HiddenSpan[] {
+  const prefixes = [...redactPrefixesOf(xml)]
+  const out: HiddenSpan[] = []
+  for (const del of xml.matchAll(/<w:(del|moveFrom)\b[^>]*>([\s\S]*?)<\/w:\1>/g)) {
+    for (const run of del[2]!.matchAll(/<w:r\b[^>]*>([\s\S]*?)<\/w:r>/g)) {
+      const body = run[1]!
+      const mark = prefixes
+        .map((p) => new RegExp(`<${p}:redact\\b([^>]*)`).exec(body))
+        .find((m) => m)
+      if (!mark) continue
+      const label = decodeEntities(
+        /(?:^|\s)w:label\s*=\s*"([^"]*)"/.exec(mark[1]!)?.[1] ?? 'private',
+      )
+      let text = ''
+      for (const t of body.matchAll(/<w:(?:delText|t)\b[^>]*>([^<]*)<\/w:(?:delText|t)>/g)) {
+        text += decodeEntities(t[1]!)
+      }
+      if (text) out.push({ text, label })
+    }
+  }
+  return out
 }
 
 interface OpenRun {

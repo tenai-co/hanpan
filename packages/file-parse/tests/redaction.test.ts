@@ -756,6 +756,23 @@ describe('docx: copies of a withheld run read as its marker too', () => {
     expect(r.text).toBe(`${MARKER}\ncopy ${MARKER}`)
   })
 
+  it('a hidden run inside a tracked deletion still hides its copies', async () => {
+    const r = await readWordDoc(
+      `<w:p><w:del w:id="1" w:author="a"><w:r>${wHiddenRPr()}<w:delText>${SECRET}</w:delText></w:r></w:del></w:p>` +
+        `<w:p>${wRun(`copy ${SECRET}`)}</w:p>`,
+    )
+    expect(r.ok).toBe(true)
+    expect(r.text).not.toContain(SECRET)
+    expect(r.text).toContain(`copy ${MARKER}`)
+  })
+
+  it('a copy typed inside braces is hidden too', async () => {
+    const r = await readWordDoc(
+      `<w:p>${wHidden(SECRET)}</w:p><w:p>${wRun(`{{tel ${SECRET}}}`)}</w:p>`,
+    )
+    expect(r.text).not.toContain(SECRET)
+  })
+
   it('reads the whole document when it holds marks, even with a character budget', async () => {
     // the copy comes first and the mark last: a budget that stopped early
     // would never learn what to scrub

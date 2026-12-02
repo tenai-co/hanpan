@@ -531,3 +531,111 @@ describe('B/C. a table of contents built from a hidden heading, saved', () => {
     })
   })
 })
+
+// ---------------------------------------------------------------------------
+// Review cases: copies the string scrub alone could not catch
+// ---------------------------------------------------------------------------
+
+describe('R. copies are hidden on the document model, before anything is serialised', () => {
+  const LONG = 'SECRETPROJECTALPHA'
+  const readAll = async (editor: Editor) =>
+    (
+      await run(editor, 'read_blocks', {
+        startBlockIndex: 0,
+        endBlockIndex: editor.state.doc.childCount - 1,
+      })
+    ).output
+
+  it('R1 a copy split by formatting (bold) is hidden in read_blocks and the context', async () => {
+    const bold = [{ type: 'bold' }]
+    const editor = createEditor([
+      para(text('A '), hidden('HONG GILDONG '), hidden('0101234', bold)),
+      para(text('copy '), text('HONG GILDONG '), text('0101234', bold)),
+    ])
+    const html = await readAll(editor)
+    expect(html).not.toContain('0101234')
+    expect(html).not.toContain('GILDONG')
+    const ctx = buildDocContext(editor)
+    expect(ctx).not.toContain('0101234')
+    expect(ctx).not.toContain('GILDONG')
+  })
+
+  it('R2 a TOC line preview is scrubbed before it is clipped', async () => {
+    const pad = 'x'.repeat(290)
+    const editor = createEditor([
+      para(hidden(LONG)),
+      {
+        type: 'docProtected',
+        attrs: { blockType: 'toc', label: 'TOC', previewText: `${pad} ${LONG} 3` },
+      },
+    ])
+    expect(await readAll(editor)).not.toContain('SECRET')
+    expect(buildDocContext(editor)).not.toContain('SECRET')
+  })
+
+  it('R3 replace_selection quotes the replaced text scrubbed before its 200-character clip', async () => {
+    const editor = createEditor([para(hidden(LONG)), para(text(`${'x'.repeat(195)} ${LONG} tail`))])
+    const start = editor.state.doc.child(0).nodeSize + 1
+    const end = start + editor.state.doc.child(1).content.size
+    editor.view.dispatch(
+      editor.state.tr.setSelection(TextSelection.create(editor.state.doc, start, end)),
+    )
+    const r = await run(editor, 'replace_selection', { html: 'Replaced' })
+    expect(r.output).not.toContain('SEC')
+  })
+
+  it('R4 add_comment quotes its anchor scrubbed before the 80-character clip', async () => {
+    const editor = createEditor([para(hidden(LONG)), para(text(`${'x'.repeat(75)} ${LONG} tail`))])
+    const r = await run(
+      editor,
+      'add_comment',
+      { blockIndex: 1, comment: 'Check.' },
+      { comments: commentsAccess(editor, []) },
+    )
+    expect(r.isError).toBeFalsy()
+    expect(r.output).not.toContain('SEC')
+  })
+
+  it('R5 a hidden text with quotes and an ampersand is hidden in its HTML copy', async () => {
+    const editor = createEditor([para(hidden('"A&B" Corp')), para(text('copy "A&B" Corp'))])
+    const html = await readAll(editor)
+    expect(html).not.toContain('A&amp;B')
+    expect(html).not.toContain('A&B')
+  })
+
+  it('R6 a selection that starts or ends inside a copy quotes none of it', () => {
+    const editor = createEditor([para(hidden(LONG)), para(text(`copy ${LONG} end`))])
+    const start = editor.state.doc.child(0).nodeSize + 1
+    editor.view.dispatch(
+      editor.state.tr.setSelection(TextSelection.create(editor.state.doc, start + 11, start + 20)),
+    )
+    const ctx = buildDocContext(editor)
+    for (const piece of ['SECRET', 'PROJECT', 'ALPHA', 'ROJECTAL']) expect(ctx).not.toContain(piece)
+    // the cut selection selects the whole marker
+    expect(ctx).toContain('<p>copy <sel>{{client phone}}</sel> end</p>')
+  })
+
+  it("R7 a copy inside braces is hidden; only this document's own markers are left alone", () => {
+    const editor = createEditor([
+      para(hidden('홍길동')),
+      para(text('담당: {{담당 홍길동}} and {{client phone}}')),
+    ])
+    const ctx = buildDocContext(editor)
+    expect(ctx).not.toContain('홍길동')
+    expect(ctx).toContain(MARKER)
+  })
+
+  it('R8 a hidden span quoted by the selection chip (redactTextBetween) is whole even when cut', () => {
+    const editor = createEditor([para(hidden(LONG)), para(text(`copy ${LONG} end`))])
+    const start = editor.state.doc.child(0).nodeSize + 1
+    selectionOnly(editor, start + 11, start + 20)
+    const ctx = buildDocContext(editor)
+    expect(ctx).toMatch(/Selected text \(\d+ characters\): "[^"]*\{\{client phone\}\}/)
+  })
+})
+
+function selectionOnly(editor: Editor, from: number, to: number) {
+  editor.view.dispatch(
+    editor.state.tr.setSelection(TextSelection.create(editor.state.doc, from, to)),
+  )
+}

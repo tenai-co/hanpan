@@ -117,7 +117,7 @@
 
 - **조건.** 워드 문서에서 일부를 가린 뒤 그 문서로 AI를 쓴다.
 - **보이던 것.** 이 기록은 원본의 가리기 기능(원본 커밋 44348bffb, 우리 main에는 2026-10-23 동기화로 들어옴)이 들어오기 전에 썼다. 그 뒤로 워드 편집기는 표시를 저장하고 다시 읽었지만, 워드 AI 창 안에 가린 글이 새는 길이 남아 있었다. 추적 삭제된 문단의 미리보기, `add_comment`의 결과 문장, `afterText`가 틀렸을 때의 오류 문장, `afterText`·메모 `text`로 가린 글을 맞혀 보는 탐지, 그리고 차례(TOC)·REF 필드처럼 가린 글을 표시 없이 복사한 자리다.
-- **풀린 방법(2026-12-02).** 그 길을 모두 `{{이름}}`으로 바꿨다. 같은 문서 안의 사본은 `scrubHiddenCopies`(`packages/agent-core/src/redact-core.ts`)로 모델에 가는 글마다 바꾼다. 가린 구간이 있는 문서는 스킬 양식으로 "그대로 저장"되지 않는다. AI 창 빈 화면의 안내를 실제 동작으로 고쳤다. 시험: `apps/docs/tests/redact-model-paths.test.ts`, `packages/agent-core/tests/redact-copies.test.ts`.
+- **풀린 방법(2026-12-02).** 그 길을 모두 `{{이름}}`으로 바꿨다. 같은 문서 안의 사본은 `scrubHiddenCopies`(`packages/agent-core/src/redact-core.ts`)로 모델에 가는 글마다 바꾼다. 가린 구간이 있는 문서는 스킬 양식으로 "그대로 저장"되지 않는다. AI 창 빈 화면의 안내를 실제 동작으로 고쳤다. 시험: `apps/docs/tests/redact-model-paths.test.ts`, `packages/agent-core/tests/redact-copies.test.ts`. 독립 검토(2026-12-02)가 찾은 우회(서식 태그·선택 경계로 쪼개진 사본, 자르기 뒤 바꾸기, 따옴표 이스케이프 차이, 중괄호 안 사본, 지운 가린 실행)는 사본을 문서 모델에서 표시하는 방식으로 막았다(시험 R1~R8). 남은 한계(대소문자·정규화·보이지 않는 글자·일부만 옮긴 사본, 가리기 전에 보낸 글)는 `docs/security.md`의 "미치지 않는 곳"에 적었다.
 
 ## (풀림) 다른 파일로 읽을 때 워드의 가리기를 적용하지 못했다
 

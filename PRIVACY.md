@@ -91,10 +91,11 @@ document from AI. The mark is saved in the file, and it is honoured:
 
 It does **not** reach:
 
-- **Copies in other files.** In a Word document, a copy of hidden text
-  elsewhere in the same document (a table of contents line, a field result)
-  is read as the label too, but text you pasted into another file is not
-  hidden there. Very short hidden text may also hide the same characters
+- **Copies in other files, and inexact copies.** In a Word document, an exact
+  copy of hidden text elsewhere in the same document (a table of contents
+  line, a field result) is read as the label too; a copy in different letter
+  case, split by invisible characters, or holding only part of the hidden
+  text is not, and neither is text you pasted into another file. Very short hidden text may also hide the same characters
   elsewhere in that document.
 - **The terminal command, its MCP server and the app's own MCP server.**
   `ieumoffice` commands and MCP tools that read a file from disk read Word,

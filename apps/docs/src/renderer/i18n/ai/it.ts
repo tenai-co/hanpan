@@ -71,7 +71,7 @@ export const it = {
   aiEmptyBody1: "Dai un'istruzione o fai semplicemente una domanda;",
   aiEmptyBody2: 'con del testo selezionato, i comandi di riscrittura si applicano alla selezione.',
   aiNoHidingNote:
-    'Ciò che nascondi con il clic destro «Nascondi la selezione all’IA» l’IA lo vede solo come {{nome}}. Non vale quando il comando da terminale o l’Agente leggono direttamente un file.',
+    'Ciò che nascondi con il clic destro «Nascondi la selezione all’IA», e le sue copie identiche nel documento, l’IA lo vede solo come {{nome}}. Non vale quando il comando da terminale o l’Agente leggono direttamente un file.',
   aiStarterWeeklyReport: 'Scrivi un report settimanale del progetto',
   aiStarterLaunchPost: 'Scrivi un annuncio di lancio di un prodotto',
   aiStarterEventOutline: 'Prepara la scaletta di un evento',

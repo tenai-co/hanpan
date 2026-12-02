@@ -2,6 +2,7 @@ import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { posAfterText } from './after-text'
+import { modelDocOf } from './redact-view'
 
 /**
  * Word field ops: insert an inline field with a locally computed (or given)
@@ -452,7 +453,8 @@ function singleTextBlock(op: Op, env: RunEnv, h: FieldOpHelpers, name: string): 
 function runInsertField(op: Op, env: RunEnv, h: FieldOpHelpers): OpResult {
   const { tr, schema } = env
   const b = singleTextBlock(op, env, h, 'insertField')
-  const pos = insertionPos(b, op)
+  // afterText reads the model's view (same positions), where copies are markers
+  const pos = insertionPos({ ...b, node: modelDocOf(tr.doc).child(b.index) }, op)
   const r = resolveField(op, tr.doc, pos)
   const fieldMark = r.refName
     ? schema.marks.refField!.create({ name: r.refName, instr: ` ${r.instr.trim()} `, dirty: false })

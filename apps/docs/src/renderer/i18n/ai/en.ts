@@ -68,7 +68,7 @@ export const en = {
   aiEmptyBody1: 'Give an instruction or just ask a question;',
   aiEmptyBody2: 'with text selected, rewrite commands apply to the selection.',
   aiNoHidingNote:
-    'Text you hide with right-click “Hide the selection from AI” reaches AI only as {{name}}. This does not apply when the terminal command or AI folder work reads a file directly.',
+    'Text you hide with right-click “Hide the selection from AI”, and exact copies of it in the document, reach AI only as {{name}}. This does not apply when the terminal command or AI folder work reads a file directly.',
   aiStarterWeeklyReport: 'Write a weekly project report for me',
   aiStarterLaunchPost: 'Draft a product launch announcement',
   aiStarterEventOutline: 'Outline an event plan',
