@@ -7,7 +7,7 @@
  * secret is needed to build an installer that updates itself.
  */
 
-const { execFileSync } = require('node:child_process')
+const { execFileSync, execSync } = require('node:child_process')
 const { existsSync, readFileSync, readdirSync, rmSync } = require('node:fs')
 const { join } = require('node:path')
 
@@ -985,7 +985,16 @@ const config = {
 // workflow before packaging since electron-builder does not sign
 // extraResources. Unset (local / fork builds) keeps the old behavior:
 // electron-builder has no signing config and packages everything unsigned.
+//
+// Hanpan signs with Microsoft Azure Artifact Signing instead (HANPAN_AZURE_SIGN
+// below). This upstream block is kept so upstream changes still apply
+// cleanly, but scripts/win-sign.cjs does not exist in this fork, and the two
+// modes must never meet: electron-builder would silently drop the signtool
+// hook in favour of Azure, hiding a misconfigured release build.
 const winSignMode = process.env.GENOFFICE_WIN_SIGN_MODE
+if (winSignMode && process.env.HANPAN_AZURE_SIGN) {
+  throw new Error('GENOFFICE_WIN_SIGN_MODE and HANPAN_AZURE_SIGN cannot be combined: unset one')
+}
 if (winSignMode) {
   if (winSignMode !== 'test' && winSignMode !== 'production') {
     throw new Error(`GENOFFICE_WIN_SIGN_MODE must be "test" or "production", got "${winSignMode}"`)
@@ -1003,6 +1012,143 @@ if (winSignMode) {
       return Promise.resolve()
     },
   }
+}
+
+// Hanpan's Windows release signing: Microsoft Azure Artifact Signing (formerly
+// Trusted Signing), decision 0104. HANPAN_AZURE_SIGN=1 is set only by
+// .github/workflows/windows-build.yml; local and fork builds leave it unset
+// and stay unsigned exactly as before.
+//
+// electron-builder 26.15 signs through the TrustedSigning PowerShell module
+// (Invoke-TrustedSigning, app-builder-lib codeSign/windowsSignAzureManager),
+// which authenticates with Azure.Identity's DefaultAzureCredential. In
+// app-builder-lib 26.15.3 nothing on that path reads AZURE_* variables itself:
+// initialize() only installs the module and signFile() passes the endpoint,
+// account and profile, so no client secret is required. The module's
+// Exclude*Credential parameters are switches, which azureSignOptions cannot
+// pass (it renders every value as a quoted argument), so the full credential
+// chain runs. Two ways in, both checked before packaging starts:
+// - Azure CLI login (CI: azure/login with GitHub OIDC, no stored secret).
+//   DefaultAzureCredential reaches AzureCliCredential after the environment
+//   credentials find no secret. The login must belong to AZURE_TENANT_ID and,
+//   for a service principal, to AZURE_CLIENT_ID.
+// - Fallback: a client secret in AZURE_CLIENT_SECRET (EnvironmentCredential
+//   reads it together with AZURE_TENANT_ID and AZURE_CLIENT_ID).
+//
+// With a publisher name, electron-builder writes publisherName into
+// app-update.yml (PublishManager.getAppUpdatePublishConfiguration, because
+// verifyUpdateCodeSignature stays at its default), so every later update must
+// be signed by this publisher (electron-updater NsisUpdater.verifySignature).
+const AZURE_SIGN_PUBLISHER = 'TEN AI Co., Ltd.'
+const AZURE_SIGN_ACCOUNT = 'tenai-signing'
+const AZURE_SIGN_PROFILE = 'tenai-public-cert'
+// The helper programs placed by extraResources, relative to resources/. Each is
+// a single-file entry, which electron-builder copies without its signing
+// transformer (app-builder-lib fileMatcher.copyFiles: a file source goes
+// straight to copyOrLinkFile), so afterPack signs them before the installer
+// is built. All are built by this repository.
+const AZURE_SIGNED_WIN_HELPERS = [
+  'native/xlsx-sidecar.exe',
+  'ocr/win-ocr.exe',
+  'quicklook/win-quicklook.exe',
+  'share/win-share.exe',
+]
+
+/** The Azure signing settings for this environment, or null when the build is
+ * not asked to sign. Throws when it is asked to and something is missing. */
+function azureSignSettings(env) {
+  const flag = env.HANPAN_AZURE_SIGN
+  if (!flag) return null
+  if (flag !== '1') throw new Error(`HANPAN_AZURE_SIGN must be "1" or unset, got "${flag}"`)
+  const required = ['AZURE_SIGNING_ENDPOINT', 'AZURE_TENANT_ID', 'AZURE_CLIENT_ID']
+  const missing = required.filter((name) => !env[name])
+  if (missing.length > 0) {
+    throw new Error(
+      `HANPAN_AZURE_SIGN=1 but ${missing.join(', ')} ${missing.length > 1 ? 'are' : 'is'} not set: ` +
+        'a release must not be packaged unsigned by accident (docs/releasing.ko.md, 4)',
+    )
+  }
+  const endpoint = env.AZURE_SIGNING_ENDPOINT
+  if (!/^https:\/\/[^/\s]+\/?$/.test(endpoint)) {
+    throw new Error(
+      `AZURE_SIGNING_ENDPOINT must be the account's https endpoint (https://<region>.codesigning.azure.net/), got "${endpoint}"`,
+    )
+  }
+  return {
+    endpoint,
+    tenantId: env.AZURE_TENANT_ID,
+    clientId: env.AZURE_CLIENT_ID,
+    auth: env.AZURE_CLIENT_SECRET ? 'client-secret' : 'azure-cli',
+  }
+}
+
+/** Fails the build early when the Azure CLI login the signer will use is
+ * missing or belongs to another tenant or service principal. */
+function assertAzureCliLogin(settings) {
+  let account
+  try {
+    // az is az.cmd on Windows, which needs a shell; the command is constant
+    const out = execSync('az account show --output json', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    account = JSON.parse(out)
+  } catch (err) {
+    throw new Error(
+      'HANPAN_AZURE_SIGN=1 without AZURE_CLIENT_SECRET signs with the Azure CLI login, ' +
+        'but "az account show" failed: log in first (CI: the azure/login step)',
+      { cause: err },
+    )
+  }
+  // GUIDs: the CLI prints them in lower case, a secret may hold upper case
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase()
+  if (!same(account.tenantId, settings.tenantId)) {
+    throw new Error(
+      `the Azure CLI is logged in to tenant ${account.tenantId}, not AZURE_TENANT_ID (${settings.tenantId})`,
+    )
+  }
+  if (account.user?.type === 'servicePrincipal' && !same(account.user.name, settings.clientId)) {
+    throw new Error(
+      `the Azure CLI is logged in as service principal ${account.user.name}, not AZURE_CLIENT_ID (${settings.clientId})`,
+    )
+  }
+}
+
+/** Signs the helper programs in the packed app (afterPack, Windows only) with
+ * electron-builder's own Windows signer, the one that signs Hanpan.exe. */
+async function signWinHelpers(context) {
+  if (context.electronPlatformName !== 'win32') return
+  for (const rel of AZURE_SIGNED_WIN_HELPERS) {
+    const file = join(context.appOutDir, 'resources', ...rel.split('/'))
+    if (!existsSync(file)) {
+      throw new Error(`cannot sign ${rel}: it is not in the packed app`)
+    }
+    const signed = await context.packager.signIf(file)
+    if (signed !== true) throw new Error(`signing ${rel} did not happen`)
+  }
+}
+
+const azureSign = azureSignSettings(process.env)
+if (azureSign) {
+  config.win.azureSignOptions = {
+    publisherName: AZURE_SIGN_PUBLISHER,
+    endpoint: azureSign.endpoint,
+    codeSigningAccountName: AZURE_SIGN_ACCOUNT,
+    certificateProfileName: AZURE_SIGN_PROFILE,
+    fileDigest: 'SHA256',
+    timestampRfc3161: 'http://timestamp.acs.microsoft.com',
+    timestampDigest: 'SHA256',
+  }
+  // a file the signer reports as unsigned stops the build
+  config.win.forceCodeSigning = true
+  const beforePackUnsigned = config.beforePack
+  config.beforePack = async (context) => {
+    if (context.electronPlatformName === 'win32' && azureSign.auth === 'azure-cli') {
+      assertAzureCliLogin(azureSign)
+    }
+    await beforePackUnsigned(context)
+  }
+  config.afterPack = signWinHelpers
 }
 
 // This product's macOS builds carry no Apple Developer ID (docs/tracking/

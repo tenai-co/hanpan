@@ -267,9 +267,11 @@ MCP 도구 호출은 화면을 보는 사람이 아니라 프로그램이 보내
 11용입니다. 그 페이지가 아직 비어 있다면 공개된 버전이 없는 것이니, 아래
 방법으로 직접 빌드하세요.
 
-**설치 파일에는 코드 서명이 없습니다.** 그래서 Windows가 "알 수 없는
-게시자"라고 경고합니다. 보통 "Windows의 PC 보호" 창이 뜨고, **추가 정보 →
-실행**을 눌러야 설치가 시작됩니다(문구는 Windows 버전에 따라 조금 다릅니다).
+**0.23.3 다음 판부터 설치 파일은 `TEN AI Co., Ltd.` 이름으로 코드 서명됩니다**
+(Microsoft Azure Artifact Signing). 0.23.3까지는 서명이 없어 Windows가 "알 수
+없는 게시자"라고 경고합니다. 서명판도 내려받은 사람이 아직 적은 동안에는
+"Windows의 PC 보호" 창이 뜰 수 있습니다. 그때는 게시자가 `TEN AI Co., Ltd.`인지
+보고 **추가 정보 → 실행**을 누르세요(문구는 Windows 버전에 따라 조금 다릅니다).
 설치 파일은 반드시 이 저장소의 릴리스 페이지에서만 받으세요.
 
 ### Mac (베타)
@@ -483,7 +485,7 @@ DON CHICKEN Vietnam의 상표이고, 허락을 받아 넣었습니다. Apache-2.
 
 ### Code signing policy
 
-Windows 설치 파일의 코드 서명 방침은 [Code signing policy](docs/code-signing-policy.md)에 있습니다. Free code signing provided by SignPath.io, certificate by SignPath Foundation(신청 중, 0.20.2까지는 서명 없음).
+Windows 설치 파일의 코드 서명 방침은 [Code signing policy](docs/code-signing-policy.md)에 있습니다. Microsoft Azure Artifact Signing으로 서명하고, 게시자는 TEN AI Co., Ltd.입니다(0.23.3까지는 서명 없음).
 
 슬라이드 디자인 템플릿은
 [frontend-slides](https://github.com/zarazhangrui/frontend-slides)(MIT

@@ -60,12 +60,71 @@ Windows SDK는 스캔 문서 글자 인식 도우미(`win-ocr.exe`)를 만들 �
 
 1. 6번대로 릴리스를 **본문만으로, "Set as a pre-release"를 체크해** 먼저 공개합니다. 파일은 아직 올리지 않습니다.
 2. **Actions** 탭 → **Windows build** → **Run workflow**에서 가지는 `main`, **release_tag** 칸에 그 태그(예: `v0.12.4`)를 적고 실행합니다.
-3. 빌드, 검사(묶인 프로그램, `latest.yml`의 버전과 파일 이름, **서명이 없는지**), 창 없는 내보내기 시험이 모두 통과하면 설치 파일, `.blockmap`, `latest.yml`이 그 릴리스에 저절로 붙습니다. 빌드한 버전과 태그가 다르면 붙이지 않고 멈춥니다.
+3. 빌드, 서명(아래 "코드 서명"), 검사(묶인 프로그램, `latest.yml`의 버전과 파일 이름, **모든 실행 파일의 서명과 업데이트 잠금**), 창 없는 내보내기 시험이 모두 통과하면 설치 파일, `.blockmap`, `latest.yml`이 그 릴리스에 저절로 붙습니다. 빌드한 버전과 태그가 다르면 붙이지 않고 멈춥니다.
 4. 릴리스 페이지에서 세 파일이 붙었는지 보고, 8번의 베타 예행으로 넘어갑니다.
+
+### 코드 서명 (Azure Artifact Signing, 결정 0104)
+
+**결론: Actions에서 손으로 돌린 Windows build는 저절로 서명됩니다. 저장소 주인이 처음 한 번 Azure와 GitHub에 설정을 해 두면, 그 뒤로는 할 일이 없습니다.**
+
+무엇이 일어나나:
+
+- 서명은 Microsoft의 **Azure Artifact Signing**(옛 이름 Trusted Signing)으로 합니다. 비유하면 "Microsoft가 보관하는 회사 도장"입니다. 도장(인증서의 비밀 키)은 Microsoft 밖으로 나오지 않고, 빌드 기계는 "이 파일에 찍어 주세요"라고 요청만 합니다.
+- 실제 값: 계정 `tenai-signing`, 인증서 프로필 `tenai-public-cert`(공개 신뢰, Public Trust), 게시자 이름 `TEN AI Co., Ltd.`.
+- 서명되는 파일: 설치 파일 `Hanpan-Setup-<버전>.exe`, 앱 `Hanpan.exe`, 제거 프로그램, 그리고 `resources\` 아래 도우미 네 개(`native\xlsx-sidecar.exe`, `ocr\win-ocr.exe`, `quicklook\win-quicklook.exe`, `share\win-share.exe`)와 앱 폴더의 다른 `.exe` 모두입니다.
+- 빌드 기계는 비밀번호 없이 로그인합니다. GitHub가 "이 실행은 `tenai-co/hanpan`의 `main`에서 돌고 있다"는 증명(OIDC 토큰)을 주고, Azure는 그 증명만 믿습니다. 그래서 `main`이 아닌 가지에서는 서명 실행이 처음 검사에서 멈춥니다.
+- 서명은 저장된 값이 아니라 그 실행의 로그인으로 하므로, 저장소에 쓰기 권한이 있는 사람이면 누구나 `main`에서 서명 실행을 돌릴 수 있습니다. 쓰기 권한은 [Code signing policy](code-signing-policy.md)의 커미터로 한정합니다.
+- 끝나면 워크플로의 "Check the signatures and the update lock" 단계가 파일마다 `Valid | timestamped=True | CN="TEN AI Co., Ltd.", ... | 경로` 같은 줄을 남깁니다. 하나라도 아니면 실패합니다.
+
+**업데이트 잠금.** 서명한 판에는 `resources\app-update.yml`에 `publisherName: ["TEN AI Co., Ltd."]`가 들어갑니다. 이 판을 설치한 사람은 **같은 이름으로 서명된 설치 파일만** 업데이트로 받습니다. 업데이트 파일이 바꿔치기돼도 설치되지 않게 하는 장치입니다.
+
+- 0.23.3까지(서명 없는 판)를 쓰는 사람은 이 조건이 없어서, 첫 서명판으로 그대로 업데이트됩니다. electron-updater 6.8.9의 코드(`NsisUpdater.verifySignature`)가 `publisherName`이 없으면 검사를 건너뛰는 것을 확인했고, 단위 시험(`apps/shell/tests/azure-signing-config.test.ts`)이 이를 지킵니다.
+- 반대로 **서명이 한 번 끊기면 업데이트가 막힙니다.** 서명판을 쓰는 사람은 서명 없는 판을 업데이트로 받지 않고, 실패가 두 번 쌓이면 업데이트 창이 내려받기 페이지를 엽니다. 서명이 끊기는 경우는 Azure 구독 요금 미납, 회사 신원 확인 만료(Microsoft가 만료 60일 전부터 메일을 보냅니다), 계정·프로필 삭제입니다. 이 세 가지는 저장소 주인이 챙깁니다.
+- 손 빌드(이 PC에서 만든 파일)는 서명이 없습니다. 첫 서명판을 낸 뒤에는 **손 빌드를 업데이트로 올리지 않습니다.**
+
+**SmartScreen.** 서명하면 설치 창에 게시자 `TEN AI Co., Ltd.`가 바로 보입니다. 하지만 "Windows의 PC 보호" 파란 창이 바로 사라지지는 않습니다. Microsoft Learn의 Artifact Signing FAQ는 SmartScreen 평판이 내려받기 기록이 쌓이면서 저절로 생긴다고 설명합니다(즉시 신뢰는 없습니다). 처음 몇 판은 사용자에게 "추가 정보 → 실행" 안내가 여전히 필요합니다. _(확인 필요: 언제 사라지는지는 내려받는 수에 달려 있어 미리 알 수 없습니다. 판마다 직접 받아 보고 7번 안내를 고칩니다.)_
+
+**비상용 서명 없는 빌드.** Run workflow 창의 **unsigned**를 체크하면 예전처럼 서명 없이 만듭니다. Azure가 막혔는데 급히 파일이 필요할 때만 씁니다. 이렇게 만든 파일은 서명판 사용자에게 **업데이트로 가지 않으니**, 결과물로만 남습니다. release_tag를 함께 적으면 워크플로가 처음 단계("Refuse to attach an unsigned build")에서 멈춥니다. 끌어오기 요청(PR)에서 도는 빌드도 서명하지 않습니다.
+
+**저장소 주인이 처음 한 번 할 일.** Azure 포털(<https://portal.azure.com>)과 GitHub에서 합니다. 비밀 값은 GitHub 화면에만 넣고, 채팅·문서·커밋에는 적지 않습니다.
+
+1. Azure 포털에서 **Microsoft Entra ID → 앱 등록(App registrations)** 을 엽니다.
+2. 회사 저장소들이 함께 쓰는 앱 등록 **`tenai-github-signing`** 을 엽니다. 없으면 **새 등록(New registration)** 으로 그 이름, "이 조직 디렉터리의 계정만(단일 테넌트)"으로 만듭니다.
+3. 그 앱의 **개요(Overview)** 에서 **애플리케이션(클라이언트) ID** 와 **디렉터리(테넌트) ID** 를 확인해 둡니다.
+4. 그 앱의 **인증서 및 비밀(Certificates & secrets) → 페더레이션 자격 증명(Federated credentials) → 자격 증명 추가** 를 누릅니다.
+5. 시나리오는 **GitHub Actions deploying Azure resources** 를 고릅니다.
+6. 조직 `tenai-co`, 저장소 `hanpan`, 엔터티 유형 **분기(Branch)**, 분기 이름 `main` 을 넣습니다. 이름은 `hanpan-main`처럼 알아보기 쉽게 적습니다. 화면의 주체 식별자가 `repo:tenai-co/hanpan:ref:refs/heads/main` 인지 봅니다. 대상(Audience)은 기본값 `api://AzureADTokenExchange` 그대로 둡니다.
+7. Azure 포털에서 Artifact Signing 계정 **`tenai-signing`** 을 엽니다.
+8. **액세스 제어(IAM) → 추가 → 역할 할당 추가** 를 누릅니다.
+9. 역할 **Artifact Signing Certificate Profile Signer** 를 고릅니다.
+10. 구성원에 **사용자, 그룹 또는 서비스 주체** 를 고르고 `tenai-github-signing` 을 더한 뒤 저장합니다.
+11. 같은 계정의 **개요** 에서 **계정 URI(Account URI)** 를 확인합니다. `https://<지역>.codesigning.azure.net/` 모양입니다.
+12. GitHub에서 `tenai-co/hanpan` → **Settings → Secrets and variables → Actions** 를 엽니다.
+13. **Secrets** 탭에서 `AZURE_TENANT_ID`(3번의 디렉터리 ID)를 만듭니다.
+14. **Secrets** 탭에서 `AZURE_CLIENT_ID`(3번의 클라이언트 ID)를 만듭니다.
+15. **Variables** 탭에서 `AZURE_SIGNING_ENDPOINT`(11번의 계정 URI)를 만듭니다.
+16. Actions → Windows build → Run workflow를 가지 `main`, release_tag는 **비운 채로** 돌립니다.
+17. 실행 기록의 "Check the signatures and the update lock" 줄이 모두 `Valid`인지 봅니다.
+18. 결과물 `ieumoffice-windows-x64`를 내려받아 설치 파일을 오른쪽 단추 → **속성 → 디지털 서명** 탭에서 서명자 `TEN AI Co., Ltd.` 를 확인합니다.
+
+**예비 로그인(선택, 권장하지 않음).** OIDC를 쓸 수 없을 때만, 그 앱의 "인증서 및 비밀"에서 클라이언트 비밀을 만들어 GitHub Secrets에 `AZURE_CLIENT_SECRET`으로 넣습니다. 있으면 워크플로가 OIDC 로그인을 건너뛰고 이 값으로 서명합니다. 이 값이 있는 동안에는 "`main`에서만 서명"을 Azure가 아니라 워크플로의 검사만 지킵니다(다른 가지의 워크플로 파일로 돌리면 그 검사를 뺄 수 있습니다). 만료일이 있으니 만료 전에 바꾸고, 다시 OIDC로 돌아가면 지웁니다.
+
+**막혔을 때.**
+
+| 보이는 것                                                                      | 뜻                                                     | 할 일                                                                                                                          |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| "Check the signing settings"가 `Signing is on but these are not set: ...`      | 12~15번의 값이 빠졌다                                  | 빠진 이름을 넣고 다시 돌린다                                                                                                   |
+| 같은 단계가 `A signed build runs only on main`                                 | `main`이 아닌 가지에서 돌렸다                          | `main`에서 돌리거나, 시험이면 unsigned를 체크한다                                                                              |
+| "Log in to Azure"가 `AADSTS70021`(No matching federated identity record found) | 4~6번의 주체가 다르다                                  | 조직·저장소·가지 이름을 다시 본다                                                                                              |
+| 서명 중 `403`                                                                  | 9~10번 역할이 없거나, 신원 확인·프로필이 활성이 아니다 | 역할 할당과 계정 상태를 본다                                                                                                   |
+| 서명 중 `AADSTS700024`(Client assertion is not within its valid time range)    | GitHub 증명이 만료된 뒤 새 로그인 토큰이 필요했다      | 그대로 다시 돌린다. 워크플로가 로그인 직후 서명 토큰을 미리 받아 두지만(약 1시간 유효), 묶기가 그보다 오래 걸리면 생길 수 있다 |
+| "Package"가 `the Azure CLI is logged in to tenant ...`                         | 로그인한 테넌트·앱이 Secrets의 값과 다르다             | 13·14번 값을 다시 본다                                                                                                         |
+
+_(확인 필요: 이 서명 경로는 2026-12-03에 단위 시험과 의존 패키지 코드 검토로 확인했고, 아직 Actions에서 실제로 서명해 보지 않았습니다. 16~18번을 처음 한 뒤 이 표시를 지워 주세요. 특히 GitHub 실행기에서 Azure 자격 증명 순서가 관리 ID(Managed Identity) 확인을 문제없이 건너뛰는지 봅니다.)_
 
 release_tag를 비워 두면 결과물(`ieumoffice-windows-x64`)만 남습니다. **처음 한 번은 이렇게 돌려** 내려받은 설치 파일이 손으로 만든 것과 똑같이 설치되고 동작하는지 확인합니다. _(확인 필요: 이 워크플로는 아직 Actions에서 돌려 보지 않았습니다. 첫 실행에서 확인한 뒤 이 표시를 지워 주세요.)_
 
-Actions를 쓸 수 없을 때는 아래처럼 이 PC에서 만듭니다. 이렇게 올린 파일에는 출처 증명이 없습니다.
+Actions를 쓸 수 없을 때는 아래처럼 이 PC에서 만듭니다. 이렇게 만든 파일에는 출처 증명도 서명도 없습니다. **첫 서명판을 낸 뒤에는 이 파일을 업데이트로 올리지 않습니다**(서명판 사용자가 받지 않습니다).
 
 저장소 맨 위 폴더에서, 2번의 Rust PATH 설정을 한 **같은 터미널**로 아래 세 가지를 순서대로 실행합니다.
 
@@ -105,7 +164,7 @@ npm run dist:win -- -- --publish never
 - 시간이 꽤 걸립니다. 모든 앱을 다시 만들고 나서 설치 파일을 묶습니다.
 - 설치 파일에는 `LICENSE.txt`, `NOTICE.txt`, `THIRD-PARTY-NOTICES.txt`가 들어갑니다. 고지 파일에 Rust 부품 목록이 빠져 있으면 묶기 직전에 `IEUM_RELEASE=1`로 다시 만들고, 그래도 빠지면 빌드를 멈춥니다. 한글 엔진(rhwp) 부품 목록은 처음 한 번 rhwp 저장소에서 목록 파일만 내려받으므로 `cargo`, `git`, 인터넷이 필요합니다(결정 0052).
 
-**서명에 관한 주의.** `CSC_LINK`, `WIN_CSC_LINK`, `GENOFFICE_WIN_SIGN_MODE` 환경 변수가 **없는 상태로** 만듭니다(문서를 쓸 때 이 PC에는 없었습니다). `CSC_LINK`나 `WIN_CSC_LINK`에 인증서가 지정되어 있으면 도구가 설치 파일에 서명을 하고, "이 게시자가 서명한 업데이트만 받는다"는 조건을 앱에 넣습니다. 그런 버전이 한 번 배포되면 그 뒤에 서명 없이 만든 버전으로는 업데이트되지 않습니다. `GENOFFICE_WIN_SIGN_MODE`는 원본 프로젝트의 서명 절차를 켜는 값이라 이 저장소에서는 쓰지 않습니다.
+**서명에 관한 주의.** 손 빌드는 `CSC_LINK`, `WIN_CSC_LINK`, `GENOFFICE_WIN_SIGN_MODE`, `HANPAN_AZURE_SIGN` 환경 변수가 **없는 상태로** 만듭니다(문서를 쓸 때 이 PC에는 없었습니다). `CSC_LINK`나 `WIN_CSC_LINK`에 인증서가 지정되어 있으면 도구가 그 인증서로 서명하고 "이 게시자가 서명한 업데이트만 받는다"는 조건을 앱에 넣습니다. 그 이름이 `TEN AI Co., Ltd.`가 아니면 그 판을 설치한 사람은 정식 서명판으로 업데이트되지 않습니다. `HANPAN_AZURE_SIGN`은 Actions 전용입니다(위 "코드 서명"). `GENOFFICE_WIN_SIGN_MODE`는 원본 프로젝트의 서명 절차를 켜는 값이라 이 저장소에서는 쓰지 않고, `HANPAN_AZURE_SIGN`과 함께 켜면 빌드가 멈춥니다.
 
 ## 5. 만들어진 파일 확인
 
@@ -138,7 +197,7 @@ npm run dist:win -- -- --publish never
 2. **태그**: `v` + 버전 번호. 예: 버전이 `0.11.1`이면 `v0.11.1`. "Choose a tag"에 직접 적고 "Create new tag on publish"를 고릅니다. 대상(Target)은 3번에서 올린 커밋이 있는 브랜치입니다.
 3. **제목**: 알아보기 쉬운 이름(예: `v0.11.1`). **설명**: 바뀐 점.
    - 설명은 웹 페이지와 **앱의 업데이트 창** 모두에 그대로 나옵니다(앱은 본문을 번역하지 않습니다).
-   - 본문 맨 끝(영어 부분 끝)에 `[Code signing policy](https://github.com/tenai-co/hanpan/blob/main/docs/code-signing-policy.md)` 링크를 한 줄 둡니다. SignPath Foundation 조건이 내려받기 페이지마다 이 링크를 요구합니다.
+   - 본문 맨 끝(영어 부분 끝)에 `[Code signing policy](https://github.com/tenai-co/hanpan/blob/main/docs/code-signing-policy.md)` 링크를 한 줄 둡니다. 누가 어떻게 서명하는지 내려받는 사람이 확인할 수 있게 하기 위해서입니다.
    - 한국어 본문 다음에 `---`와 `## English` 제목을 두고 같은 내용을 영어로 씁니다(결정 0100). 앱은 한국어 화면이면 이 제목 앞까지, 다른 20개 언어 화면이면 이 제목 뒤만 보여 줍니다. 제목이 없으면 모든 화면에 본문 전체가 나옵니다.
    - 첫 문단은 한두 줄 요약을 적습니다. 창에서 가장 먼저 보입니다.
    - `## 새로 들어간 것`, `## 고친 것` 같은 절을 목록으로 적습니다. `## 설치` 같은 수동 설치 안내는 본문 맨 아래에 둡니다. 앱에서는 스크롤을 내려야 보입니다. `## 설치`에는 그 릴리스에 올리는 Windows, Mac(베타), Linux(베타) 설치 파일을 모두 적습니다.
@@ -169,8 +228,8 @@ https://github.com/pblsketch/openoffice/releases/latest/download/latest.yml
 
 ## 7. 사용자에게는 어떻게 보이나
 
-- **처음 설치할 때 "알 수 없는 게시자" 경고가 뜹니다.** 설치 파일에 서명이 없기 때문입니다. Windows가 파란 "Windows의 PC 보호" 창을 띄우면 "추가 정보" → "실행"을 눌러야 설치가 시작됩니다. 내려받는 곳에 이 안내를 적어 두세요. _(확인 필요: 창의 정확한 문구는 Windows 버전에 따라 다를 수 있습니다. 첫 릴리스 때 직접 보고 안내문을 맞추세요.)_
-- **서명이 없어도 자동 업데이트는 됩니다.** 앱에는 "특정 게시자가 서명한 파일만 받는다"는 조건이 들어 있지 않습니다. 대신 `latest.yml`에 적힌 확인 값과 내려받은 파일이 일치하는지를 검사합니다.
+- **서명판은 설치 창에 게시자 `TEN AI Co., Ltd.`가 보입니다.** 0.23.3까지는 서명이 없어 "알 수 없는 게시자"였습니다. 다만 SmartScreen 평판이 쌓이기 전에는 파란 "Windows의 PC 보호" 창이 여전히 뜰 수 있고, 그때는 "추가 정보" → "실행"을 눌러야 설치가 시작됩니다(4번 "코드 서명"의 SmartScreen). 내려받는 곳에 이 안내를 적어 두세요. _(확인 필요: 창의 정확한 문구는 Windows 버전에 따라 다를 수 있습니다. 첫 서명 릴리스 때 직접 보고 안내문을 맞추세요.)_
+- **자동 업데이트는 두 가지를 검사합니다.** `latest.yml`에 적힌 확인 값과 내려받은 파일이 일치하는지, 그리고 서명판을 쓰는 사람이면 새 설치 파일이 `TEN AI Co., Ltd.`로 서명됐는지입니다. 0.23.3까지를 쓰는 사람은 서명을 검사하지 않으므로 첫 서명판으로 그대로 업데이트됩니다.
 - 설치된 앱은 **켜고 15초 뒤에 한 번, 그 뒤로는 4시간마다** 새 버전을 확인합니다. 새 버전이 있으면 업데이트 창이 뜨고, "지금 업데이트" → 다 받으면 "다시 시작 및 설치" 순서로 진행됩니다.
 - 사용자가 직접 확인하려면 탭 줄의 메뉴 버튼(☰) → **업데이트 확인…** 을 누릅니다. Mac은 메뉴 막대의 **도움말 → 업데이트 확인…** 입니다.
 - 릴리스가 하나도 없거나, 인터넷이 안 되거나, 확인이 실패해도 **오류 창은 뜨지 않고 앱은 그대로 쓸 수 있습니다.** 사용자가 직접 "업데이트 확인…"을 눌렀을 때만 "최신 버전입니다" 또는 "업데이트를 확인할 수 없습니다"라고 알려 줍니다.
@@ -311,8 +370,8 @@ Linux판(64비트 x64)도 베타로 냅니다. Windows·Mac 설치 파일과 **�
 1. apps/shell/package.json 과 package-lock.json 의 버전 올리기 → 커밋, push
 2. (손 빌드일 때만) Rust PATH 설정
 3. GitHub 릴리스: 태그 v<버전>, 본문만, pre-release 체크 → Publish
-4. Actions → Windows build → Run workflow(main, release_tag) → 설치 파일·latest.yml 이 그 릴리스에 붙었는지 확인
-   (Actions 를 못 쓰면: native:build → xlsx-sidecar.exe 복사 → npm run dist:win -- -- --publish never → 두 파일 손으로 올리기)
+4. Actions → Windows build → Run workflow(main, release_tag, unsigned 체크 안 함) → 서명 검사 통과, 설치 파일·latest.yml 이 그 릴리스에 붙었는지 확인
+   (Actions 를 못 쓰면: native:build → xlsx-sidecar.exe 복사 → npm run dist:win -- -- --publish never → 두 파일 손으로 올리기. 서명이 없으므로 첫 서명판 뒤에는 쓰지 않는다)
 5. 설치해서 버전과 .odt "연결 프로그램" 확인
 6. 옛 버전 앱에서 채널을 "베타 버전"으로 바꿔 업데이트 확인
 7. (Mac) Actions → macOS build → Run workflow → 결과의 dmg, zip, latest-mac.yml 을 같은 릴리스에 올리기

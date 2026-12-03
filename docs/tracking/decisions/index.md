@@ -104,3 +104,4 @@
 | [0101](0101-hanpan-cad-tab.md)                                | "AI 도면" 탭을 한판 저장소에서 새로 만들고(apps/cad, packages/cad-engine), DWG·STEP 없이 낸다          | 2026-11-16 |
 | [0102](0102-hanpan-cad-dwg-and-line-editing.md)               | AI 도면이 DWG를 열고(acad-ts, MIT), 받은 도면의 선·글자를 손과 AI로 고친다(0101 일부 대체)             | 2026-11-21 |
 | [0103](0103-hanpan-antigravity-acp.md)                        | Google Antigravity 구독은 공식 ACP(`agy acp`)로, 사람이 직접 입력한 요청에만 쓴다(자동·일괄 호출 제외) | 2026-11-30 |
+| [0104](0104-hanpan-azure-code-signing.md)                     | Windows 정식판은 Azure Artifact Signing으로 TEN AI Co., Ltd. 이름의 서명을 붙인다                      | 2026-12-03 |

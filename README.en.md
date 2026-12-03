@@ -255,8 +255,11 @@ Installers are published on the
 `IeumOffice-Setup-<version>.exe`, for 64-bit Windows 10 and 11. If that page
 is still empty, no release has been published yet; build from source instead.
 
-**The installer is not code-signed.** Windows will warn that the publisher is
-unknown, typically with a "Windows protected your PC" window in which you
+**From the release after 0.23.3, the installer is code-signed by
+`TEN AI Co., Ltd.`** (Microsoft Azure Artifact Signing). Releases up to 0.23.3
+are unsigned, and Windows warns that their publisher is unknown. While few
+people have downloaded a signed release, Windows may still show a "Windows
+protected your PC" window: check that the publisher is `TEN AI Co., Ltd.` and
 choose **More info → Run anyway** (the wording differs between Windows
 versions). Download the installer only from the Releases page of this
 repository.
@@ -485,7 +488,7 @@ is a modified version.
 
 ### Code signing policy
 
-How the Windows installer is signed: [Code signing policy](docs/code-signing-policy.md). Free code signing provided by SignPath.io, certificate by SignPath Foundation (applied for; releases up to v0.20.2 are unsigned).
+How the Windows installer is signed: [Code signing policy](docs/code-signing-policy.md). Signed with Microsoft Azure Artifact Signing; the publisher is TEN AI Co., Ltd. (releases up to v0.23.3 are unsigned).
 
 The slide design templates are re-authored from the designs in
 [frontend-slides](https://github.com/zarazhangrui/frontend-slides) (MIT
