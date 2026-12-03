@@ -4,9 +4,22 @@ name: Windows build
 # Windows runner from the public source, and records where it came from as a
 # build provenance attestation that anyone can check with
 # `gh attestation verify <file> --repo pblsketch/openoffice` (decision 0056).
-# The installer stays unsigned, as the hand build is: a signed release would
-# lock every later update to that signer (docs/releasing.ko.md, 4).
-# No repository secret is involved.
+#
+# A run started by hand signs Hanpan.exe, the helper programs under resources\
+# and the installer with Microsoft Azure Artifact Signing (account
+# tenai-signing, profile tenai-public-cert, publisher TEN AI Co., Ltd.;
+# decision 0104). The job logs in to Azure with GitHub OIDC (azure/login, no
+# stored client secret) and needs the repository secrets AZURE_TENANT_ID and
+# AZURE_CLIENT_ID and the variable AZURE_SIGNING_ENDPOINT; without them it
+# fails instead of shipping unsigned. A secret AZURE_CLIENT_SECRET, if set, is
+# the fallback login: the signer then uses it and the OIDC login is skipped.
+# Signed runs start only from main. A signed build writes the publisher into
+# app-update.yml, so every later update must be signed by it too
+# (docs/releasing.ko.md, 4).
+#
+# Unsigned builds: pull requests (the Azure federated credential trusts main
+# only, and a pull request build is never shipped) and a run by hand with
+# `unsigned` checked, for emergencies; those keep the NotSigned check.
 #
 # Run from the Actions tab on main. With a release tag (v0.12.4), the build
 # is also attached to that existing GitHub release, but only from main and
@@ -19,6 +32,11 @@ on:
         description: 'Existing release to attach the Windows files to (e.g. v0.12.4); empty = artifact only'
         required: false
         default: ''
+      unsigned:
+        description: 'Emergency only: build without signing (installs of signed versions will refuse it as an update)'
+        type: boolean
+        required: false
+        default: false
   # a change to the Windows packaging is proved on a real Windows runner before it merges
   pull_request:
     branches: [main]
@@ -44,8 +62,13 @@ jobs:
       id-token: write
       attestations: write
     env:
-      # never pick up a certificate from the runner: the release is unsigned
+      # never pick up a certificate from the runner: the only signer is Azure
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # 1 = sign with Azure Artifact Signing: every run by hand unless
+      # `unsigned` is checked; pull requests never
+      HANPAN_AZURE_SIGN: ${{ github.event_name == 'workflow_dispatch' && !inputs.unsigned && '1' || '' }}
+      # 1 = the fallback client secret is set (its value stays in the secret)
+      AZURE_SIGN_WITH_SECRET: ${{ secrets.AZURE_CLIENT_SECRET != '' && '1' || '' }}
       # the release asks for the security key on first run (decision 0099);
       # dev builds and e2e leave it off
       HANPAN_REQUIRE_KEY: '1'
@@ -103,8 +126,69 @@ jobs:
           mkdir -p "$engine/x86_64-pc-windows-gnu/release"
           cp "$engine/release/xlsx-sidecar.exe" "$engine/x86_64-pc-windows-gnu/release/"
 
+      # an emergency unsigned build is never attached to a release: its
+      # latest.yml would offer every signed install an update it refuses
+      - name: Refuse to attach an unsigned build
+        if: github.event_name == 'workflow_dispatch' && inputs.unsigned && inputs.release_tag != ''
+        run: |
+          echo "::error::'unsigned' builds are artifacts only: clear release_tag (docs/releasing.ko.md, 4)"
+          exit 1
+
+      # fail here, before anything is packaged, rather than ship unsigned
+      - name: Check the signing settings
+        if: env.HANPAN_AZURE_SIGN == '1'
+        env:
+          HAS_TENANT: ${{ secrets.AZURE_TENANT_ID != '' }}
+          HAS_CLIENT: ${{ secrets.AZURE_CLIENT_ID != '' }}
+          ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+        run: |
+          missing=""
+          [ "$HAS_TENANT" = "true" ] || missing="$missing secret AZURE_TENANT_ID,"
+          [ "$HAS_CLIENT" = "true" ] || missing="$missing secret AZURE_CLIENT_ID,"
+          [ -n "$ENDPOINT" ] || missing="$missing variable AZURE_SIGNING_ENDPOINT,"
+          if [ -n "$missing" ]; then
+            echo "::error::Signing is on but these are not set:${missing%,}. Set them (docs/releasing.ko.md, 4), or for an emergency build run again with 'unsigned' checked."
+            exit 1
+          fi
+          case "$GITHUB_REF" in
+            refs/heads/main) ;;
+            *) echo "::error::A signed build runs only on main (the Azure federated credential trusts refs/heads/main): run on main, or check 'unsigned'"; exit 1 ;;
+          esac
+
+      # right before packaging: the signer (TrustedSigning's
+      # DefaultAzureCredential) finds no secret in the environment and uses
+      # this Azure CLI login. Skipped when the fallback client secret is set.
+      - name: Log in to Azure (GitHub OIDC)
+        if: env.HANPAN_AZURE_SIGN == '1' && env.AZURE_SIGN_WITH_SECRET != '1'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      # The CLI cannot renew a federated login once GitHub's short-lived OIDC
+      # token has expired, and the first file is signed only after the apps are
+      # packed. Taking the signing service's access token now leaves it in the
+      # CLI's cache (valid about an hour), which the signer then reuses; it also
+      # fails here if the login cannot reach the service at all.
+      - name: Take the signing service token
+        if: env.HANPAN_AZURE_SIGN == '1' && env.AZURE_SIGN_WITH_SECRET != '1'
+        run: az account get-access-token --resource https://codesigning.azure.net --output none
+
       - name: Package
-        run: npm run dist:win -w @genoffice/shell -- --publish never
+        env:
+          # handed over only to a signed build: a pull request or unsigned
+          # build runs code that does not need them
+          AZURE_SIGNING_ENDPOINT: ${{ env.HANPAN_AZURE_SIGN == '1' && vars.AZURE_SIGNING_ENDPOINT || '' }}
+          AZURE_TENANT_ID: ${{ env.HANPAN_AZURE_SIGN == '1' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ env.HANPAN_AZURE_SIGN == '1' && secrets.AZURE_CLIENT_ID || '' }}
+          # optional fallback login; empty means the Azure CLI login above
+          AZURE_CLIENT_SECRET: ${{ env.HANPAN_AZURE_SIGN == '1' && secrets.AZURE_CLIENT_SECRET || '' }}
+        run: |
+          set -euo pipefail
+          # an empty secret must not look like a half-set environment login
+          [ -n "${AZURE_CLIENT_SECRET:-}" ] || unset AZURE_CLIENT_SECRET
+          npm run dist:win -w @genoffice/shell -- --publish never
 
       - name: Check the installer, its feed and the bundled programs
         run: |
@@ -113,7 +197,10 @@ jobs:
           for bin in \
             "$dir/Hanpan.exe" \
             "$dir/resources/native/xlsx-sidecar.exe" \
-            "$dir/resources/ocr/win-ocr.exe"             "$dir/resources/share/win-share.exe" \
+            "$dir/resources/ocr/win-ocr.exe" \
+            "$dir/resources/quicklook/win-quicklook.exe" \
+            "$dir/resources/share/win-share.exe" \
+            "$dir/resources/app-update.yml" \
             "$dir/resources/cli/genoffice.cjs" \
             "$dir/resources/cli/ieumoffice.cmd" \
             "$dir/resources/license_ko.txt" \
@@ -130,9 +217,54 @@ jobs:
           built=$(sed -n 's/^version: *//p' "$feed" | tr -d "'\"")
           [ "$built" = "$version" ] || { echo "latest.yml says $built, package.json $version"; exit 1; }
           grep -q "^path: Hanpan-Setup-$version.exe$" "$feed" || { echo "latest.yml path does not name the installer"; exit 1; }
-          # an accidentally signed release would lock later updates to that signer
-          status=$(powershell -NoProfile -Command "(Get-AuthenticodeSignature '$installer').Status")
-          [ "$(echo "$status" | tr -d '\r')" = "NotSigned" ] || { echo "the installer is signed ($status)"; exit 1; }
+          if [ "${HANPAN_AZURE_SIGN:-}" != "1" ]; then
+            # an unsigned build must not be signed by accident, nor lock updates to a signer
+            status=$(powershell -NoProfile -Command "(Get-AuthenticodeSignature '$installer').Status")
+            [ "$(echo "$status" | tr -d '\r')" = "NotSigned" ] || { echo "the installer is signed ($status)"; exit 1; }
+            ! grep -q '^publisherName:' "$dir/resources/app-update.yml" || { echo "app-update.yml names a publisher"; exit 1; }
+          fi
+
+      # Signed builds: the installer, Hanpan.exe, the helper programs and every
+      # other .exe in the app carry a valid, timestamped signature of the
+      # publisher, and app-update.yml locks later updates to that publisher
+      - name: Check the signatures and the update lock
+        if: env.HANPAN_AZURE_SIGN == '1'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $publisher = 'TEN AI Co., Ltd.'
+          $version = node -p "require('./apps/shell/package.json').version"
+          $dir = 'apps/shell/release/win-unpacked'
+          $named = @(
+            "apps/shell/release/Hanpan-Setup-$version.exe",
+            "$dir/Hanpan.exe",
+            "$dir/resources/native/xlsx-sidecar.exe",
+            "$dir/resources/ocr/win-ocr.exe",
+            "$dir/resources/quicklook/win-quicklook.exe",
+            "$dir/resources/share/win-share.exe"
+          ) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path }
+          $all = @($named) + @(Get-ChildItem -LiteralPath $dir -Recurse -File -Filter *.exe | ForEach-Object FullName) | Sort-Object -Unique
+          $bad = 0
+          foreach ($file in $all) {
+            $sig = Get-AuthenticodeSignature -LiteralPath $file
+            $subject = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '' }
+            # the CN alone, compared exactly: electron-updater matches a bare
+            # publisherName against the signer's CN and nothing else
+            $cn = if ($sig.SignerCertificate) { $sig.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false) } else { '' }
+            $stamped = $null -ne $sig.TimeStamperCertificate
+            Write-Output "$($sig.Status) | timestamped=$stamped | CN=$cn | $subject | $file"
+            if ($sig.Status -ne 'Valid' -or $cn -cne $publisher -or -not $stamped) { $bad++ }
+          }
+          if ($bad -gt 0) { throw "$bad file(s) are not validly signed and timestamped by $publisher" }
+          # DLLs are not signed by this build (electron-builder signs .exe only);
+          # listed so a change is visible
+          Get-ChildItem -LiteralPath $dir -Recurse -File -Filter *.dll | ForEach-Object {
+            Write-Output "dll: $((Get-AuthenticodeSignature -LiteralPath $_.FullName).Status) | $($_.FullName)"
+          }
+          $yml = Join-Path $dir 'resources/app-update.yml'
+          $names = node -e "const y=require('js-yaml').load(require('fs').readFileSync(process.argv[1],'utf8'));console.log(JSON.stringify(y.publisherName||null))" $yml
+          if ($names -ne '["TEN AI Co., Ltd."]') { throw "app-update.yml publisherName is $names, expected [`"$publisher`"]" }
+          Write-Output "app-update.yml publisherName: $names"
 
       # The installer's language (decision 0100): a silent install takes the
       # language picked last from HKCU and writes it next to Hanpan.exe
@@ -194,7 +326,7 @@ jobs:
     # the one job that writes: it adds the build to a release the maintainer
     # already published, and only for a run started by hand on main
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && !inputs.unsigned && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

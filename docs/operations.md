@@ -124,7 +124,7 @@ npm run dist:win -- -- --publish never
 - 결과물은 `apps/shell/release`에 생긴다. 설치 파일 `IeumOffice-Setup-<버전>.exe`와 `latest.yml`.
 - `--publish never`를 빼면 빌드 도구가 GitHub에 올리려 한다.
 - 스캔 문서 글자 인식 도우미(`win-ocr.exe`)가 이 과정에서 컴파일된다. Windows SDK가 없으면 여기서 멈춘다.
-- 설치 파일에는 서명이 없다. 설치할 때 Windows가 "알 수 없는 게시자" 경고를 띄운다.
+- 이 PC에서 만든 설치 파일에는 서명이 없다. 설치할 때 Windows가 "알 수 없는 게시자" 경고를 띄운다. 정식판의 서명은 Actions의 Windows build만 한다(결정 0104, `docs/releasing.ko.md` 4번 "코드 서명"). 서명판을 설치한 PC는 서명 없는 설치 파일을 업데이트로 받지 않는다.
 
 ## 성장 기록
 
