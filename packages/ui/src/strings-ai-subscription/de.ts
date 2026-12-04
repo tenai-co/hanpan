@@ -93,6 +93,8 @@ export const de = {
     'Diese App schaltet das Speichern des Unterhaltungsverlaufs in Codex ab, Codex kann jedoch weiterhin eigene Diagnoseprotokolle auf diesem PC speichern.',
   noticePdfWholeDocument:
     'Im PDF-Editor können beim KI-Lesen von Seiten und beim Übersetzen von Dokumenten Bilder der Seiten und der gesamte Text des Dokuments gesendet werden.',
+  termsNotice:
+    'Diese App verbindet nur das Claude-, ChatGPT- oder Antigravity-Abonnement, das Sie bereits haben, über das Programm des jeweiligen Unternehmens. Sie stellt diese Dienste weder bereit, noch verwaltet sie diese. Wie Sie Ihr Abonnement nutzen dürfen, bestimmt Ihre Vereinbarung mit dem jeweiligen Unternehmen. Für Nutzungsbeschränkungen, Kontosperrungen oder Kosten nach diesen Bedingungen ist diese App nicht verantwortlich. Bitte prüfen Sie vor der Nutzung die Bedingungen des jeweiligen Unternehmens.',
   noticeAck: 'Verstanden',
   codexNotice:
     'Ein Codex-Abonnement in einer App zu nutzen, ist keine von OpenAI offiziell empfohlene Methode.',

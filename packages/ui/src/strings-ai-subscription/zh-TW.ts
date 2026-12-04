@@ -75,6 +75,8 @@ export const zhTW = {
     '本應用程式會關閉 Codex 的對話記錄儲存，但 Codex 仍可能在這台電腦上保留自己的診斷記錄檔。',
   noticePdfWholeDocument:
     '在 PDF 編輯器中，AI 頁面讀取和文件翻譯可能會傳送頁面圖片和整份文件的文字。',
+  termsNotice:
+    '本應用程式只是透過各公司自己的程式連接您已有的 Claude、ChatGPT 或 Antigravity 訂閱，並不提供或管理這些服務。訂閱可以如何使用，由您與各公司之間的條款決定。因這些條款產生的使用限制、帳號停用或費用，本應用程式不承擔責任。使用前請先查看各公司的條款。',
   noticeAck: '知道了',
   codexNotice: '在應用程式中使用 Codex 訂閱並非 OpenAI 官方建議的方式。',
   truncatedNotice: '輸入內容過長，已截去一部分後傳送。',

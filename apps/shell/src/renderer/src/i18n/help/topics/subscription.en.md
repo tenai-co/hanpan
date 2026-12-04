@@ -119,6 +119,7 @@ Anything you hid with **Hide the selection from AI** is not sent, whichever AI y
 
 ## Good to know
 
+- **Terms and responsibility.** GenOffice only connects the Claude, ChatGPT or Antigravity subscription you already have, through each company's own program. It does not provide or manage those services. Your agreement with each company decides how you may use your subscription, and GenOffice is not responsible for usage limits, account suspensions or charges under those terms. Please review each company's terms before use. The same note appears in Settings ▸ AI and in the first-connection notice.
 - **Speed.** A reply through Claude Code, Codex or Antigravity starts a few seconds later than one through an API key, because the program has to start up first. ChatGPT connected directly starts no program.
 - **Free ChatGPT plan.** It shows as Connected, but its limits are small, so requests stop sooner. The usage line does not appear for it.
 - **Image generation.** When the Codex card says Connected, images are made on that ChatGPT plan (this may not work on the free plan). Claude, ChatGPT connected directly and Antigravity do not make images, so in that case an image provider key is needed. See [AI models and settings](help://ai-models).

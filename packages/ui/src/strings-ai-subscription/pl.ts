@@ -88,6 +88,8 @@ export const pl = {
     'Ta aplikacja wyłącza zapisywanie historii rozmów w Codex, ale Codex może nadal przechowywać własne dzienniki diagnostyczne na tym komputerze.',
   noticePdfWholeDocument:
     'W edytorze PDF odczytywanie stron przez AI i tłumaczenie dokumentu mogą wysyłać obrazy stron i cały tekst dokumentu.',
+  termsNotice:
+    'Ta aplikacja jedynie łączy posiadaną już subskrypcję Claude, ChatGPT lub Antigravity za pomocą programu danej firmy. Nie dostarcza tych usług ani nimi nie zarządza. O tym, jak możesz korzystać z subskrypcji, decyduje Twoja umowa z każdą firmą, a ta aplikacja nie odpowiada za limity użycia, zawieszenie konta ani opłaty wynikające z tych warunków. Przed użyciem zapoznaj się z warunkami każdej firmy.',
   noticeAck: 'Rozumiem',
   codexNotice:
     'Korzystanie z subskrypcji Codex wewnątrz aplikacji nie jest metodą oficjalnie zalecaną przez OpenAI.',

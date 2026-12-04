@@ -91,6 +91,8 @@ export const it = {
     'Questa app disattiva il salvataggio della cronologia delle conversazioni di Codex, ma Codex può comunque conservare i propri log di diagnostica su questo PC.',
   noticePdfWholeDocument:
     'Nell’editor PDF, la lettura delle pagine con l’IA e la traduzione dei documenti possono inviare le immagini delle pagine e l’intero testo del documento.',
+  termsNotice:
+    "Questa app si limita a collegare l'abbonamento Claude, ChatGPT o Antigravity che hai già, tramite il programma di ciascuna azienda. Non fornisce né gestisce questi servizi. Il tuo accordo con ciascuna azienda stabilisce come puoi usare l'abbonamento, e questa app non è responsabile di limiti di utilizzo, sospensioni dell'account o addebiti previsti da quei termini. Leggi i termini di ciascuna azienda prima dell'uso.",
   noticeAck: 'Ho capito',
   codexNotice:
     'Usare un abbonamento Codex all’interno di un’app non è un metodo ufficialmente consigliato da OpenAI.',

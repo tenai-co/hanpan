@@ -86,6 +86,8 @@ export const id = {
     'Aplikasi ini mematikan penyimpanan riwayat percakapan Codex, tetapi Codex masih dapat menyimpan log diagnostiknya sendiri di PC ini.',
   noticePdfWholeDocument:
     'Di editor PDF, pembacaan halaman dengan AI dan terjemahan dokumen dapat mengirim gambar halaman dan seluruh teks dokumen.',
+  termsNotice:
+    'Aplikasi ini hanya menghubungkan langganan Claude, ChatGPT, atau Antigravity yang sudah Anda miliki melalui program milik setiap perusahaan. Aplikasi ini tidak menyediakan atau mengelola layanan tersebut. Perjanjian Anda dengan setiap perusahaan menentukan cara Anda boleh memakai langganan, dan aplikasi ini tidak bertanggung jawab atas batas penggunaan, penangguhan akun, atau biaya berdasarkan ketentuan tersebut. Periksa ketentuan setiap perusahaan sebelum digunakan.',
   noticeAck: 'Mengerti',
   codexNotice:
     'Memakai langganan Codex di dalam aplikasi bukan cara yang direkomendasikan secara resmi oleh OpenAI.',

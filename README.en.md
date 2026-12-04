@@ -191,6 +191,12 @@ an app is not a method officially recommended by OpenAI.** Whether and how you
 may use a subscription this way is a matter between you and Anthropic or
 OpenAI, and their terms can change.
 
+**What the app answers for.** The app only connects the Claude, ChatGPT or
+Antigravity subscription you already have, through each company's own program.
+It does not provide or manage those services, and it is not responsible for
+usage limits, account suspensions or charges under each company's terms.
+Please review those terms before use.
+
 ## Images, pictures and search
 
 - **Image generation** works when you have entered the key of an image

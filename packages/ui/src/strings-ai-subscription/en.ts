@@ -84,6 +84,8 @@ export const en = {
     'This app turns off conversation history saving in Codex, but Codex may still keep its own diagnostic logs on this PC.',
   noticePdfWholeDocument:
     'In the PDF editor, AI page reading and document translation may send page images and the whole text of the document.',
+  termsNotice:
+    "This app only connects the Claude, ChatGPT or Antigravity subscription you already have, through each company's own program. It does not provide or manage those services. Your agreement with each company decides how you may use your subscription, and this app is not responsible for usage limits, account suspensions or charges under those terms. Please review each company's terms before use.",
   noticeAck: 'Got it',
   codexNotice:
     'Using a Codex subscription inside an app is not a method officially recommended by OpenAI.',

@@ -90,6 +90,8 @@ export const nl = {
     'Deze app zet het opslaan van de gespreksgeschiedenis in Codex uit, maar Codex kan nog steeds eigen diagnostische logboeken op deze pc bewaren.',
   noticePdfWholeDocument:
     'In de pdf-editor kunnen het lezen van pagina’s met AI en het vertalen van documenten afbeeldingen van de pagina’s en de volledige tekst van het document versturen.',
+  termsNotice:
+    'Deze app verbindt alleen het Claude-, ChatGPT- of Antigravity-abonnement dat u al hebt, via het programma van elk bedrijf. Het levert of beheert die diensten niet. Uw overeenkomst met elk bedrijf bepaalt hoe u uw abonnement mag gebruiken, en deze app is niet verantwoordelijk voor gebruikslimieten, accountblokkades of kosten op grond van die voorwaarden. Lees vóór gebruik de voorwaarden van elk bedrijf.',
   noticeAck: 'Begrepen',
   codexNotice:
     'Een Codex-abonnement gebruiken in een app is geen methode die OpenAI officieel aanbeveelt.',

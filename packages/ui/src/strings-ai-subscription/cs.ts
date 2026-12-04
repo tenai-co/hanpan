@@ -85,6 +85,8 @@ export const cs = {
     'Tato aplikace vypíná ukládání historie konverzací v Codexu, Codex však může v tomto počítači dál uchovávat vlastní diagnostické protokoly.',
   noticePdfWholeDocument:
     'V editoru PDF mohou čtení stránek pomocí AI a překlad dokumentu odesílat obrázky stránek a celý text dokumentu.',
+  termsNotice:
+    'Tato aplikace pouze propojí předplatné Claude, ChatGPT nebo Antigravity, které už máte, prostřednictvím programu dané společnosti. Tyto služby neposkytuje ani nespravuje. Jak smíte předplatné používat, určuje vaše smlouva s každou společností, a tato aplikace neodpovídá za omezení používání, pozastavení účtu ani poplatky podle těchto podmínek. Před použitím si přečtěte podmínky každé společnosti.',
   noticeAck: 'Rozumím',
   codexNotice:
     'Používání předplatného Codex uvnitř aplikace není způsob, který OpenAI oficiálně doporučuje.',

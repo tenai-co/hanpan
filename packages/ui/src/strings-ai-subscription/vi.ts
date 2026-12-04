@@ -89,6 +89,8 @@ export const vi = {
     'Ứng dụng này tắt việc lưu lịch sử trò chuyện của Codex, nhưng Codex vẫn có thể lưu nhật ký chẩn đoán riêng trên máy tính này.',
   noticePdfWholeDocument:
     'Trong trình chỉnh sửa PDF, tính năng đọc trang bằng AI và dịch tài liệu có thể gửi hình ảnh các trang và toàn bộ văn bản của tài liệu.',
+  termsNotice:
+    'Ứng dụng này chỉ kết nối gói đăng ký Claude, ChatGPT hoặc Antigravity mà bạn đã có, thông qua chương trình của từng công ty. Ứng dụng không cung cấp hay quản lý các dịch vụ đó. Thỏa thuận giữa bạn và từng công ty quyết định bạn được dùng gói đăng ký như thế nào, và ứng dụng này không chịu trách nhiệm về giới hạn sử dụng, việc tạm khóa tài khoản hay chi phí theo các điều khoản đó. Hãy xem điều khoản của từng công ty trước khi dùng.',
   noticeAck: 'Đã hiểu',
   codexNotice:
     'Dùng gói đăng ký Codex bên trong một ứng dụng không phải là cách được OpenAI chính thức khuyến nghị.',
