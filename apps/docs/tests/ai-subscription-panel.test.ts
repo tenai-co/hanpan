@@ -522,8 +522,9 @@ describe('AI panel: first connection notice', () => {
     expect(harness.requests).toHaveLength(0)
     const notice = container.querySelector('.ai-sub-first')
     expect(notice).not.toBeNull()
-    // Codex keeps a diagnostic log the app cannot read or prevent: the notice says so here too
-    expect(notice?.querySelectorAll('li')).toHaveLength(3)
+    // Codex keeps a diagnostic log the app cannot read or prevent: the notice says so here too,
+    // and the last line says each company's terms decide how a subscription may be used
+    expect(notice?.querySelectorAll('li')).toHaveLength(4)
 
     act(() => notice!.querySelector<HTMLButtonElement>('button')!.click())
     await settle()
