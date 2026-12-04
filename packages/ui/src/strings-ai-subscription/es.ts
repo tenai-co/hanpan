@@ -89,6 +89,8 @@ export const es = {
     'Esta aplicación desactiva el guardado del historial de conversaciones de Codex, pero Codex puede seguir guardando sus propios registros de diagnóstico en este PC.',
   noticePdfWholeDocument:
     'En el editor de PDF, la lectura de páginas con IA y la traducción de documentos pueden enviar imágenes de las páginas y todo el texto del documento.',
+  termsNotice:
+    'Esta aplicación solo conecta la suscripción de Claude, ChatGPT o Antigravity que ya tiene, mediante el programa de cada empresa. No presta ni gestiona esos servicios. Su acuerdo con cada empresa decide cómo puede usar su suscripción, y esta aplicación no se hace responsable de límites de uso, suspensiones de cuenta ni cargos según esas condiciones. Revise las condiciones de cada empresa antes de usarla.',
   noticeAck: 'Entendido',
   codexNotice:
     'Usar una suscripción de Codex dentro de una aplicación no es un método recomendado oficialmente por OpenAI.',

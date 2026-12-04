@@ -73,6 +73,8 @@ export const zh = {
     '本应用会关闭 Codex 的对话历史保存，但 Codex 仍可能在这台电脑上保留自己的诊断日志。',
   noticePdfWholeDocument:
     '在 PDF 编辑器中，AI 页面识读和文档翻译可能会发送页面图片和整份文档的文字。',
+  termsNotice:
+    '本应用只是通过各公司自己的程序连接您已有的 Claude、ChatGPT 或 Antigravity 订阅，并不提供或管理这些服务。订阅可以如何使用，由您与各公司之间的条款决定。因这些条款产生的使用限制、账号停用或费用，本应用不承担责任。使用前请先查看各公司的条款。',
   noticeAck: '知道了',
   codexNotice: '在应用中使用 Codex 订阅并非 OpenAI 官方推荐的方式。',
   truncatedNotice: '输入内容过长，已截去一部分后发送。',

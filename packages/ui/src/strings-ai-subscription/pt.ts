@@ -89,6 +89,8 @@ export const pt = {
     'Este aplicativo desativa o salvamento do histórico de conversas do Codex, mas o Codex ainda pode manter seus próprios registros de diagnóstico neste PC.',
   noticePdfWholeDocument:
     'No editor de PDF, a leitura de páginas com IA e a tradução de documentos podem enviar imagens das páginas e todo o texto do documento.',
+  termsNotice:
+    'Este aplicativo apenas conecta a assinatura do Claude, ChatGPT ou Antigravity que você já tem, pelo programa de cada empresa. Ele não fornece nem gerencia esses serviços. O seu acordo com cada empresa define como você pode usar a assinatura, e este aplicativo não se responsabiliza por limites de uso, suspensões de conta ou cobranças previstas nesses termos. Consulte os termos de cada empresa antes de usar.',
   noticeAck: 'Entendi',
   codexNotice:
     'Usar uma assinatura do Codex dentro de um aplicativo não é um método oficialmente recomendado pela OpenAI.',

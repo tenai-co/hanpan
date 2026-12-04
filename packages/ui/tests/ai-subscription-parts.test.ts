@@ -22,7 +22,7 @@ import {
 } from '../src/AiSubscriptionNotices'
 import { AiSubscriptionUsageLine } from '../src/AiSubscriptionUsageLine'
 import { AI_SIGNING_IN_STALLED_MS, formatAiResetTime } from '../src/ai-subscription'
-import { AI_SUBSCRIPTION_STRINGS } from '../src/strings-ai-subscription'
+import { AI_SUBSCRIPTION_STRINGS, aiSubscriptionText } from '../src/strings-ai-subscription'
 
 let host: HTMLDivElement
 let root: ReturnType<typeof createRoot>
@@ -1002,6 +1002,8 @@ describe('AiSubscriptionUsageLine', () => {
 describe('notices', () => {
   const lines = () =>
     [...host.querySelectorAll('.ai-sub-first-list li')].map((el) => el.textContent)
+  /** who decides how a subscription may be used, and who answers for it: always the last line */
+  const terms = aiSubscriptionText('en', 'termsNotice')
 
   it('first connection, compact: one summary line, details folded under "more"', () => {
     const onAcknowledge = vi.fn()
@@ -1015,7 +1017,7 @@ describe('notices', () => {
     expect(details.open).toBe(false)
     expect(details.querySelector('summary')!.textContent).toBe(en.noticeMore)
     // the full sentences are still there for whoever opens them
-    expect(lines()).toEqual([en.noticeSend, en.noticeTraining])
+    expect(lines()).toEqual([en.noticeSend, en.noticeTraining, terms])
     click('button')
     expect(onAcknowledge).toHaveBeenCalledOnce()
   })
@@ -1023,8 +1025,16 @@ describe('notices', () => {
   it('first connection: where content goes and who decides about training', () => {
     act(() => root.render(createElement(AiFirstConnectionNotice, { lang: 'en' })))
     expect(host.querySelector('.ai-sub-first-title')!.textContent).toBe(en.noticeTitle)
-    expect(lines()).toEqual([en.noticeSend, en.noticeTraining])
+    expect(lines()).toEqual([en.noticeSend, en.noticeTraining, terms])
     expect(host.querySelector('button')).toBeNull()
+  })
+
+  it('first connection: says the subscription terms decide, and the app does not answer for them', () => {
+    act(() => root.render(createElement(AiFirstConnectionNotice, { lang: 'ko' })))
+    const last = lines().at(-1)!
+    expect(last).toContain('약관')
+    expect(last).toContain('책임지지 않')
+    expect(last).toContain('이 앱은')
   })
 
   it('first connection: adds the Codex history sentence only when asked to', () => {
@@ -1038,7 +1048,7 @@ describe('notices', () => {
         }),
       ),
     )
-    expect(lines()).toEqual([en.noticeSend, en.noticeTraining, en.noticeCodexHistory])
+    expect(lines()).toEqual([en.noticeSend, en.noticeTraining, en.noticeCodexHistory, terms])
     click('button')
     expect(onAcknowledge).toHaveBeenCalledOnce()
   })
@@ -1058,6 +1068,7 @@ describe('notices', () => {
       en.noticeTraining,
       en.noticePdfWholeDocument,
       en.noticeCodexHistory,
+      terms,
     ])
   })
 

@@ -81,6 +81,8 @@ export const ko = {
     '이 앱은 Codex의 대화 기록 저장을 꺼 둡니다. 다만 Codex가 자체 진단 로그를 이 PC에 남길 수 있습니다.',
   noticePdfWholeDocument:
     'PDF 편집기에서는 AI 페이지 읽기와 문서 번역 때 페이지 그림과 문서 전체의 글이 보내질 수 있습니다.',
+  termsNotice:
+    '이 앱은 이미 쓰고 계신 Claude·ChatGPT·Antigravity 구독을 각 회사의 프로그램으로 연결해 줄 뿐, 그 서비스를 제공하거나 관리하지 않습니다. 구독을 어떻게 써도 되는지는 이용자와 각 회사 사이의 약관이 정합니다. 이용 제한, 계정 정지, 요금처럼 그 약관에 따라 생기는 일은 이 앱이 책임지지 않으니, 쓰기 전에 각 회사의 약관을 확인해 주세요.',
   noticeAck: '확인',
   codexNotice: '앱에서 Codex 구독을 쓰는 것은 OpenAI가 공식 권장하는 방식이 아닙니다.',
   truncatedNotice: '입력이 너무 길어 일부를 잘라내고 보냈습니다.',

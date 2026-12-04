@@ -88,7 +88,7 @@ describe('first-connection notice', () => {
     expect(dialog()).toBeNull()
   })
 
-  it('comes up the moment a subscription becomes usable, with all three statements', async () => {
+  it('comes up the moment a subscription becomes usable, with every statement', async () => {
     await render(statuses('signed-out', 'signed-out'))
     expect(dialog()).toBeNull()
 
@@ -98,6 +98,7 @@ describe('first-connection notice', () => {
       aiSubscriptionText('en', 'noticeSend'),
       aiSubscriptionText('en', 'noticeTraining'),
       aiSubscriptionText('en', 'noticeCodexHistory'),
+      aiSubscriptionText('en', 'termsNotice'),
     ])
     expect(dialog()!.getAttribute('role')).toBe('dialog')
     expect(dialog()!.getAttribute('aria-label')).toBe(aiSubscriptionText('en', 'noticeTitle'))

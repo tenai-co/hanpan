@@ -30,6 +30,7 @@ export function AiFirstConnectionNotice({
       <li>{aiSubscriptionText(lang, 'noticeTraining')}</li>
       {sendsWholeDocument && <li>{aiSubscriptionText(lang, 'noticePdfWholeDocument')}</li>}
       {codexKeepsHistory && <li>{aiSubscriptionText(lang, 'noticeCodexHistory')}</li>}
+      <li>{aiSubscriptionText(lang, 'termsNotice')}</li>
     </ul>
   )
   return (
