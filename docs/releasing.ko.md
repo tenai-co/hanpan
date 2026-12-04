@@ -93,7 +93,7 @@ Windows SDK는 스캔 문서 글자 인식 도우미(`win-ocr.exe`)를 만들 �
 3. 그 앱의 **개요(Overview)** 에서 **애플리케이션(클라이언트) ID** 와 **디렉터리(테넌트) ID** 를 확인해 둡니다.
 4. 그 앱의 **인증서 및 비밀(Certificates & secrets) → 페더레이션 자격 증명(Federated credentials) → 자격 증명 추가** 를 누릅니다.
 5. 시나리오는 **GitHub Actions deploying Azure resources** 를 고릅니다.
-6. 조직 `tenai-co`, 저장소 `hanpan`, 엔터티 유형 **분기(Branch)**, 분기 이름 `main` 을 넣습니다. 이름은 `hanpan-main`처럼 알아보기 쉽게 적습니다. 화면의 주체 식별자가 `repo:tenai-co/hanpan:ref:refs/heads/main` 인지 봅니다. 대상(Audience)은 기본값 `api://AzureADTokenExchange` 그대로 둡니다.
+6. 조직 `tenai-co`, Organization ID `363311323`, 저장소 `hanpan`, Repository ID `1478625162`, 엔터티 유형 **분기(Branch)**, 분기 이름 `main` 을 넣습니다(숫자 ID는 `gh api orgs/tenai-co --jq .id`, `gh api repos/tenai-co/hanpan --jq .id`로 확인합니다). 이름은 `hanpan-main`처럼 알아보기 쉽게 적습니다. 화면의 주체 식별자가 `repo:tenai-co@363311323/hanpan@1478625162:ref:refs/heads/main` 인지 봅니다. 이 저장소는 GitHub가 로그인 증명에 이름과 숫자 ID를 함께 넣는 형식(`use_immutable_subject`)이라, 숫자가 빠진 `repo:tenai-co/hanpan:...`으로는 로그인이 거절됩니다. 대상(Audience)은 기본값 `api://AzureADTokenExchange` 그대로 둡니다.
 7. Azure 포털에서 Artifact Signing 계정 **`tenai-signing`** 을 엽니다.
 8. **액세스 제어(IAM) → 추가 → 역할 할당 추가** 를 누릅니다.
 9. 역할 **Artifact Signing Certificate Profile Signer** 를 고릅니다.
