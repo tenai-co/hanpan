@@ -155,11 +155,13 @@ export const ms = {
   copyInfoDone: 'Disalin',
   actionConnectHelp: 'Lihat setiap langkah pada skrin (halaman dalam bahasa Korea)',
   guidePathChatGptBody:
-    'Log masuk dengan akaun ChatGPT anda dan gunakan pelan anda. Tiada apa-apa perlu dipasang. Pelan percuma hanya membenarkan sedikit penggunaan.',
+    'Log masuk dengan akaun ChatGPT berbayar (Go, Plus, Pro atau Business) dan gunakan pelan anda. Tiada apa perlu dipasang. Pelan percuma tidak boleh disambungkan di sini; sambungkan dengan Codex. Walaupun begitu, pelan percuma hanya boleh digunakan sedikit.',
   guideUseCodex: 'Sudah menggunakan program Codex pada PC ini? Sambung dengan Codex',
   guideUseDirect: 'Sambung terus dalam aplikasi, tanpa Codex',
   chatgptLoginNote:
-    'Halaman log masuk ChatGPT akan dibuka dalam pelayar anda. Log masuk dan benarkan aplikasi ini menggunakan pelan ChatGPT anda; sambungan akan dibuat sendiri.',
+    'Halaman log masuk ChatGPT akan dibuka dalam pelayar anda. Log masuk dan benarkan aplikasi ini menggunakan pelan ChatGPT anda; sambungan akan dibuat sendiri. Hanya pelan ChatGPT Go, Plus, Pro dan Business boleh disambungkan.',
+  chatgptPlanNotEligibleNote:
+    'OpenAI tidak membenarkan pelan akaun ini digunakan dalam aplikasi. Pelan ChatGPT Go, Plus, Pro atau Business diperlukan. Jika menggunakan pelan percuma, sambungkan dengan Codex atau gunakan AI percuma.',
   chatgptLoginUnfinishedNote:
     'Log masuk tidak selesai. Tekan sekali lagi untuk bermula semula. Untuk menyambung, anda perlu membenarkan penggunaan pelan ChatGPT anda.',
   chatgptSigningInNote:

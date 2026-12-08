@@ -82,6 +82,14 @@ describe('the ChatGPT card (decision 0081)', () => {
     ).toEqual(['chatgptLoginUnfinishedNote', 'loginNote'])
   })
 
+  it('says the plan cannot be used, and points a free plan to Codex', () => {
+    const view = aiSubscriptionCardView(
+      chatgpt('signed-out', { loginUnfinished: true, loginRefused: 'plan' }),
+    )
+    expect(view.noteKeys).toEqual(['chatgptPlanNotEligibleNote', 'loginNote'])
+    expect(view.actions).toEqual(['login'])
+  })
+
   it('while signing in, offers only to call it off', () => {
     const view = aiSubscriptionCardView(chatgpt('signed-out', { signingIn: 'browser' }), {
       terminalWindows: true,

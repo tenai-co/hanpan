@@ -158,11 +158,13 @@ export const de = {
   copyInfoDone: 'Kopiert',
   actionConnectHelp: 'Jeden Schritt am Bildschirm ansehen (Seite auf Koreanisch)',
   guidePathChatGptBody:
-    'Melden Sie sich mit Ihrem ChatGPT-Konto an und nutzen Sie Ihren Tarif. Keine Installation nötig. Der kostenlose Tarif erlaubt nur wenig Nutzung.',
+    'Melden Sie sich mit einem kostenpflichtigen ChatGPT-Konto (Go, Plus, Pro oder Business) an und nutzen Sie Ihren Tarif. Nichts zu installieren. Der kostenlose Tarif kann sich hier nicht verbinden; verbinden Sie sich stattdessen mit Codex. Auch dort ist mit dem kostenlosen Tarif nur wenig Nutzung möglich.',
   guideUseCodex: 'Nutzen Sie das Codex-Programm bereits auf diesem PC? Über Codex verbinden',
   guideUseDirect: 'Direkt in der App verbinden, ohne Codex',
   chatgptLoginNote:
-    'Im Browser öffnet sich eine ChatGPT-Anmeldeseite. Melden Sie sich an und erlauben Sie dieser App, Ihren ChatGPT-Tarif zu nutzen; die Verbindung wird dann von selbst hergestellt.',
+    'Im Browser öffnet sich eine ChatGPT-Anmeldeseite. Melden Sie sich an und erlauben Sie dieser App, Ihren ChatGPT-Tarif zu nutzen; die Verbindung wird dann von selbst hergestellt. Nur die ChatGPT-Tarife Go, Plus, Pro und Business können sich verbinden.',
+  chatgptPlanNotEligibleNote:
+    'OpenAI hat nicht erlaubt, den Tarif dieses Kontos in der App zu nutzen. Dafür ist ein ChatGPT-Tarif Go, Plus, Pro oder Business nötig. Mit dem kostenlosen Tarif verbinden Sie sich über Codex oder nutzen eine kostenlose KI.',
   chatgptLoginUnfinishedNote:
     'Die Anmeldung wurde nicht abgeschlossen. Drücken Sie erneut, um von vorn zu beginnen. Für die Verbindung müssen Sie die Nutzung Ihres ChatGPT-Tarifs erlauben.',
   chatgptSigningInNote:

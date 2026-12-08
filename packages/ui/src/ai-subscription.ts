@@ -338,9 +338,11 @@ function chatGptCardView(
         tone: 'neutral',
         statusKey: 'cardSignedOut',
         noteKeys:
-          status.loginUnfinished === true
-            ? ['chatgptLoginUnfinishedNote', 'loginNote']
-            : ['chatgptLoginNote', 'loginNote'],
+          status.loginUnfinished !== true
+            ? ['chatgptLoginNote', 'loginNote']
+            : status.loginRefused === 'plan'
+              ? ['chatgptPlanNotEligibleNote', 'loginNote']
+              : ['chatgptLoginUnfinishedNote', 'loginNote'],
         actions: ['login'],
         links: [],
       }

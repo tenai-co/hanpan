@@ -59,3 +59,12 @@ Claude는 같은 길이 없다. Anthropic은 별도 허가 없이 다른 앱이 
 - 소개 사이트의 연결 도움말(`/connect`)에 `#chatgpt` 절이 필요하다. 앱의 링크가 그 이름을 가리킨다.
 - 결정 0032의 "Sign in with ChatGPT는 쓰지 않는다"는 이 결정으로 바뀐다. 에이전트 모드에 대한 나머지는 그대로다.
 - OpenAI가 오픈소스 앱의 조건을 바꾸면 이 결정을 다시 본다.
+
+## 2026-12-08 실제 계정으로 측정한 것: 무료 요금제는 연결되지 않는다
+
+- **무엇을 했나.** 저장소 주인의 ChatGPT 무료 계정으로 앱과 같은 로그인을 세 번 돌렸다. 브라우저 단계(계정 선택 → 요금제 사용 허용 → "연결됨")는 정상이었고, OpenAI가 앱 등록 번호(`oaiapp_…`)도 내줬다. 그다음 코드 교환이 매번 `400 invalid_grant`로 거절됐다. `resource`를 빼거나, 본문을 JSON으로 바꾸거나, 되돌아오는 경로를 `/auth/callback`으로 바꿔도 같았다. PC 시계 오차는 4초, OpenAI 접속은 정상이었다.
+- **앱 요청은 공식 예제와 같다.** OpenAI의 `sign-in-with-chatgpt-devkit`(`packages/local/src/oauth.ts`)과 교환 주소·항목이 같다.
+- **원인.** OpenAI 도움말(https://help.openai.com/en/articles/20001542)은 다른 앱에서 요금제를 쓰는 것을 Go·Plus·Pro·Business 요금제에만 연다. 무료 계정은 그 마지막 단계에서 거절된다.
+- **바꾼 것.** 교환에서 `invalid_grant`나 `subscription_sharing_user_not_eligible`가 오면 실패 이유를 `not-eligible`로 구분하고, 상태에 `loginRefused: 'plan'`을 얹는다. 카드는 "ChatGPT Go·Plus·Pro·Business 요금제가 필요합니다. 무료 요금제라면 Codex로 연결하거나 무료로 쓰기를 이용하세요"를 보인다. 연결 안내와 도움말의 "무료 요금제도 된다"는 문구를 바로잡았다.
+- **같은 날 확인한 것.** 무료 ChatGPT 계정도 Codex 프로그램(0.172.0)으로는 답을 받는다. 그 계정에서 Codex가 보이는 모델은 `gpt-6-luna`, `gpt-5.6-luna`다.
+- **남은 것.** 유료 계정으로 연결되는지는 아직 확인하지 않았다. 유료 계정으로 한 번 로그인해 확인한다.

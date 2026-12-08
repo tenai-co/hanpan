@@ -148,11 +148,13 @@ export const en = {
   copyInfoDone: 'Copied',
   actionConnectHelp: 'See each step on screen (page in Korean)',
   guidePathChatGptBody:
-    'Sign in with your ChatGPT account and use your plan. Nothing to install. The free plan allows only a little use.',
+    'Sign in with a paid ChatGPT account (Go, Plus, Pro or Business) and use your plan. Nothing to install. The free plan cannot connect here; connect with Codex instead. Even there, the free plan allows only a little use.',
   guideUseCodex: 'Already use the Codex program on this PC? Connect with Codex',
   guideUseDirect: 'Connect directly in the app, without Codex',
   chatgptLoginNote:
-    'A ChatGPT sign-in page opens in your browser. Sign in and allow this app to use your ChatGPT plan; the connection finishes by itself.',
+    'A ChatGPT sign-in page opens in your browser. Sign in and allow this app to use your ChatGPT plan; the connection finishes by itself. Only ChatGPT Go, Plus, Pro and Business plans can connect.',
+  chatgptPlanNotEligibleNote:
+    "OpenAI did not allow this account's plan to be used in the app. It needs a ChatGPT Go, Plus, Pro or Business plan. On the free plan, connect with Codex or use a free AI instead.",
   chatgptLoginUnfinishedNote:
     'The sign-in did not finish. Press it again to start over. The connection needs you to allow use of your ChatGPT plan.',
   chatgptSigningInNote:

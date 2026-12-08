@@ -44,9 +44,9 @@ function fakeConnection() {
   return {
     connection,
     seen,
-    finish(ok: boolean) {
+    finish(ok: boolean, reason: 'denied' | 'not-eligible' = 'denied') {
       signedIn = ok
-      pending?.(ok ? { ok: true } : { ok: false, reason: 'denied' })
+      pending?.(ok ? { ok: true } : { ok: false, reason })
       if (ok) for (const listener of listeners) listener()
     },
   }
@@ -125,6 +125,26 @@ describe('the ChatGPT provider on the subscription channels', { timeout: 20_000 
     const status = deps.service.getStatuses().chatgpt
     expect(status.state).toBe('signed-out')
     expect(status.loginUnfinished).toBe(true)
+  })
+
+  it('says why when the ChatGPT plan cannot be used, and forgets it on the next try', async () => {
+    const { deps, fake } = setup()
+    await deps.launchLogin('chatgpt')
+    fake.finish(false, 'not-eligible')
+    await until(() => deps.service.getStatuses().chatgpt.loginRefused === 'plan')
+    const status = deps.service.getStatuses().chatgpt
+    expect(status.state).toBe('signed-out')
+    expect(status.loginUnfinished).toBe(true)
+    await deps.launchLogin('chatgpt')
+    expect(deps.service.getStatuses().chatgpt.loginRefused).toBeUndefined()
+  })
+
+  it('gives no reason for a sign-in that failed otherwise', async () => {
+    const { deps, fake } = setup()
+    await deps.launchLogin('chatgpt')
+    fake.finish(false)
+    await until(() => deps.service.getStatuses().chatgpt.loginUnfinished === true)
+    expect(deps.service.getStatuses().chatgpt.loginRefused).toBeUndefined()
   })
 
   it('cancels a sign-in under way', async () => {

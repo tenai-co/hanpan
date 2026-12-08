@@ -309,7 +309,14 @@ export function createSubscriptionIpcDeps(setup: SubscriptionIpcSetup): Subscrip
         logins.delete('chatgpt')
         service.setSigningIn('chatgpt', undefined)
         // a sign-in nobody finished, or one that failed: the card says so and offers it again
-        if (!result.ok && result.reason !== 'cancelled') service.setLoginUnfinished('chatgpt', true)
+        if (!result.ok && result.reason !== 'cancelled') {
+          // a plan OpenAI will not lend to the app: the card says so, and where to go instead
+          service.setLoginUnfinished(
+            'chatgpt',
+            true,
+            result.reason === 'not-eligible' ? 'plan' : undefined,
+          )
+        }
         void service.check(['chatgpt'], { fresh: true }).catch(() => undefined)
       })
     return { ok: true }

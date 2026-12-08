@@ -132,11 +132,13 @@ export const zhTW = {
   copyInfoDone: '已複製',
   actionConnectHelp: '查看每一步的畫面示範（韓語頁面）',
   guidePathChatGptBody:
-    '用你的 ChatGPT 帳戶登入，即可在方案範圍內使用。不需要安裝程式。免費方案可用量很少。',
+    '使用 ChatGPT 付費帳號（Go、Plus、Pro 或 Business）登入，即可在該方案內使用。無需安裝程式。免費方案無法在此連接，請改用 Codex 連接。不過，即使透過 Codex，免費方案可用的量也很少。',
   guideUseCodex: '這台電腦上已在使用 Codex 程式？透過 Codex 連線',
   guideUseDirect: '不用 Codex，直接在應用程式中連線',
   chatgptLoginNote:
-    '瀏覽器中會開啟 ChatGPT 登入頁面。登入後允許此應用程式使用你的 ChatGPT 方案，就會自動完成連線。',
+    '瀏覽器中會開啟 ChatGPT 登入頁面。登入後允許此應用程式使用你的 ChatGPT 方案，就會自動完成連線。僅 ChatGPT Go、Plus、Pro 和 Business 方案可以連接。',
+  chatgptPlanNotEligibleNote:
+    'OpenAI 未允許在本應用程式中使用此帳號的方案。需要 ChatGPT Go、Plus、Pro 或 Business 方案。若是免費方案，請改用 Codex 連接或使用免費 AI。',
   chatgptLoginUnfinishedNote:
     '登入沒有完成。再按一次會重新開始。必須允許使用你的 ChatGPT 方案才能連線。',
   chatgptSigningInNote:

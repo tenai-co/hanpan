@@ -144,11 +144,13 @@ export const ko = {
   copyInfoDone: '복사했습니다',
   actionConnectHelp: '연결하는 방법 화면으로 보기',
   guidePathChatGptBody:
-    'ChatGPT 계정으로 로그인하면 그 요금제 안에서 씁니다. 프로그램을 설치하지 않아도 됩니다. 무료 요금제는 쓸 수 있는 양이 적습니다.',
+    'ChatGPT 유료 계정(Go·Plus·Pro·Business)으로 로그인하면 그 요금제 안에서 씁니다. 프로그램을 설치하지 않아도 됩니다. 무료 요금제는 연결되지 않으니 Codex로 연결하세요. 다만 무료 요금제는 Codex에서도 쓸 수 있는 양이 적습니다.',
   guideUseCodex: '이 PC에서 Codex 프로그램을 이미 쓰고 있나요? Codex로 연결',
   guideUseDirect: 'Codex 없이 앱에서 바로 연결',
   chatgptLoginNote:
-    '누르면 브라우저에 ChatGPT 로그인 화면이 열립니다. 로그인한 뒤 이 앱이 ChatGPT 요금제를 쓰도록 허용하면 저절로 연결됩니다.',
+    '누르면 브라우저에 ChatGPT 로그인 화면이 열립니다. 로그인한 뒤 이 앱이 ChatGPT 요금제를 쓰도록 허용하면 저절로 연결됩니다. ChatGPT Go·Plus·Pro·Business 요금제에서만 연결됩니다.',
+  chatgptPlanNotEligibleNote:
+    'OpenAI가 이 계정의 요금제를 앱에서 쓰는 것을 허락하지 않았습니다. ChatGPT Go·Plus·Pro·Business 요금제가 필요합니다. 무료 요금제라면 Codex로 연결하거나 무료로 쓰기를 이용하세요.',
   chatgptLoginUnfinishedNote:
     '로그인이 끝나지 않았습니다. 다시 누르면 처음부터 시작합니다. ChatGPT 요금제 사용을 허용해야 연결됩니다.',
   chatgptSigningInNote:

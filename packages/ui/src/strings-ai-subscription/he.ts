@@ -142,11 +142,13 @@ export const he = {
   copyInfoDone: 'הועתק',
   actionConnectHelp: 'צפו בכל שלב על המסך (דף בקוריאנית)',
   guidePathChatGptBody:
-    'היכנסו עם חשבון ChatGPT והשתמשו בתוכנית שלכם. אין צורך להתקין דבר. בתוכנית החינמית אפשר להשתמש רק מעט.',
+    'התחברו עם חשבון ChatGPT בתשלום (Go,‏ Plus,‏ Pro או Business) והשתמשו בתוכנית שלכם. אין מה להתקין. התוכנית החינמית לא יכולה להתחבר כאן; התחברו דרך Codex במקום זאת. גם כך, התוכנית החינמית מאפשרת שימוש מועט בלבד.',
   guideUseCodex: 'כבר משתמשים בתוכנת Codex במחשב הזה? התחברות דרך Codex',
   guideUseDirect: 'התחברות ישירה באפליקציה, בלי Codex',
   chatgptLoginNote:
-    'דף כניסה של ChatGPT ייפתח בדפדפן. היכנסו ואשרו לאפליקציה הזו להשתמש בתוכנית ה-ChatGPT שלכם; החיבור יושלם מעצמו.',
+    'דף כניסה של ChatGPT ייפתח בדפדפן. היכנסו ואשרו לאפליקציה הזו להשתמש בתוכנית ה-ChatGPT שלכם; החיבור יושלם מעצמו. רק תוכניות ChatGPT Go,‏ Plus,‏ Pro ו-Business יכולות להתחבר.',
+  chatgptPlanNotEligibleNote:
+    '‏OpenAI לא אישרה להשתמש בתוכנית של החשבון הזה באפליקציה. נדרשת תוכנית ChatGPT Go,‏ Plus,‏ Pro או Business. בתוכנית החינמית, התחברו דרך Codex או השתמשו ב-AI חינמי.',
   chatgptLoginUnfinishedNote:
     'הכניסה לא הושלמה. לחצו שוב כדי להתחיל מחדש. כדי להתחבר צריך לאשר שימוש בתוכנית ה-ChatGPT שלכם.',
   chatgptSigningInNote:

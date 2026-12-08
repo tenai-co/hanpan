@@ -613,7 +613,8 @@ export const strings = {
     setFreeDesc: '没有订阅？连接免费 AI 即可马上开始。免费使用有每日额度限制。',
     freeBadge: '免费',
     freeOpenRouterDesc: '一键连接：在浏览器中注册或登录 OpenRouter，然后允许访问。',
-    freeGeminiDesc: '用你的 Google 账户创建密钥并粘贴到这里。仅限 18 岁及以上用户使用。',
+    freeGeminiDesc:
+      '用你的 Google 账户创建密钥并粘贴到这里。仅限 18 岁及以上用户使用。免费额度较少，每天能用的量不多。',
     freeConnectBrowser: '在浏览器中连接',
     freeWaiting: '请在浏览器中登录 OpenRouter 并选择“允许”。完成后此页面会自动更新。',
     freeGetKey: '获取密钥',
@@ -1352,7 +1353,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Connect with one button. OpenRouter is a service that lets one account use AI models from many companies: sign up or sign in in your browser and allow access.',
     freeGeminiDesc:
-      'Make a key with your Google account and paste it here. Only for people aged 18 or older.',
+      'Make a key with your Google account and paste it here. Only for people aged 18 or older. The free limits are small, so you can do only a little each day.',
     freeConnectBrowser: 'Connect in browser',
     freeWaiting:
       'Sign in to OpenRouter in your browser and choose Allow. This screen updates when you are done.',
@@ -2097,7 +2098,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Kết nối chỉ với một nút bấm. OpenRouter là dịch vụ cho phép một tài khoản dùng AI của nhiều công ty: đăng ký hoặc đăng nhập trong trình duyệt rồi cho phép truy cập.',
     freeGeminiDesc:
-      'Tạo khóa bằng tài khoản Google của bạn rồi dán vào đây. Chỉ dành cho người từ 18 tuổi trở lên.',
+      'Tạo khóa bằng tài khoản Google của bạn rồi dán vào đây. Chỉ dành cho người từ 18 tuổi trở lên. Hạn mức miễn phí nhỏ nên mỗi ngày chỉ dùng được một ít.',
     freeConnectBrowser: 'Kết nối trong trình duyệt',
     freeWaiting:
       'Hãy đăng nhập OpenRouter trong trình duyệt và chọn Cho phép. Màn hình này sẽ tự cập nhật khi bạn hoàn tất.',
@@ -2856,7 +2857,7 @@ export const strings = {
     freeOpenRouterDesc:
       'ボタンひとつで接続できます。ブラウザーで OpenRouter に登録またはログインし、アクセスを許可してください。',
     freeGeminiDesc:
-      'Google アカウントでキーを作成し、ここに貼り付けます。18 歳以上の方のみ利用できます。',
+      'Google アカウントでキーを作成し、ここに貼り付けます。18 歳以上の方のみ利用できます。無料の上限が小さいため、1日に使える量は多くありません。',
     freeConnectBrowser: 'ブラウザーで接続',
     freeWaiting:
       'ブラウザーで OpenRouter にログインし、「許可」を選んでください。完了するとこの画面が切り替わります。',
@@ -3603,7 +3604,8 @@ export const strings = {
     freeBadge: '무료',
     freeOpenRouterDesc:
       '버튼 한 번으로 연결합니다. OpenRouter는 여러 회사의 AI를 한 계정으로 쓰게 해 주는 서비스입니다. 브라우저에서 가입하거나 로그인한 뒤 허용을 누르면 끝납니다.',
-    freeGeminiDesc: 'Google 계정으로 키를 만들어 여기에 붙여넣습니다. 18세 이상만 쓸 수 있습니다.',
+    freeGeminiDesc:
+      'Google 계정으로 키를 만들어 여기에 붙여넣습니다. 18세 이상만 쓸 수 있습니다. 무료 한도가 적어 하루에 쓸 수 있는 양이 많지 않습니다.',
     freeConnectBrowser: '브라우저로 연결',
     freeWaiting:
       '브라우저에서 OpenRouter에 로그인한 뒤 허용을 누르세요. 끝나면 이 화면이 바뀝니다.',
@@ -4369,7 +4371,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Connexion en un clic : inscrivez-vous ou connectez-vous à OpenRouter dans votre navigateur, puis autorisez l’accès.',
     freeGeminiDesc:
-      'Créez une clé avec votre compte Google et collez-la ici. Réservé aux personnes de 18 ans ou plus.',
+      'Créez une clé avec votre compte Google et collez-la ici. Réservé aux personnes de 18 ans ou plus. Les limites gratuites sont faibles : vous ne pouvez en faire que peu chaque jour.',
     freeConnectBrowser: 'Connecter dans le navigateur',
     freeWaiting:
       'Connectez-vous à OpenRouter dans votre navigateur et choisissez « Autoriser ». Cet écran se met à jour une fois que c’est fait.',
@@ -5142,7 +5144,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Mit einem Klick verbinden: Registrieren Sie sich im Browser bei OpenRouter oder melden Sie sich an und erlauben Sie den Zugriff.',
     freeGeminiDesc:
-      'Erstellen Sie mit Ihrem Google-Konto einen Schlüssel und fügen Sie ihn hier ein. Nur für Personen ab 18 Jahren.',
+      'Erstellen Sie mit Ihrem Google-Konto einen Schlüssel und fügen Sie ihn hier ein. Nur für Personen ab 18 Jahren. Die kostenlosen Limits sind klein, daher ist pro Tag nur wenig möglich.',
     freeConnectBrowser: 'Im Browser verbinden',
     freeWaiting:
       'Melden Sie sich im Browser bei OpenRouter an und wählen Sie „Erlauben“. Diese Ansicht wird aktualisiert, sobald Sie fertig sind.',
@@ -5913,7 +5915,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Conéctate con un solo botón: regístrate o inicia sesión en OpenRouter en tu navegador y permite el acceso.',
     freeGeminiDesc:
-      'Crea una clave con tu cuenta de Google y pégala aquí. Solo para personas de 18 años o más.',
+      'Crea una clave con tu cuenta de Google y pégala aquí. Solo para personas de 18 años o más. Los límites gratuitos son pequeños, así que solo puede usarlo un poco cada día.',
     freeConnectBrowser: 'Conectar en el navegador',
     freeWaiting:
       'Inicia sesión en OpenRouter en tu navegador y elige «Permitir». Esta pantalla se actualizará cuando termines.',
@@ -6657,7 +6659,7 @@ export const strings = {
     freeOpenRouterDesc:
       'เชื่อมต่อได้ด้วยปุ่มเดียว: สมัครหรือเข้าสู่ระบบ OpenRouter ในเบราว์เซอร์ แล้วอนุญาตการเข้าถึง',
     freeGeminiDesc:
-      'สร้างคีย์ด้วยบัญชี Google ของคุณแล้ววางที่นี่ สำหรับผู้ที่มีอายุ 18 ปีขึ้นไปเท่านั้น',
+      'สร้างคีย์ด้วยบัญชี Google ของคุณแล้ววางที่นี่ สำหรับผู้ที่มีอายุ 18 ปีขึ้นไปเท่านั้น โควตาฟรีมีน้อย จึงใช้ได้ไม่มากในแต่ละวัน',
     freeConnectBrowser: 'เชื่อมต่อในเบราว์เซอร์',
     freeWaiting:
       'เข้าสู่ระบบ OpenRouter ในเบราว์เซอร์แล้วเลือก "อนุญาต" หน้าจอนี้จะอัปเดตเมื่อคุณทำเสร็จ',
@@ -7415,7 +7417,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Hubungkan dengan satu tombol: daftar atau masuk ke OpenRouter di browser, lalu izinkan akses.',
     freeGeminiDesc:
-      'Buat kunci dengan akun Google Anda, lalu tempelkan di sini. Hanya untuk yang berusia 18 tahun ke atas.',
+      'Buat kunci dengan akun Google Anda, lalu tempelkan di sini. Hanya untuk yang berusia 18 tahun ke atas. Batas gratisnya kecil, jadi hanya bisa dipakai sedikit setiap hari.',
     freeConnectBrowser: 'Hubungkan di browser',
     freeWaiting:
       'Masuk ke OpenRouter di browser, lalu pilih Izinkan. Layar ini akan diperbarui setelah Anda selesai.',
@@ -8177,7 +8179,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Подключение одной кнопкой: зарегистрируйтесь или войдите в OpenRouter в браузере и разрешите доступ.',
     freeGeminiDesc:
-      'Создайте ключ в своём аккаунте Google и вставьте его сюда. Только для лиц от 18 лет.',
+      'Создайте ключ в своём аккаунте Google и вставьте его сюда. Только для лиц от 18 лет. Бесплатные лимиты небольшие, поэтому в день можно сделать немного.',
     freeConnectBrowser: 'Подключить в браузере',
     freeWaiting:
       'Войдите в OpenRouter в браузере и нажмите «Разрешить». Когда вы закончите, этот экран обновится.',
@@ -8923,7 +8925,7 @@ export const strings = {
     freeOpenRouterDesc:
       'اربط بزر واحد: أنشئ حسابًا أو سجّل الدخول إلى OpenRouter في متصفحك ثم اسمح بالوصول.',
     freeGeminiDesc:
-      'أنشئ مفتاحًا باستخدام حسابك في Google والصقه هنا. متاح فقط لمن بلغوا 18 عامًا أو أكثر.',
+      'أنشئ مفتاحًا باستخدام حسابك في Google والصقه هنا. متاح فقط لمن بلغوا 18 عامًا أو أكثر. الحدود المجانية صغيرة، لذا لا يمكنك استخدامه إلا قليلًا كل يوم.',
     freeConnectBrowser: 'الربط عبر المتصفح',
     freeWaiting:
       'سجّل الدخول إلى OpenRouter في متصفحك واختر «السماح». ستتحدّث هذه الشاشة عند الانتهاء.',
@@ -9676,7 +9678,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Conecte com um só botão: crie uma conta ou entre no OpenRouter pelo navegador e permita o acesso.',
     freeGeminiDesc:
-      'Crie uma chave com sua conta do Google e cole-a aqui. Somente para pessoas com 18 anos ou mais.',
+      'Crie uma chave com sua conta do Google e cole-a aqui. Somente para pessoas com 18 anos ou mais. Os limites gratuitos são pequenos, então dá para usar pouco por dia.',
     freeConnectBrowser: 'Conectar pelo navegador',
     freeWaiting:
       'Entre no OpenRouter pelo navegador e escolha Permitir. Esta tela será atualizada quando você terminar.',
@@ -10432,7 +10434,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Collegati con un solo pulsante: registrati o accedi a OpenRouter nel browser e consenti l’accesso.',
     freeGeminiDesc:
-      'Crea una chiave con il tuo account Google e incollala qui. Solo per chi ha almeno 18 anni.',
+      'Crea una chiave con il tuo account Google e incollala qui. Solo per chi ha almeno 18 anni. I limiti gratuiti sono bassi, quindi puoi usarlo poco ogni giorno.',
     freeConnectBrowser: 'Collega nel browser',
     freeWaiting:
       'Accedi a OpenRouter nel browser e scegli Consenti. Questa schermata si aggiorna quando hai finito.',
@@ -11185,7 +11187,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Połącz jednym przyciskiem: zarejestruj się lub zaloguj w OpenRouter w przeglądarce i zezwól na dostęp.',
     freeGeminiDesc:
-      'Utwórz klucz na swoim koncie Google i wklej go tutaj. Tylko dla osób, które ukończyły 18 lat.',
+      'Utwórz klucz na swoim koncie Google i wklej go tutaj. Tylko dla osób, które ukończyły 18 lat. Darmowe limity są małe, więc dziennie można zrobić niewiele.',
     freeConnectBrowser: 'Połącz w przeglądarce',
     freeWaiting:
       'Zaloguj się w OpenRouter w przeglądarce i wybierz „Zezwól”. Ten ekran zaktualizuje się, gdy skończysz.',
@@ -11886,7 +11888,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Připojení jedním tlačítkem: v prohlížeči se zaregistrujte nebo přihlaste k OpenRouter a povolte přístup.',
     freeGeminiDesc:
-      'Vytvořte klíč pomocí svého účtu Google a vložte ho sem. Pouze pro osoby od 18 let.',
+      'Vytvořte klíč pomocí svého účtu Google a vložte ho sem. Pouze pro osoby od 18 let. Bezplatné limity jsou malé, takže denně toho zvládnete jen málo.',
     freeConnectBrowser: 'Připojit v prohlížeči',
     freeWaiting:
       'V prohlížeči se přihlaste k OpenRouter a zvolte „Povolit“. Až budete hotovi, tato obrazovka se aktualizuje.',
@@ -12686,7 +12688,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Verbinden met één knop: maak een account aan of meld je aan bij OpenRouter in je browser en sta toegang toe.',
     freeGeminiDesc:
-      'Maak met je Google-account een sleutel en plak die hier. Alleen voor mensen van 18 jaar of ouder.',
+      'Maak met je Google-account een sleutel en plak die hier. Alleen voor mensen van 18 jaar of ouder. De gratis limieten zijn klein, dus per dag kunt u er maar weinig mee doen.',
     freeConnectBrowser: 'Verbinden in browser',
     freeWaiting:
       'Meld je in je browser aan bij OpenRouter en kies Toestaan. Dit scherm wordt bijgewerkt zodra je klaar bent.',
@@ -13441,7 +13443,7 @@ export const strings = {
     freeOpenRouterDesc:
       'Sambung dengan satu butang: daftar atau log masuk ke OpenRouter dalam pelayar anda, kemudian benarkan akses.',
     freeGeminiDesc:
-      'Buat kunci dengan akaun Google anda dan tampalkan di sini. Hanya untuk mereka yang berumur 18 tahun ke atas.',
+      'Buat kunci dengan akaun Google anda dan tampalkan di sini. Hanya untuk mereka yang berumur 18 tahun ke atas. Had percuma adalah kecil, jadi hanya sedikit boleh digunakan setiap hari.',
     freeConnectBrowser: 'Sambung dalam pelayar',
     freeWaiting:
       'Log masuk ke OpenRouter dalam pelayar dan pilih Benarkan. Skrin ini akan dikemas kini apabila anda selesai.',
@@ -14170,7 +14172,8 @@ export const strings = {
     setFreeDesc: 'אין לכם מינוי? חברו AI בחינם והתחילו מיד. לשימוש בחינם יש מגבלה יומית.',
     freeBadge: 'חינם',
     freeOpenRouterDesc: 'חיבור בלחיצה אחת: הירשמו או היכנסו ל-OpenRouter בדפדפן ואשרו את הגישה.',
-    freeGeminiDesc: 'צרו מפתח עם חשבון Google שלכם והדביקו אותו כאן. מיועד לבני 18 ומעלה בלבד.',
+    freeGeminiDesc:
+      'צרו מפתח עם חשבון Google שלכם והדביקו אותו כאן. מיועד לבני 18 ומעלה בלבד. המכסות החינמיות קטנות, כך שאפשר להשתמש רק מעט בכל יום.',
     freeConnectBrowser: 'חיבור בדפדפן',
     freeWaiting: 'היכנסו ל-OpenRouter בדפדפן ואשרו את הגישה. המסך הזה יתעדכן כשתסיימו.',
     freeGetKey: 'קבלת מפתח',
@@ -14912,7 +14915,7 @@ export const strings = {
     freeOpenRouterDesc:
       'एक बटन से कनेक्ट करें: अपने ब्राउज़र में OpenRouter पर साइन अप या साइन इन करें और एक्सेस की अनुमति दें।',
     freeGeminiDesc:
-      'अपने Google खाते से एक कुंजी बनाएँ और उसे यहाँ चिपकाएँ। केवल 18 वर्ष या उससे अधिक आयु के लोगों के लिए।',
+      'अपने Google खाते से एक कुंजी बनाएँ और उसे यहाँ चिपकाएँ। केवल 18 वर्ष या उससे अधिक आयु के लोगों के लिए। मुफ़्त सीमा छोटी है, इसलिए हर दिन थोड़ा ही उपयोग कर सकते हैं।',
     freeConnectBrowser: 'ब्राउज़र में कनेक्ट करें',
     freeWaiting:
       'अपने ब्राउज़र में OpenRouter पर साइन इन करें और "अनुमति दें" चुनें। पूरा होने पर यह स्क्रीन अपडेट हो जाएगी।',
@@ -15627,7 +15630,8 @@ export const strings = {
     setFreeDesc: '沒有訂閱？連接免費 AI 即可馬上開始。免費使用有每日額度限制。',
     freeBadge: '免費',
     freeOpenRouterDesc: '一鍵連接：在瀏覽器中註冊或登入 OpenRouter，然後允許存取。',
-    freeGeminiDesc: '用你的 Google 帳戶建立金鑰並貼到這裡。僅限年滿 18 歲的使用者使用。',
+    freeGeminiDesc:
+      '用你的 Google 帳戶建立金鑰並貼到這裡。僅限年滿 18 歲的使用者使用。免費額度較少，每天能用的量不多。',
     freeConnectBrowser: '在瀏覽器中連接',
     freeWaiting: '請在瀏覽器中登入 OpenRouter 並選擇「允許」。完成後此畫面會自動更新。',
     freeGetKey: '取得金鑰',

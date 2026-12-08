@@ -126,6 +126,12 @@ export interface AiSubscriptionStatus {
    * a sign-in.
    */
   loginUnfinished?: boolean | undefined
+  /**
+   * Why that login ended, when the app knows: `plan` is OpenAI refusing to let
+   * this ChatGPT account's plan be used by the app (a plan outside Go, Plus, Pro
+   * and Business). Only with `loginUnfinished`, in memory only.
+   */
+  loginRefused?: 'plan' | undefined
 }
 
 export type AiSubscriptionStatuses = Partial<Record<AiSubscriptionProviderId, AiSubscriptionStatus>>

@@ -153,11 +153,13 @@ export const vi = {
   copyInfoDone: 'Đã sao chép',
   actionConnectHelp: 'Xem từng bước trên màn hình (trang tiếng Hàn)',
   guidePathChatGptBody:
-    'Đăng nhập bằng tài khoản ChatGPT và dùng gói của bạn. Không cần cài đặt gì. Gói miễn phí chỉ cho dùng một ít.',
+    'Đăng nhập bằng tài khoản ChatGPT trả phí (Go, Plus, Pro hoặc Business) để dùng trong gói của bạn. Không cần cài đặt gì. Gói miễn phí không kết nối được ở đây; hãy kết nối bằng Codex. Tuy vậy, ngay cả qua Codex, gói miễn phí cũng chỉ dùng được ít.',
   guideUseCodex: 'Đã dùng chương trình Codex trên máy tính này? Kết nối bằng Codex',
   guideUseDirect: 'Kết nối trực tiếp trong ứng dụng, không cần Codex',
   chatgptLoginNote:
-    'Trang đăng nhập ChatGPT sẽ mở trong trình duyệt. Hãy đăng nhập và cho phép ứng dụng này dùng gói ChatGPT của bạn; kết nối sẽ tự hoàn tất.',
+    'Trang đăng nhập ChatGPT sẽ mở trong trình duyệt. Hãy đăng nhập và cho phép ứng dụng này dùng gói ChatGPT của bạn; kết nối sẽ tự hoàn tất. Chỉ các gói ChatGPT Go, Plus, Pro và Business mới kết nối được.',
+  chatgptPlanNotEligibleNote:
+    'OpenAI không cho phép dùng gói của tài khoản này trong ứng dụng. Cần gói ChatGPT Go, Plus, Pro hoặc Business. Nếu dùng gói miễn phí, hãy kết nối bằng Codex hoặc dùng AI miễn phí.',
   chatgptLoginUnfinishedNote:
     'Quá trình đăng nhập chưa hoàn tất. Nhấn lại để bắt đầu lại từ đầu. Bạn cần cho phép dùng gói ChatGPT của mình thì mới kết nối được.',
   chatgptSigningInNote:
