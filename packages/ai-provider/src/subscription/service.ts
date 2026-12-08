@@ -115,7 +115,11 @@ export interface SubscriptionStatusService {
    * and changes nothing that was detected; a check that finds a sign-in clears
    * it, and so does a new login.
    */
-  setLoginUnfinished(provider: AiSubscriptionProviderId, unfinished: boolean): void
+  setLoginUnfinished(
+    provider: AiSubscriptionProviderId,
+    unfinished: boolean,
+    refused?: 'plan' | undefined,
+  ): void
 }
 
 /** A login is known for these states: the account belongs to them alone */
@@ -193,6 +197,8 @@ export function createSubscriptionStatusService(
   const signingIn = new Map<AiSubscriptionProviderId, AiSubscriptionSigningIn>()
   /** logins the app started that ended without one, laid over the detected statuses */
   const loginUnfinished = new Set<AiSubscriptionProviderId>()
+  /** why one of those ended, when the app knows */
+  const loginRefused = new Map<AiSubscriptionProviderId, 'plan'>()
   const snapshot = (): SubscriptionStatusMap => {
     const current = { ...statuses }
     for (const [provider, mode] of signingIn) {
@@ -201,7 +207,12 @@ export function createSubscriptionStatusService(
     for (const provider of loginUnfinished) {
       // a login that is under way is not an unfinished one
       if (signingIn.has(provider)) continue
-      current[provider] = { ...current[provider], loginUnfinished: true }
+      const refused = loginRefused.get(provider)
+      current[provider] = {
+        ...current[provider],
+        loginUnfinished: true,
+        ...(refused ? { loginRefused: refused } : {}),
+      }
     }
     return current
   }
@@ -247,7 +258,10 @@ export function createSubscriptionStatusService(
       }
       detections.set(provider, detection)
       // a login was found: whatever the last one the app started did, it is over
-      if (signedIn(detection)) loginUnfinished.delete(provider)
+      if (signedIn(detection)) {
+        loginUnfinished.delete(provider)
+        loginRefused.delete(provider)
+      }
       if (detection.state === 'signed-out' || detection.state === 'not-installed') {
         // whoever signs in next gets a list of their own
         models.delete(provider)
@@ -384,10 +398,15 @@ export function createSubscriptionStatusService(
       else signingIn.delete(provider)
       announce()
     },
-    setLoginUnfinished(provider, unfinished) {
-      if (loginUnfinished.has(provider) === unfinished) return
+    setLoginUnfinished(provider, unfinished, refused) {
+      const reason = unfinished ? refused : undefined
+      if (loginUnfinished.has(provider) === unfinished && loginRefused.get(provider) === reason) {
+        return
+      }
       if (unfinished) loginUnfinished.add(provider)
       else loginUnfinished.delete(provider)
+      if (reason) loginRefused.set(provider, reason)
+      else loginRefused.delete(provider)
       announce()
     },
   }

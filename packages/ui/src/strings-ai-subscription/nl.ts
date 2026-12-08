@@ -155,11 +155,13 @@ export const nl = {
   copyInfoDone: 'Gekopieerd',
   actionConnectHelp: 'Bekijk elke stap op het scherm (pagina in het Koreaans)',
   guidePathChatGptBody:
-    'Meld je aan met je ChatGPT-account en gebruik je abonnement. Je hoeft niets te installeren. Met het gratis abonnement kun je maar weinig gebruiken.',
+    'Meld u aan met een betaald ChatGPT-account (Go, Plus, Pro of Business) en gebruik uw abonnement. Niets te installeren. Het gratis abonnement kan hier niet verbinden; verbind in plaats daarvan met Codex. Ook dan kunt u met het gratis abonnement maar weinig doen.',
   guideUseCodex: 'Gebruik je het Codex-programma al op deze pc? Verbinden via Codex',
   guideUseDirect: 'Rechtstreeks in de app verbinden, zonder Codex',
   chatgptLoginNote:
-    'Er opent een aanmeldpagina van ChatGPT in je browser. Meld je aan en sta deze app toe je ChatGPT-abonnement te gebruiken; de verbinding komt dan vanzelf tot stand.',
+    'Er opent een aanmeldpagina van ChatGPT in je browser. Meld je aan en sta deze app toe je ChatGPT-abonnement te gebruiken; de verbinding komt dan vanzelf tot stand. Alleen ChatGPT Go-, Plus-, Pro- en Business-abonnementen kunnen verbinden.',
+  chatgptPlanNotEligibleNote:
+    'OpenAI stond niet toe dat het abonnement van dit account in de app wordt gebruikt. Er is een ChatGPT Go-, Plus-, Pro- of Business-abonnement nodig. Met het gratis abonnement verbindt u via Codex of gebruikt u een gratis AI.',
   chatgptLoginUnfinishedNote:
     'Het aanmelden is niet afgerond. Druk nogmaals om opnieuw te beginnen. Voor de verbinding moet je toestaan dat je ChatGPT-abonnement wordt gebruikt.',
   chatgptSigningInNote:

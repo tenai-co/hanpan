@@ -150,11 +150,13 @@ export const id = {
   copyInfoDone: 'Disalin',
   actionConnectHelp: 'Lihat setiap langkah di layar (halaman berbahasa Korea)',
   guidePathChatGptBody:
-    'Masuk dengan akun ChatGPT Anda dan gunakan paket Anda. Tidak perlu memasang apa pun. Paket gratis hanya memberi sedikit pemakaian.',
+    'Masuk dengan akun ChatGPT berbayar (Go, Plus, Pro, atau Business) dan gunakan paket Anda. Tidak perlu memasang apa pun. Paket gratis tidak dapat terhubung di sini; hubungkan dengan Codex. Meski begitu, paket gratis hanya bisa dipakai sedikit.',
   guideUseCodex: 'Sudah memakai program Codex di PC ini? Hubungkan dengan Codex',
   guideUseDirect: 'Hubungkan langsung di aplikasi, tanpa Codex',
   chatgptLoginNote:
-    'Halaman masuk ChatGPT akan terbuka di browser Anda. Masuk lalu izinkan aplikasi ini memakai paket ChatGPT Anda; koneksi akan tersambung sendiri.',
+    'Halaman masuk ChatGPT akan terbuka di browser Anda. Masuk lalu izinkan aplikasi ini memakai paket ChatGPT Anda; koneksi akan tersambung sendiri. Hanya paket ChatGPT Go, Plus, Pro, dan Business yang dapat terhubung.',
+  chatgptPlanNotEligibleNote:
+    'OpenAI tidak mengizinkan paket akun ini dipakai di aplikasi. Diperlukan paket ChatGPT Go, Plus, Pro, atau Business. Jika memakai paket gratis, hubungkan dengan Codex atau gunakan AI gratis.',
   chatgptLoginUnfinishedNote:
     'Proses masuk belum selesai. Tekan lagi untuk memulai dari awal. Koneksi memerlukan izin Anda untuk memakai paket ChatGPT.',
   chatgptSigningInNote:

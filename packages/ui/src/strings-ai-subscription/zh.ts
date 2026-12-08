@@ -130,11 +130,13 @@ export const zh = {
   copyInfoDone: '已复制',
   actionConnectHelp: '查看每一步的画面演示（韩语页面）',
   guidePathChatGptBody:
-    '用 ChatGPT 账号登录，即可在其套餐内使用。无需安装程序。免费套餐可用量较少。',
+    '使用 ChatGPT 付费账户（Go、Plus、Pro 或 Business）登录，即可在该套餐内使用。无需安装程序。免费套餐无法在此连接，请改用 Codex 连接。不过，即使通过 Codex，免费套餐可用的量也很少。',
   guideUseCodex: '这台电脑上已在用 Codex 程序？通过 Codex 连接',
   guideUseDirect: '不用 Codex，直接在应用中连接',
   chatgptLoginNote:
-    '浏览器中会打开 ChatGPT 登录页面。登录后允许本应用使用你的 ChatGPT 套餐，即可自动完成连接。',
+    '浏览器中会打开 ChatGPT 登录页面。登录后允许本应用使用你的 ChatGPT 套餐，即可自动完成连接。仅 ChatGPT Go、Plus、Pro 和 Business 套餐可以连接。',
+  chatgptPlanNotEligibleNote:
+    'OpenAI 未允许在本应用中使用此账户的套餐。需要 ChatGPT Go、Plus、Pro 或 Business 套餐。如果是免费套餐，请改用 Codex 连接或使用免费 AI。',
   chatgptLoginUnfinishedNote: '登录未完成。再按一次会重新开始。需要允许使用 ChatGPT 套餐才能连接。',
   chatgptSigningInNote:
     '请在打开的浏览器中用 ChatGPT 账号登录，并允许本应用使用你的套餐。完成后会自动连接。',

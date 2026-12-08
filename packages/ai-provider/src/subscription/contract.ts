@@ -433,6 +433,7 @@ export function subscriptionStatusMapOf(result: unknown): SubscriptionStatusMap 
     delete read.models
     delete read.signingIn
     delete read.loginUnfinished
+    delete read.loginRefused
     delete read.programPath
     delete read.desktopApp
     if (
@@ -451,6 +452,7 @@ export function subscriptionStatusMapOf(result: unknown): SubscriptionStatusMap 
     // a login that ended without one belongs to signed-out and nowhere else
     if (read.state === 'signed-out' && status.loginUnfinished === true) {
       read.loginUnfinished = true
+      if (status.loginRefused === 'plan') read.loginRefused = 'plan'
     }
     return read
   }

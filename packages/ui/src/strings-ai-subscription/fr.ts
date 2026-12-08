@@ -158,11 +158,13 @@ export const fr = {
   copyInfoDone: 'Copié',
   actionConnectHelp: 'Voir chaque étape à l’écran (page en coréen)',
   guidePathChatGptBody:
-    'Connectez-vous avec votre compte ChatGPT et utilisez votre forfait. Rien à installer. Le forfait gratuit ne permet qu’une utilisation limitée.',
+    "Connectez-vous avec un compte ChatGPT payant (Go, Plus, Pro ou Business) pour utiliser votre forfait. Rien à installer. Le forfait gratuit ne peut pas se connecter ici ; connectez-vous plutôt avec Codex. Même ainsi, le forfait gratuit ne permet qu'un usage limité.",
   guideUseCodex: 'Vous utilisez déjà le programme Codex sur ce PC ? Se connecter avec Codex',
   guideUseDirect: 'Se connecter directement dans l’application, sans Codex',
   chatgptLoginNote:
-    'Une page de connexion ChatGPT s’ouvre dans votre navigateur. Connectez-vous et autorisez cette application à utiliser votre forfait ChatGPT ; la connexion se fait ensuite d’elle-même.',
+    'Une page de connexion ChatGPT s’ouvre dans votre navigateur. Connectez-vous et autorisez cette application à utiliser votre forfait ChatGPT ; la connexion se fait ensuite d’elle-même. Seuls les forfaits ChatGPT Go, Plus, Pro et Business peuvent se connecter.',
+  chatgptPlanNotEligibleNote:
+    "OpenAI n'a pas autorisé l'utilisation du forfait de ce compte dans l'application. Il faut un forfait ChatGPT Go, Plus, Pro ou Business. Avec le forfait gratuit, connectez-vous avec Codex ou utilisez une IA gratuite.",
   chatgptLoginUnfinishedNote:
     'La connexion n’a pas abouti. Appuyez de nouveau pour recommencer. Pour vous connecter, vous devez autoriser l’utilisation de votre forfait ChatGPT.',
   chatgptSigningInNote:

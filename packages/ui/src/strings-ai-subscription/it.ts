@@ -156,11 +156,13 @@ export const it = {
   copyInfoDone: 'Copiato',
   actionConnectHelp: 'Guarda ogni passaggio sullo schermo (pagina in coreano)',
   guidePathChatGptBody:
-    'Accedi con il tuo account ChatGPT e usa il tuo piano. Non c’è nulla da installare. Il piano gratuito consente solo un uso limitato.',
+    'Accedi con un account ChatGPT a pagamento (Go, Plus, Pro o Business) e usa il tuo piano. Niente da installare. Il piano gratuito non può connettersi qui; connettiti invece con Codex. Anche così, il piano gratuito consente un uso limitato.',
   guideUseCodex: 'Usi già il programma Codex su questo PC? Collegati con Codex',
   guideUseDirect: 'Collegati direttamente nell’app, senza Codex',
   chatgptLoginNote:
-    'Nel browser si apre una pagina di accesso a ChatGPT. Accedi e consenti a questa app di usare il tuo piano ChatGPT; la connessione si completa da sola.',
+    'Nel browser si apre una pagina di accesso a ChatGPT. Accedi e consenti a questa app di usare il tuo piano ChatGPT; la connessione si completa da sola. Possono connettersi solo i piani ChatGPT Go, Plus, Pro e Business.',
+  chatgptPlanNotEligibleNote:
+    "OpenAI non ha consentito di usare il piano di questo account nell'app. Serve un piano ChatGPT Go, Plus, Pro o Business. Con il piano gratuito, connettiti con Codex o usa un'IA gratuita.",
   chatgptLoginUnfinishedNote:
     'L’accesso non è terminato. Premi di nuovo per ricominciare. Per collegarti devi consentire l’uso del tuo piano ChatGPT.',
   chatgptSigningInNote:

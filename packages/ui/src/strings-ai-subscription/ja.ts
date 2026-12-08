@@ -153,11 +153,13 @@ export const ja = {
   copyInfoDone: 'コピーしました',
   actionConnectHelp: '手順を画面で見る（韓国語のページ）',
   guidePathChatGptBody:
-    'ChatGPT のアカウントでログインし、そのプランの範囲で使います。インストールは不要です。無料プランで使える量はわずかです。',
+    'ChatGPT の有料アカウント（Go・Plus・Pro・Business）でログインすると、そのプランの範囲で使えます。プログラムのインストールは不要です。無料プランはここでは接続できないので、Codex で接続してください。ただし、Codex でも無料プランで使える量は少なめです。',
   guideUseCodex: 'この PC で Codex プログラムをすでに使っていますか？Codex で接続',
   guideUseDirect: 'Codex を使わず、アプリで直接接続',
   chatgptLoginNote:
-    'ブラウザーで ChatGPT のログイン画面が開きます。ログインして、このアプリが ChatGPT のプランを使うことを許可すると、自動で接続されます。',
+    'ブラウザーで ChatGPT のログイン画面が開きます。ログインして、このアプリが ChatGPT のプランを使うことを許可すると、自動で接続されます。接続できるのは ChatGPT Go・Plus・Pro・Business プランのみです。',
+  chatgptPlanNotEligibleNote:
+    'OpenAI はこのアカウントのプランをアプリで使うことを許可しませんでした。ChatGPT Go・Plus・Pro・Business プランが必要です。無料プランの場合は、Codex で接続するか無料 AI を使ってください。',
   chatgptLoginUnfinishedNote:
     'ログインが完了していません。もう一度押すと最初からやり直します。接続するには、ChatGPT のプランの使用を許可する必要があります。',
   chatgptSigningInNote:

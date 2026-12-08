@@ -49,10 +49,21 @@ const CLOCK_SKEW_SECONDS = 300
  * cancelled: the user pressed cancel, or a newer attempt replaced this one;
  * timeout: the browser never came back in time; denied: the user or OpenAI
  * refused, or the answer did not check out; no-plan: the sign-in worked but the
- * user did not allow use of the ChatGPT plan; network: OpenAI could not be
- * reached, or answered with something unusable.
+ * user did not allow use of the ChatGPT plan; not-eligible: OpenAI refused the
+ * code for this account, which is what a plan outside Go, Plus, Pro and
+ * Business gets (measured 2026-12-08 with a free account: the browser page says
+ * connected, then the exchange answers `invalid_grant`); network: OpenAI could
+ * not be reached, or answered with something unusable.
  */
-export type ChatGptSignInFailure = 'cancelled' | 'timeout' | 'denied' | 'no-plan' | 'network'
+export type ChatGptSignInFailure =
+  'cancelled' | 'timeout' | 'denied' | 'no-plan' | 'not-eligible' | 'network'
+
+/** Code-exchange errors that mean this account cannot lend its plan to the app */
+const NOT_ELIGIBLE_ERRORS = new Set([
+  'invalid_grant',
+  'subscription_sharing_user_not_eligible',
+  'subscription_sharing_v2_user_not_eligible',
+])
 
 export interface ChatGptTokenSet {
   accessToken: string
@@ -263,7 +274,9 @@ export async function exchangeChatGptCode(
       signal: withTimeout(signal),
     })
     if (response.status === 400 || response.status === 401 || response.status === 403) {
-      return { ok: false, reason: 'denied' }
+      const body = (await response.json().catch(() => ({}))) as { error?: unknown }
+      const error = typeof body.error === 'string' ? body.error : ''
+      return { ok: false, reason: NOT_ELIGIBLE_ERRORS.has(error) ? 'not-eligible' : 'denied' }
     }
     if (!response.ok) return { ok: false, reason: 'network' }
     const tokens = tokenSetOf((await response.json()) as TokenResponse, now())

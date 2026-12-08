@@ -14,7 +14,7 @@ GenOffice runs its AI on a subscription you already have: a Claude subscription 
 You need one of these. Having more than one is fine.
 
 - A Claude subscription (a Pro or Max plan; a free Claude account cannot connect), and the Claude Code program installed and signed in on this PC.
-- A ChatGPT plan. Connected directly, there is no program to install. The free plan allows only a little use. If you already use the Codex program on this PC, you can connect through Codex instead.
+- A paid ChatGPT plan (Go, Plus, Pro or Business). Connected directly, there is no program to install. OpenAI lets other apps use only paid plans, so the free plan cannot connect directly. On the free plan, install the Codex program and connect through Codex; even there, the free plan allows only a little use. If you already use the Codex program on this PC, a paid plan can connect through Codex too.
 - A Google AI plan, and the Antigravity program (`agy`) 1.5.0 or later, installed and signed in on this PC. With an older version the card shows **Update**. It counts as a subscription only when you sign in with a personal Google AI plan. Signed in another way, such as with a work account or with Google Cloud billing, the card says **Signed in, but not with a subscription**.
 
 If Claude Code, Codex or Antigravity is not installed yet, or not signed in yet, the buttons in the next section take care of it.
@@ -47,7 +47,7 @@ If the Claude or Codex card says a sign-in did not finish, choose **Open the sig
 No Claude or ChatGPT subscription? Under Settings ▸ AI, **Use for free** connects a free AI instead. Choosing **Neither yet** in the second step of the welcome screens shows the same cards, and choosing it in the AI panel when nothing is connected offers **Connect a free AI**.
 
 - **OpenRouter**: press **Connect in browser**. Your browser opens OpenRouter; sign up or sign in, and allow access. When the browser says it is connected, close the tab and come back. There is no key to copy, and the card shows how many free requests are left today.
-- **Google Gemini**: press **Get a key**, make a key in Google AI Studio, paste it into the card and press **Connect**. Only for people aged 18 or older. A key made in a Google project with billing turned on can be charged.
+- **Google Gemini**: press **Get a key**, make a key in Google AI Studio, paste it into the card and press **Connect**. Only for people aged 18 or older. A key made in a Google project with billing turned on can be charged. The free limits are small, so you can do only a little each day.
 - Once connected, that AI becomes the **AI to use**. With both connected, **Use this AI** on a card switches between them. **Disconnect** removes the key from GenOffice.
 - Free models are weaker than subscription models, and each day allows a limited number of requests. One edit of a document can take several. When today's allowance is used up, the AI panel says so, and when it can be used again.
 - While you use it for free, what you send may be used to improve that company's AI. Take care with documents that hold personal information.
@@ -121,7 +121,7 @@ Anything you hid with **Hide the selection from AI** is not sent, whichever AI y
 
 - **Terms and responsibility.** GenOffice only connects the Claude, ChatGPT or Antigravity subscription you already have, through each company's own program. It does not provide or manage those services. Your agreement with each company decides how you may use your subscription, and GenOffice is not responsible for usage limits, account suspensions or charges under those terms. Please review each company's terms before use. The same note appears in Settings ▸ AI and in the first-connection notice.
 - **Speed.** A reply through Claude Code, Codex or Antigravity starts a few seconds later than one through an API key, because the program has to start up first. ChatGPT connected directly starts no program.
-- **Free ChatGPT plan.** It shows as Connected, but its limits are small, so requests stop sooner. The usage line does not appear for it.
+- **Free ChatGPT plan.** It cannot connect on the ChatGPT card. The browser may say connected, but OpenAI refuses the last step and the card says a ChatGPT Go, Plus, Pro or Business plan is needed. It connects on the Codex card, but its limits are small, so requests stop sooner, and the usage line does not appear for it.
 - **Image generation.** When the Codex card says Connected, images are made on that ChatGPT plan (this may not work on the free plan). Claude, ChatGPT connected directly and Antigravity do not make images, so in that case an image provider key is needed. See [AI models and settings](help://ai-models).
 - **Proxies.** Claude Code and Codex do not take proxy settings from GenOffice. They use the proxy set for this PC, for example the `HTTPS_PROXY` environment variable, just as when you run them in a terminal. If they cannot connect in a terminal, they cannot connect from here either.
 - **Commands and other programs.** A request that arrives from the `ieumoffice` command or from a connected coding agent does not use your subscription unless you allow it. Even then it uses Claude Code or Codex, never ChatGPT connected directly or Antigravity. See [Connecting a coding agent](help://mcp).

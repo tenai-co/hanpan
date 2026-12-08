@@ -380,6 +380,50 @@ describe('the connection', { timeout: 20_000 }, () => {
     expect(store.current().session).toBeUndefined()
   })
 
+  // measured 2026-12-08 with a free ChatGPT account: consent and the browser page
+  // succeed, then the code exchange answers 400 invalid_grant
+  it('says the plan is not eligible when OpenAI refuses the code', async () => {
+    for (const error of ['invalid_grant', 'subscription_sharing_user_not_eligible']) {
+      const store = createChatGptConnectionMemoryStore()
+      const openai = fakeOpenAi(() => json({ error }, error === 'invalid_grant' ? 400 : 403))
+      const browser = browserReturning((authorize) => ({
+        code: 'c',
+        state: authorize.searchParams.get('state')!,
+        client_id: 'oaiapp_1',
+      }))
+      const connection = createChatGptConnection({
+        store,
+        agentName: 'x',
+        fetch: openai.fetch,
+        now: () => NOW,
+      })
+      expect(await connection.signIn({ openBrowser: browser.open, pages: PAGES }), error).toEqual({
+        ok: false,
+        reason: 'not-eligible',
+      })
+      expect(store.current().session).toBeUndefined()
+    }
+  })
+
+  it('keeps any other refusal of the code as denied', async () => {
+    const openai = fakeOpenAi(() => json({ error: 'invalid_client' }, 400))
+    const browser = browserReturning((authorize) => ({
+      code: 'c',
+      state: authorize.searchParams.get('state')!,
+      client_id: 'oaiapp_1',
+    }))
+    const connection = createChatGptConnection({
+      store: createChatGptConnectionMemoryStore(),
+      agentName: 'x',
+      fetch: openai.fetch,
+      now: () => NOW,
+    })
+    expect(await connection.signIn({ openBrowser: browser.open, pages: PAGES })).toEqual({
+      ok: false,
+      reason: 'denied',
+    })
+  })
+
   it('ends a sign-in that is cancelled', async () => {
     const connection = createChatGptConnection({
       store: createChatGptConnectionMemoryStore(),

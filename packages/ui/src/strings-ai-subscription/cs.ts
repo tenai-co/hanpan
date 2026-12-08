@@ -149,11 +149,13 @@ export const cs = {
   copyInfoDone: 'Zkopírováno',
   actionConnectHelp: 'Zobrazit každý krok na obrazovce (stránka v korejštině)',
   guidePathChatGptBody:
-    'Přihlaste se účtem ChatGPT a používejte svůj tarif. Nic není třeba instalovat. Bezplatný tarif umožňuje jen malé využití.',
+    'Přihlaste se placeným účtem ChatGPT (Go, Plus, Pro nebo Business) a používejte svůj tarif. Nic se neinstaluje. Bezplatný tarif se zde připojit nemůže; připojte se přes Codex. I tak bezplatný tarif umožňuje jen málo použití.',
   guideUseCodex: 'Už na tomto počítači používáte program Codex? Připojit přes Codex',
   guideUseDirect: 'Připojit přímo v aplikaci, bez programu Codex',
   chatgptLoginNote:
-    'V prohlížeči se otevře přihlašovací stránka ChatGPT. Přihlaste se a povolte této aplikaci používat váš tarif ChatGPT; připojení se pak dokončí samo.',
+    'V prohlížeči se otevře přihlašovací stránka ChatGPT. Přihlaste se a povolte této aplikaci používat váš tarif ChatGPT; připojení se pak dokončí samo. Připojit se lze jen s tarify ChatGPT Go, Plus, Pro a Business.',
+  chatgptPlanNotEligibleNote:
+    'OpenAI nepovolila použít tarif tohoto účtu v aplikaci. Je potřeba tarif ChatGPT Go, Plus, Pro nebo Business. S bezplatným tarifem se připojte přes Codex nebo použijte bezplatnou AI.',
   chatgptLoginUnfinishedNote:
     'Přihlášení se nedokončilo. Stiskněte tlačítko znovu a začněte od začátku. K připojení je nutné povolit používání vašeho tarifu ChatGPT.',
   chatgptSigningInNote:
