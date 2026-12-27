@@ -155,7 +155,7 @@ npm run dist:win -- -- --publish never   # nsis installer, in apps/shell/release
 
 The double `--` is required (the script calls another npm script), and
 `--publish never` keeps electron-builder from trying to upload: the builder
-configuration names this repository's GitHub Releases as the update source.
+configuration names `hanpan.tenai.kr` as the update source.
 The installer is unsigned on purpose; this project has no signing certificate.
 The full release procedure, from the version bump to the GitHub release, is in
 [docs/releasing.ko.md](docs/releasing.ko.md) (Korean).

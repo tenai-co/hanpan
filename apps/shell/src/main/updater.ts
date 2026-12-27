@@ -17,7 +17,7 @@ import { createUpdateLog, UPDATE_LOG_FILE } from './update-log'
 import type { UpdateLogger } from './update-log'
 import { reopenedByInstaller, requestUpdateRestart, updateRestartRequested } from './update-restart'
 import type { UpdateInfo } from 'electron-updater'
-import { createI18n, getUiLang, htmlLang } from '@genoffice/i18n'
+import { createI18n, getUiLang, htmlLang, PRODUCT_SITE_URL } from '@genoffice/i18n'
 import { GITHUB_LATEST_RELEASE_URL, githubReleaseTagUrl } from '@genoffice/electron-utils'
 import type {
   UpdateChannel,
@@ -34,24 +34,25 @@ import {
   setUpdateParentWindow,
   showUpdateWindow,
 } from './update-window'
-import { normalizeReleaseNotes, notesForLang } from './update-notes'
+import { normalizeReleaseNotes, notesForLang, notesNewerThan } from './update-notes'
 
 /**
- * Full-package auto-update from the GitHub Releases of the product's public
- * repository.
+ * Full-package auto-update from the product's own site (decision 0105).
  *
- * A release carries the versioned installer and its `latest.yml`
- * (docs/releasing.ko.md is the procedure). The packaged app reads the
- * repository from resources/app-update.yml, which electron-builder bakes in
- * from the `publish` config in apps/shell/electron-builder.cjs (provider
- * `github`); nothing is injected at build time and no token is involved. A
- * repository without any release, an unreachable network, or any other
- * failed check is passed over quietly: nothing is shown and the next check
- * runs as scheduled.
+ * The site serves one small feed file per channel and platform (site/updates/
+ * in this repository; docs/releasing.ko.md is the procedure). It names the
+ * version, the installer under /dl/ with its SHA-512, and the notes of the
+ * last releases; the site forwards /dl/ to the storage that holds the files.
+ * The packaged app reads the feed address from resources/app-update.yml, which
+ * electron-builder bakes in from the `publish` config in
+ * apps/shell/electron-builder.cjs (provider `generic`); nothing is injected at
+ * build time and no token is involved. An unreachable site or any other failed
+ * check is passed over quietly: nothing is shown and the next check runs as
+ * scheduled.
  *
  * UX is the strong-guidance modal card (update-window.ts), not a native
  * dialog. Windows updates through the NSIS installer (latest.yml); macOS
- * reads the zip target's latest-mac.yml but is only pointed at the release
+ * reads latest-mac.yml but is only pointed at the download
  * page (see SELF_UPDATES); Linux through the AppImage
  * target (latest-linux.yml). On Linux only AppImage runs self-update
  * (electron-updater replaces the .AppImage file in place, no root needed);
@@ -644,7 +645,7 @@ const tUpd = createI18n({
 // docs/tracking/decisions/0031-unsigned-mac-beta.md), and Squirrel.Mac only
 // installs an update into an app signed with a Developer ID. A Mac install
 // still checks the feed (latest-mac.yml), but an update it finds goes
-// straight to the window's manual phase: the release page, never a download
+// straight to the window's manual phase: the download page, never a download
 // that is bound to fail.
 const SELF_UPDATES = process.platform !== 'darwin'
 
@@ -657,32 +658,13 @@ const RECHECK_INTERVAL_MS = 4 * 60 * 60 * 1000
 // code-signing identity (Apple Team ID) change, which Squirrel.Mac rejects
 // on every retry while the error looks like a download failure to the user.
 const MANUAL_FALLBACK_AFTER = 2
-// Where a manual install starts: the repository's own release pages, never a
-// URL taken from remotely fetched update metadata. "Latest" is GitHub's newest
-// full release, so a pre-release (beta channel) gets its own page instead.
+// Where a manual install starts: a fixed address, never a URL taken from
+// remotely fetched update metadata. The product site offers the newest full
+// release for Windows and Mac; a pre-release and the Linux packages are only on
+// GitHub.
 function manualDownloadUrlFor(version: string | null): string {
-  return version !== null && version.includes('-')
-    ? githubReleaseTagUrl(version)
-    : GITHUB_LATEST_RELEASE_URL
-}
-
-// electron-updater error codes that mean "the repository has nothing to offer
-// this install" rather than "the check could not run": an empty release list
-// (ERR_XML_MISSED_ELEMENT — what GitHub serves before the first release), no
-// full release for "latest" to resolve to, a release without this platform's
-// feed file, or a 404 for the list itself.
-const NO_RELEASE_ERROR_CODES = new Set([
-  'ERR_XML_MISSED_ELEMENT',
-  'ERR_UPDATER_NO_PUBLISHED_VERSIONS',
-  'ERR_UPDATER_INVALID_RELEASE_FEED',
-  'ERR_UPDATER_LATEST_VERSION_NOT_FOUND',
-  'ERR_UPDATER_CHANNEL_FILE_NOT_FOUND',
-  'HTTP_ERROR_404',
-])
-
-function isNoReleaseError(err: unknown): boolean {
-  const code = (err as { code?: unknown } | null)?.code
-  return typeof code === 'string' && NO_RELEASE_ERROR_CODES.has(code)
+  if (version !== null && version.includes('-')) return githubReleaseTagUrl(version)
+  return process.platform === 'linux' ? GITHUB_LATEST_RELEASE_URL : PRODUCT_SITE_URL
 }
 
 let started = false
@@ -697,10 +679,9 @@ let resetDownloadFlow: (() => void) | null = null
 
 // electron-updater feed name per user-facing channel. The platform suffix is
 // appended by electron-updater itself: 'beta' resolves to beta.yml on
-// Windows, beta-mac.yml on macOS, beta-linux.yml on Linux x64. On GitHub the
-// beta channel is the repository's pre-releases (see selectChannel); a
-// release there carries latest.yml whatever its version, and the provider
-// falls back to that file when the release has no beta.yml.
+// Windows, beta-mac.yml on macOS, beta-linux.yml on Linux x64. The site always
+// has both; the beta files name the full release once that is the newer one
+// (tools/hanpan-release/make-feed.mjs).
 const CHANNEL_FEED: Record<UpdateChannel, string> = { stable: 'latest', beta: 'beta' }
 
 // true once the packaged-run updater is configured; channel switches before
@@ -761,11 +742,6 @@ function selectChannel(channel: UpdateChannel): void {
   // the channel setter unconditionally flips allowDowngrade to true; force it
   // back off since a beta user switching to stable must not downgrade
   autoUpdater.allowDowngrade = false
-  // The GitHub provider resolves stable to the repository's "latest" release,
-  // which is never a pre-release, and only looks at pre-releases when this is
-  // on. Set both ways: electron-updater turns it on by itself whenever the
-  // installed version is a pre-release.
-  autoUpdater.allowPrerelease = channel === 'beta'
 }
 
 export function applyUpdateChannel(channel: UpdateChannel): void {
@@ -781,8 +757,7 @@ export function applyUpdateChannel(channel: UpdateChannel): void {
  * Unlike the silent launch/periodic checks, every outcome gets explicit
  * feedback: an available update opens the standard update window (even a
  * version dismissed with "later" this session — the user just asked for it),
- * up-to-date and failure each get a dialog (a repository with no release to
- * offer counts as up-to-date, not as a failure), and installs with no
+ * up-to-date and failure each get a dialog, and installs with no
  * self-update mechanism (dev runs, Linux .deb) are pointed at the download
  * page instead of being told they're current. */
 export async function checkForUpdatesNow(): Promise<void> {
@@ -803,7 +778,7 @@ export async function checkForUpdatesNow(): Promise<void> {
         defaultId: 0,
         cancelId: 0,
       })
-      if (response === 1) void shell.openExternal(GITHUB_LATEST_RELEASE_URL)
+      if (response === 1) void shell.openExternal(manualDownloadUrlFor(null))
       return
     }
     dismissedVersion = null
@@ -813,21 +788,19 @@ export async function checkForUpdatesNow(): Promise<void> {
       if (result === null) throw new Error('Update check was skipped')
     } catch (err) {
       log('manual check failed:', (err as Error)?.message ?? err)
-      if (!isNoReleaseError(err)) {
-        await dialog.showMessageBox({
-          type: 'warning',
-          title: tUpd(lang, 'updTitle'),
-          message: tUpd(lang, 'updCheckFailed'),
-          buttons: ['OK'],
-          defaultId: 0,
-          cancelId: 0,
-        })
-        return
-      }
+      await dialog.showMessageBox({
+        type: 'warning',
+        title: tUpd(lang, 'updTitle'),
+        message: tUpd(lang, 'updCheckFailed'),
+        buttons: ['OK'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return
     }
     // an available update already opened the update window via the
     // 'update-available' handler; only "nothing new" needs a dialog here
-    if (result?.isUpdateAvailable) return
+    if (result.isUpdateAvailable) return
     await dialog.showMessageBox({
       type: 'info',
       title: tUpd(lang, 'updTitle'),
@@ -856,7 +829,7 @@ export function initAutoUpdater(
     initFakeUpdate(getWindow, process.env.GENOFFICE_FAKE_UPDATE)
     return
   }
-  // Unpacked runs have no app-update.yml and must not ask GitHub with a
+  // Unpacked runs have no app-update.yml and must not ask the site with a
   // dev version. Windows updates via NSIS (latest.yml), macOS via the zip
   // target + latest-mac.yml (Squirrel.Mac requires a signed, notarized app
   // — dmg is first-install only), Linux via the AppImage target +
@@ -878,11 +851,6 @@ export function initAutoUpdater(
   log('running', app.getVersion(), 'on the', initialChannel, `channel${launchedBy}`)
   selectChannel(initialChannel)
   autoUpdater.autoDownload = false
-  // The window shows what changed before the user starts the download
-  // (docs/plans/update-details.md). The full changelog collects the bodies of
-  // every release newer than this install from the feed request the GitHub
-  // provider already makes — no extra network call.
-  autoUpdater.fullChangelog = true
   // The installer is started here at will-quit (startInstaller below), never
   // by electron-updater's own quit hook: the quit is certain by then, so the
   // installer cannot close the app over a save prompt, and every start is
@@ -891,6 +859,10 @@ export function initAutoUpdater(
   // full-package policy: never attempt blockmap differential downloads
   // (a release then needs only the installer and its latest.yml)
   autoUpdater.disableDifferentialDownload = true
+  // electron-updater sends a random id kept per install with every check, for
+  // staged rollouts this product does not use; a fixed value takes its place so
+  // a check says nothing about which install is asking (PRIVACY.md)
+  autoUpdater.requestHeaders = { 'x-user-staging-id': 'none' }
   installResumeDownload(autoUpdater as unknown as Parameters<typeof installResumeDownload>[0])
 
   let latestSeenVersion: string | null = null
@@ -997,6 +969,12 @@ export function initAutoUpdater(
     percent,
   })
 
+  // The window shows what changed before the user starts the download
+  // (docs/plans/update-details.md); the feed file carries the notes, so this
+  // makes no extra network call.
+  const notesOf = (info: UpdateInfo): UpdateReleaseNotes | null =>
+    normalizeReleaseNotes(notesNewerThan(info.releaseNotes, app.getVersion()))
+
   const failDownload = (): void => {
     if (!downloadInFlight) return
     downloadInFlight = false
@@ -1056,6 +1034,13 @@ export function initAutoUpdater(
     onOpenDownload: () => {
       void shell.openExternal(manualDownloadUrlFor(latestSeenVersion))
     },
+    onOpenNotes: () => {
+      void shell.openExternal(
+        latestSeenVersion === null
+          ? GITHUB_LATEST_RELEASE_URL
+          : githubReleaseTagUrl(latestSeenVersion),
+      )
+    },
   }
 
   autoUpdater.on('error', (err) => {
@@ -1090,12 +1075,12 @@ export function initAutoUpdater(
             ? 'install-failed'
             : 'available'
       percent = 0
-      latestSeenNotes = normalizeReleaseNotes(info.releaseNotes)
+      latestSeenNotes = notesOf(info)
     } else {
       // a repeated event for the same version (periodic recheck) refreshes
       // the notes only when the feed carried some — never wipe already known
       // notes with a notes-less repeat
-      latestSeenNotes = normalizeReleaseNotes(info.releaseNotes) ?? latestSeenNotes
+      latestSeenNotes = notesOf(info) ?? latestSeenNotes
     }
     latestSeenVersion = info.version
     log('update available:', info.version)
@@ -1165,6 +1150,9 @@ function initFakeUpdate(getWindow: () => BrowserWindow | null, version: string):
     },
     onOpenDownload: () => {
       log('[fake] open download page requested')
+    },
+    onOpenNotes: () => {
+      log('[fake] open the notes on GitHub requested')
     },
   }
   // two sections show the skipped-versions layout (per-version headings)

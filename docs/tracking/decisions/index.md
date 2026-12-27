@@ -105,3 +105,4 @@
 | [0102](0102-hanpan-cad-dwg-and-line-editing.md)               | AI 도면이 DWG를 열고(acad-ts, MIT), 받은 도면의 선·글자를 손과 AI로 고친다(0101 일부 대체)             | 2026-11-21 |
 | [0103](0103-hanpan-antigravity-acp.md)                        | Google Antigravity 구독은 공식 ACP(`agy acp`)로, 사람이 직접 입력한 요청에만 쓴다(자동·일괄 호출 제외) | 2026-11-30 |
 | [0104](0104-hanpan-azure-code-signing.md)                     | Windows 정식판은 Azure Artifact Signing으로 TEN AI Co., Ltd. 이름의 서명을 붙인다                      | 2026-12-03 |
+| [0105](0105-hanpan-download-host.md)                          | 설치 파일과 업데이트는 `hanpan.tenai.kr`에서 받고, 파일은 tenai.kr Supabase에 둔다(GitHub 릴리스 병행) | 2026-12-27 |

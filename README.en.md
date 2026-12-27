@@ -256,9 +256,10 @@ IeumOffice can be installed next to GenOffice. It registers only its own names
 
 ## Download and install
 
-Installers are published on the
-[Releases page](https://github.com/pblsketch/openoffice/releases) as
-`IeumOffice-Setup-<version>.exe`, for 64-bit Windows 10 and 11. If that page
+Get Hanpan for Windows and Mac from [hanpan.tenai.kr](https://hanpan.tenai.kr/).
+Every version is also on the
+[Releases page](https://github.com/tenai-co/hanpan/releases) as
+`Hanpan-Setup-<version>.exe`, for 64-bit Windows 10 and 11. If that page
 is still empty, no release has been published yet; build from source instead.
 
 **From the release after 0.23.3, the installer is code-signed by
@@ -267,8 +268,7 @@ are unsigned, and Windows warns that their publisher is unknown. While few
 people have downloaded a signed release, Windows may still show a "Windows
 protected your PC" window: check that the publisher is `TEN AI Co., Ltd.` and
 choose **More info → Run anyway** (the wording differs between Windows
-versions). Download the installer only from the Releases page of this
-repository.
+versions). Download the installer only from these two places.
 
 ### Mac (beta)
 
@@ -345,9 +345,10 @@ so the archive does not offer them. See
 
 ## Updates
 
-The Windows app and the Linux `AppImage` look at this repository's GitHub
-Releases shortly after they start and every four hours after that, and offer
-the new version in an update window. If there is no release, no network or the
+The Windows app and the Linux `AppImage` check `hanpan.tenai.kr`
+shortly after they start and every four hours after that, and offer
+the new version in an update window (versions up to 0.23.6 check GitHub
+Releases). If there is no new version, no network or the
 check fails, nothing happens and the app keeps working. To check yourself, use
 **Menu (☰) → Check for Updates…** at the left of the tab bar
 (**Help → Check for Updates…** on a Mac). Pre-release versions are offered
@@ -451,7 +452,7 @@ stay on your PC. When you use AI, the document content and the conversation go
 to Anthropic or OpenAI under your own account (or to the company whose API key
 you entered), and whether they are used for training is decided by your
 account settings there. Search queries go to Parallel and DuckDuckGo by
-default, and update checks go to GitHub. When an editor or the app stops
+default, and update checks go to `hanpan.tenai.kr`. When an editor or the app stops
 abnormally, only the time, what stopped, the reason, the editor and the memory
 use at that moment (numbers only) are written to `crash-log.jsonl` in the data
 folder, and the same numbers are written when the PC runs short of memory

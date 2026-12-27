@@ -1,16 +1,19 @@
 import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NsisUpdater } from 'electron-updater/out/NsisUpdater'
-import { PRODUCT_REPO_NAME, PRODUCT_REPO_OWNER } from '@genoffice/i18n'
+import { GenericProvider } from 'electron-updater/out/providers/GenericProvider'
+import { PRODUCT_UPDATE_FEED_URL } from '@genoffice/i18n'
 
 /**
  * What the update feed is configured to be, as opposed to how the updater
  * behaves on it (updater.test.ts): the installer is built unsigned and must
- * still be able to update itself from the product's GitHub Releases, and
+ * still be able to update itself from the product's own site, and
  * nothing of the upstream vendor's update service is left in the updater.
  */
 
@@ -57,9 +60,8 @@ describe('unsigned Windows builds can update', () => {
 
   it('skips the signature check when app-update.yml names no publisher', async () => {
     const { outcome, verify } = verifySignature({
-      provider: 'github',
-      owner: PRODUCT_REPO_OWNER,
-      repo: PRODUCT_REPO_NAME,
+      provider: 'generic',
+      url: PRODUCT_UPDATE_FEED_URL,
       updaterCacheDirName: 'ieumoffice-updater',
     })
     // null is "nothing wrong": NsisUpdater goes on to install the download
@@ -69,9 +71,8 @@ describe('unsigned Windows builds can update', () => {
 
   it('would enforce it as soon as a publisher is baked in', async () => {
     const { outcome, verify } = verifySignature({
-      provider: 'github',
-      owner: PRODUCT_REPO_OWNER,
-      repo: PRODUCT_REPO_NAME,
+      provider: 'generic',
+      url: PRODUCT_UPDATE_FEED_URL,
       publisherName: ['Some Publisher'],
     })
     await expect(outcome).resolves.toBe('not signed by the publisher')
@@ -83,9 +84,12 @@ describe('unsigned Windows builds can update', () => {
     // publisherName only from a signing certificate it was configured with
     // (app-builder-lib PublishManager.getAppUpdatePublishConfiguration)
     const config = loadBuilderConfig()
+    // channel: a pre-release build would otherwise write beta.yml, which the
+    // release workflows do not look for
     expect(config.publish).toEqual([
-      { provider: 'github', owner: PRODUCT_REPO_OWNER, repo: PRODUCT_REPO_NAME },
+      { provider: 'generic', url: PRODUCT_UPDATE_FEED_URL, channel: 'latest' },
     ])
+    expect(PRODUCT_UPDATE_FEED_URL).toBe('https://hanpan.tenai.kr/updates/')
     expect(config.win.signtoolOptions).toBeUndefined()
     expect(config.win.azureSignOptions).toBeUndefined()
     expect(config.win.verifyUpdateCodeSignature).not.toBe(true)
@@ -94,6 +98,63 @@ describe('unsigned Windows builds can update', () => {
       loadBuilderConfig({ GENOFFICE_UPDATE_URL: 'https://updates.example.test/x' }).publish,
     ).toEqual(config.publish)
   })
+})
+
+describe('the update files in this repository', () => {
+  let close: (() => void) | null = null
+  afterEach(() => close?.())
+
+  /** serves site/ the way hanpan.tenai.kr does */
+  async function serveSite(): Promise<string> {
+    const server = createServer((req, res) => {
+      try {
+        res.end(readFileSync(join(ROOT, 'site', new URL(req.url!, 'http://site').pathname)))
+      } catch {
+        res.writeHead(404).end()
+      }
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    close = () => server.close()
+    return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  }
+
+  // the updater's own file per channel and platform
+  it.each([
+    ['latest', 'win32', '.exe'],
+    ['beta', 'win32', '.exe'],
+    ['latest', 'darwin', '.dmg'],
+    ['beta', 'darwin', '.dmg'],
+    ['latest', 'linux', '.AppImage'],
+    ['beta', 'linux', '.AppImage'],
+  ])(
+    'electron-updater reads %s on %s and finds the file at /dl/',
+    async (channel, platform, ext) => {
+      const site = await serveSite()
+      const provider = new GenericProvider(
+        { provider: 'generic', url: `${site}/updates/` },
+        { channel, isAddNoCacheQuery: true } as never,
+        {
+          isUseMultipleRangeRequest: false,
+          platform,
+          executor: {
+            request: async (options: { path: string }) => {
+              const answer = await fetch(site + options.path)
+              if (!answer.ok) throw new Error(`HTTP ${answer.status} ${options.path}`)
+              return answer.text()
+            },
+          },
+        } as never,
+      )
+      const info = await provider.getLatestVersion()
+      expect(info.version).toMatch(/^\d+\.\d+\.\d+/)
+      const urls = provider.resolveFiles(info).map((file) => file.url.href)
+      expect(urls.length).toBeGreaterThan(0)
+      for (const url of urls) expect(url.startsWith(`${site}/dl/${info.version}/`), url).toBe(true)
+      expect(urls.some((url) => url.endsWith(ext))).toBe(true)
+      const notes = info.releaseNotes as { version: string }[]
+      expect(notes[0]!.version).toBe(info.version)
+    },
+  )
 })
 
 describe('macOS builds carry no Apple Developer ID', () => {
@@ -149,13 +210,14 @@ describe('no trace of the upstream update service', () => {
     const text = readFileSync(join(ROOT, file), 'utf8')
     expect(text).not.toMatch(/azure/i)
     expect(text).not.toContain('GENOFFICE_UPDATE_URL')
-    // no literal address at all: every link comes from the repository constants
+    // no literal address at all: every link comes from the shared constants
     expect(text).not.toMatch(/https?:\/\//)
   })
 
-  it('the updater takes its download links from the repository constants', () => {
+  it('the updater takes its download links from the shared constants', () => {
     const text = readFileSync(join(ROOT, 'apps/shell/src/main/updater.ts'), 'utf8')
-    expect(text).toContain('GITHUB_LATEST_RELEASE_URL')
+    expect(text).toContain('PRODUCT_SITE_URL')
+    expect(text).toContain('githubReleaseTagUrl')
     // and no longer derives one from the feed file on disk
     expect(text).not.toContain("from 'node:fs'")
   })

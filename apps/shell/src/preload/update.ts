@@ -20,6 +20,9 @@ const api: UpdateWindowApi = {
   openDownload() {
     void ipcRenderer.invoke(UPDATE_CHANNELS.openDownload)
   },
+  openNotes() {
+    void ipcRenderer.invoke(UPDATE_CHANNELS.openNotes)
+  },
   onState(handler) {
     const listener = (_event: IpcRendererEvent, state: UpdateUiState) => handler(state)
     ipcRenderer.on(UPDATE_CHANNELS.changed, listener)

@@ -8,8 +8,8 @@ import type {
 } from '../shared/update-api'
 
 /**
- * Converts the release body the GitHub update feed hands over — GitHub's own
- * HTML rendering of the release description — into the small, safe block tree
+ * Converts the release bodies the update feed carries — GitHub's own HTML
+ * rendering of the release descriptions — into the small, safe block tree
  * the update window draws (docs/plans/update-details.md). Remote text never
  * reaches the window as HTML: here it becomes plain runs only; images, links
  * and unknown markup lose everything but their text; scripts and styles are
@@ -76,6 +76,46 @@ export function normalizeReleaseNotes(input: unknown): UpdateReleaseNotes | null
   const kept = capped.sections.filter((section) => section.blocks.length > 0)
   if (kept.length === 0) return null
   return { sections: kept, truncated: truncated || capped.truncated }
+}
+
+/** `[core, pre-release]` identifiers of a version, or null when it is not one */
+function versionParts(version: unknown): [string[], string[]] | null {
+  if (typeof version !== 'string') return null
+  const match = /^v?(\d+\.\d+\.\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(version)
+  return match ? [match[1]!.split('.'), match[2]?.split('.') ?? []] : null
+}
+
+/** semver order of two identifier lists: numbers by value and below words, then the longer list */
+function compareIdentifiers(a: string[], b: string[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i] === b[i]) continue
+    const numeric = [/^\d+$/.test(a[i]!), /^\d+$/.test(b[i]!)]
+    if (numeric[0] && numeric[1]) return Number(a[i]) - Number(b[i])
+    if (numeric[0] !== numeric[1]) return numeric[0] ? -1 : 1
+    return a[i]! < b[i]! ? -1 : 1
+  }
+  return a.length - b.length
+}
+
+/**
+ * The feed carries the notes of the last releases whatever version asks; this
+ * keeps the ones the user has not installed yet. Anything but a list (one body
+ * without a version) is passed on as it is; entries whose version cannot be
+ * read are dropped.
+ */
+export function notesNewerThan(input: unknown, currentVersion: string): unknown {
+  if (!Array.isArray(input)) return input
+  const current = versionParts(currentVersion)
+  if (current === null) return input
+  return input.filter((entry: { version?: unknown } | null) => {
+    const parts = versionParts(entry?.version)
+    if (parts === null) return false
+    const core = compareIdentifiers(parts[0], current[0])
+    if (core !== 0) return core > 0
+    // same numbers: a full release is above its pre-releases
+    if (current[1].length === 0) return false
+    return parts[1].length === 0 || compareIdentifiers(parts[1], current[1]) > 0
+  })
 }
 
 /** the heading that starts the English part of a release body (decision 0100) */

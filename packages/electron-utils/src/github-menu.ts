@@ -14,7 +14,7 @@ export const GITHUB_REPO_DISPLAY = `github.com/${GITHUB_REPO_SLUG}`
 /** issue tracker, and the form that reports a new problem */
 export const GITHUB_ISSUES_URL = `${GITHUB_REPO_URL}/issues`
 export const GITHUB_NEW_ISSUE_URL = `${GITHUB_ISSUES_URL}/new`
-/** every published version, and the page a manual download starts from */
+/** every published version; a manual download starts at PRODUCT_SITE_URL (@genoffice/i18n) */
 export const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`
 export const GITHUB_LATEST_RELEASE_URL = `${GITHUB_RELEASES_URL}/latest`
 

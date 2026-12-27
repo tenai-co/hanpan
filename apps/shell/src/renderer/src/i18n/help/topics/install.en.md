@@ -1,6 +1,6 @@
 # Installing GenOffice
 
-Every version is published on the [Releases page](https://github.com/tenai-co/hanpan/releases/latest) of the project on GitHub (the download page where new versions are posted). The operating system Hanpan is released for is Windows. Versions for Mac (Apple Silicon and Intel) and Linux are posted alongside as betas. The betas are not checked by the maker directly; they are checked through users' reports.
+Get the latest version for Windows and Mac from the [Hanpan website](https://hanpan.tenai.kr/). The Linux files, older versions and test versions are on the [Releases page](https://github.com/tenai-co/hanpan/releases) on GitHub (where the files of every version are posted). The operating system Hanpan is released for is Windows. Versions for Mac (Apple Silicon and Intel) and Linux are posted alongside as betas. The betas are not checked by the maker directly; they are checked through users' reports.
 
 ## Pick the file for your machine
 
@@ -17,13 +17,13 @@ To see which Mac you have, open the Apple menu ▸ **About This Mac** and look a
 
 ## On Windows
 
-1. Download `GenOffice-Setup-<version>.exe` from the Releases page.
-2. Run it. The installer is not code-signed (signed with an electronic certificate that proves who made it), so Windows may first show a blue "Windows protected your PC" window. Choose **More info**, then **Run anyway**. The exact wording depends on your Windows version.
+1. Press **Download for Windows** on the [Hanpan website](https://hanpan.tenai.kr/).
+2. Run it. While few people have downloaded a new version yet, Windows may first show a blue "Windows protected your PC" window. Choose **More info**, check that the publisher is **TEN AI Co., Ltd.**, then choose **Run anyway**. The exact wording depends on your Windows version.
 3. Follow the installer to the end.
 
 It puts GenOffice in the Start menu and registers `.docx`, `.xlsx`, `.pptx`, `.pdf` and similar files, so double-clicking a file opens it in GenOffice. At its first start the Windows version makes a **security key**, the key file that opens the app (see [Settings, language, theme and MCP integrations](help://settings-integrations)).
 
-Because the installer is not signed, only run one you downloaded from the Releases page above.
+Only run an installer you downloaded from the website or the Releases page above.
 
 ## On a Mac (beta)
 
@@ -54,12 +54,12 @@ On Linux **only the AppImage updates itself.** If you installed the deb or rpm, 
 
 ## Updates
 
-- GenOffice looks for a newer version on the same GitHub Releases page. When one is published, the **A new version is available** window appears, and **Settings ▸ About** shows **Update available**. In Settings, press **Update to …**, wait for the download, then press **Restart & install**. On Windows an installer window shows the progress; when it finishes, GenOffice opens again with the documents you had open. The update installs only when you press that button, never when you simply close the app.
+- GenOffice looks for a newer version on its website (`hanpan.tenai.kr`), so it can also update in workplaces that block GitHub. When one is published, the **A new version is available** window appears, and **Settings ▸ About** shows **Update available**. In Settings, press **Update to …**, wait for the download, then press **Restart & install**. On Windows an installer window shows the progress; when it finishes, GenOffice opens again with the documents you had open. The update installs only when you press that button, never when you simply close the app.
 - The Mac version and the Linux deb and rpm installs cannot install an update themselves. The Mac version tells you when a new version is out and points you to the download page. The deb and rpm installs point you to the download page when you check for updates.
 - To check right away, press **Menu (☰) ▸ Check for Updates…** at the left of the tab strip. On a Mac it is **Help ▸ Check for Updates…** in the menu bar.
 - When an automatic check fails (for example, no network), nothing pops up and the app keeps working. When you check from the menu, a failure shows a warning, and if there is nothing new you see an "up to date" message.
 - **Update Channel** is also under **Settings ▸ About**: choose **Stable** or **Beta**. Changing it checks for an update on the new channel at once. Switching from Beta back to Stable does not reinstall an older Stable version over the Beta you have.
-- Updates are not code-signed either. Instead, before installing one, the app checks that the downloaded file matches the checksum published with that release.
+- Before installing an update, the app checks that the downloaded file matches the checksum published with it. On Windows it also checks that the file is signed by **TEN AI Co., Ltd.** and does not install it otherwise.
 - If **Restart & install** closes the app but the new version is not installed, the next start says so and offers the update again. This time the installer opens in its own window, so you can follow the progress and answer an administrator prompt. If that does not work either, the update window points you to the download page; installing from the file you get there keeps your settings and documents. What the updater did is written to `update-log.txt` in the app's data folder (type `%APPDATA%\GenOffice` into the File Explorer address bar to open that folder). Attach that file when you report the problem.
 
 ## The version you are running

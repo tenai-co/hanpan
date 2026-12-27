@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeReleaseNotes } from '../src/main/update-notes'
+import { normalizeReleaseNotes, notesNewerThan } from '../src/main/update-notes'
 import type { UpdateNoteBlock } from '../src/shared/update-api'
 
 /**
@@ -216,5 +216,30 @@ describe('normalizeReleaseNotes — size caps', () => {
     expect(notes.truncated).toBe(true)
     const block = notes.sections[0]!.blocks[0]!
     expect(block.kind === 'paragraph' ? block.runs[0]!.text.length : 0).toBeLessThanOrEqual(48_000)
+  })
+})
+
+describe('notesNewerThan', () => {
+  const note = (version: unknown) => ({ version, note: `<p>${String(version)}</p>` })
+
+  it('keeps the versions above the installed one, in their order', () => {
+    const all = [note('0.23.8'), note('0.23.7'), note('0.23.6')]
+    expect(notesNewerThan(all, '0.23.6')).toEqual(all.slice(0, 2))
+    // numbers, not text
+    expect(notesNewerThan([note('0.23.10'), note('0.23.9')], '0.23.9')).toEqual([note('0.23.10')])
+  })
+
+  it('orders pre-releases below their full release', () => {
+    const all = [note('0.24.0'), note('0.24.0-beta.10'), note('0.24.0-beta.2'), note('0.23.9')]
+    expect(notesNewerThan(all, '0.24.0-beta.2')).toEqual(all.slice(0, 2))
+    expect(notesNewerThan(all, '0.24.0')).toEqual([])
+  })
+
+  it('passes a single body through and drops entries without a readable version', () => {
+    expect(notesNewerThan('<p>body</p>', '0.23.6')).toBe('<p>body</p>')
+    expect(notesNewerThan(null, '0.23.6')).toBeNull()
+    expect(notesNewerThan([note('0.23.7'), note('next'), note(7), null, 'x'], '0.23.6')).toEqual([
+      note('0.23.7'),
+    ])
   })
 })
