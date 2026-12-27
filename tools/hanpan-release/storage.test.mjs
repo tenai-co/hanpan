@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CHUNK, objectPath, publicUrl, releaseFiles, uploadObject } from './storage.mjs'
+import { CHUNK, checkGuard, objectPath, publicUrl, releaseFiles, uploadObject } from './storage.mjs'
 import { checkAgainstFeeds, configFrom } from './upload-release.mjs'
 
 const PASSWORD = 'pw-never-shown'
@@ -16,7 +16,7 @@ const sha = (b) => createHash('sha512').update(b).digest('base64')
 const PATH = 'releases/0.23.6/a.exe'
 
 async function withServer(opts, run) {
-  const seen = { patches: [], heads: 0, creates: [], foreign: 0 }
+  const seen = { patches: [], heads: 0, creates: [], guard: [] }
   const objects = new Map(Object.entries(opts.objects ?? {}))
   const uploads = new Map()
   const server = createServer(async (req, res) => {
@@ -35,6 +35,18 @@ async function withServer(opts, run) {
       return objects.has(key) ? end(200, {}, objects.get(key)) : end(400)
     }
     if (req.headers.authorization !== `Bearer ${TOKEN}`) return end(401)
+    if (req.url.startsWith('/storage/v1/object/')) {
+      const key = req.url.split('/hanpan-releases/')[1]
+      if (req.method === 'GET') return objects.has(key) ? end(200, {}, objects.get(key)) : end(400)
+      seen.guard.push(req.method)
+      if (req.method === 'POST' && !objects.has(key))
+        return end(200, {}, objects.set(key, body) && '{}')
+      if (req.method === 'PUT' && opts.mayReplace)
+        return end(200, {}, objects.set(key, body) && '{}')
+      if (req.method === 'DELETE' && opts.mayDelete)
+        return end(200, {}, objects.delete(key) && '{}')
+      return end(400)
+    }
     if (req.method === 'POST') {
       if (opts.denied) return end(403, {}, `no ${TOKEN}`)
       const meta = Object.fromEntries(
@@ -83,7 +95,8 @@ async function withServer(opts, run) {
     })
   }
   try {
-    await run({ send, seen, objects })
+    const guard = () => checkGuard({ cfg, allowLoopback: true })
+    await run({ send, seen, objects, guard })
   } finally {
     server.closeAllConnections()
     server.close()
@@ -137,6 +150,17 @@ test('a file already there passes only when it is the same file', async () => {
     await assert.rejects(send(randomBytes(5000)), /already exists with different content/)
     assert.equal(seen.patches.length, 0)
   })
+})
+
+test('the account is refused when it can replace or delete a file', async () => {
+  await withServer({}, async ({ guard, seen, objects }) => {
+    await guard()
+    await guard()
+    assert.deepEqual(seen.guard, ['POST', 'PUT', 'DELETE', 'POST', 'PUT', 'DELETE'])
+    assert.deepEqual([...objects.keys()], ['guard/check.txt'])
+  })
+  await withServer({ mayReplace: true }, async ({ guard }) => assert.rejects(guard(), /replace/))
+  await withServer({ mayDelete: true }, async ({ guard }) => assert.rejects(guard(), /delete/))
 })
 
 test('does not follow an upload address on another host', async () => {

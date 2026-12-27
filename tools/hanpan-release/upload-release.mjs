@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { parseFeed } from './feed-yaml.mjs'
-import { objectPath, releaseFiles, sha512Of, uploadObject } from './storage.mjs'
+import { checkGuard, objectPath, releaseFiles, sha512Of, uploadObject } from './storage.mjs'
 
 const SETTINGS = { url: 'URL', key: 'KEY', email: 'EMAIL', password: 'PASSWORD' }
 
@@ -57,6 +57,8 @@ async function main() {
   if (!values.version || !values.dir) throw new Error('usage: --version <version> --dir <folder>')
   const cfg = configFrom(process.env)
   await checkAgainstFeeds(values)
+  await checkGuard({ cfg })
+  console.log('guard     the account can neither replace nor delete')
   for (const name of Object.values(releaseFiles(values.version))) {
     const result = await uploadObject({
       cfg,

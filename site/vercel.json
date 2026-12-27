@@ -29,7 +29,18 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/dl/:path*",
+      "destination": "https://pjulgdlbgaobyvnfjzhe.supabase.co/storage/v1/object/public/hanpan-releases/releases/:path*",
+      "permanent": false
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/download/:platform",
+      "destination": "/api/download?platform=:platform"
+    },
     {
       "source": "/",
       "has": [
