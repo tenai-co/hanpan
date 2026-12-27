@@ -102,7 +102,7 @@
 **Files:**
 
 - Create: `.github/workflows/publish-storage.yml`
-- Modify: `.github/workflows/ci.yml` (`tools/site-routing.test.mjs`를 돌리는 자리에 `tools/release/*.test.mjs` 추가)
+- Modify: `.github/workflows/ci.yml` (`docs` 작업과 코드 시험 작업에 `node --test tools/site-routing.test.mjs tools/release/*.test.mjs` 추가. 홈페이지 시험은 지금 자동 검사에서 돌지 않는다)
 
 - [ ] **Step 1:** `workflow_dispatch`, 입력 `release_tag`(필수). `github.ref == 'refs/heads/main'`일 때만, 권한 `contents: read`. 태그 모양은 `windows-build.yml`의 `attach`와 같은 정규식으로 본다. 입력은 `env`로만 넘긴다.
 - [ ] **Step 2:** `gh release download`로 작업 1의 여섯 파일과 `latest*.yml`을 받고, 안내 파일의 `sha512`와 맞는지 본 뒤 `upload-release.mjs`를 돌린다.
@@ -162,7 +162,7 @@
   - `notesNewerThan([0.23.8, 0.23.7, 0.23.6], '0.23.6')`은 앞의 둘만, 글자 하나짜리 본문은 그대로, 버전 모양이 틀린 항목은 뺀다.
   - 실제 `GenericProvider`에 127.0.0.1 서버를 물려 `latest.yml`과 `beta.yml`을 읽고, `/dl/…` 주소가 서버 주소로 풀린다.
   - `installResumeDownload`가 307을 따라가고, 끊긴 뒤 `Range`로 이어 받아 SHA-512가 맞는다.
-- [ ] **Step 2:** `npx vitest run --project shell update-feed-config updater update-notes` → 새 시험 FAIL.
+- [ ] **Step 2:** `npm run test -w @genoffice/shell -- update-feed-config updater update-notes update-resume` → 새 시험 FAIL.
 - [ ] **Step 3: 구현한다.** `fullChangelog`, `allowPrerelease`는 GitHub 방식 전용이라 뺀다. `normalizeReleaseNotes`를 부르는 두 곳 앞에 `notesNewerThan`을 넣는다. 파일 위쪽 설명 주석도 새 길로 고친다.
 - [ ] **Step 4:** 같은 시험과 `npm run test -w @genoffice/i18n -w @genoffice/electron-utils` → PASS.
 - [ ] **Step 5:** 커밋 `feat(hanpan): update from hanpan.tenai.kr instead of GitHub`.
