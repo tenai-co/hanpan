@@ -109,7 +109,7 @@ function render(state: UpdateUiState): void {
     'error',
     state.phase === 'error' || state.phase === 'manual' || state.phase === 'install-failed',
   )
-  // in the manual phase the main button already opens the same release page
+  // in the manual phase the main button already opens the download page
   notesMore.style.display = state.phase === 'manual' ? 'none' : ''
 
   switch (state.phase) {

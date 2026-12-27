@@ -61,6 +61,7 @@ const updaterState = {
   disableDifferentialDownload: false,
   channel: null as string | null,
   allowDowngrade: false,
+  requestHeaders: null as Record<string, string> | null,
 }
 const checkForUpdates = vi.fn(() => Promise.resolve(null))
 const downloadUpdate = vi.fn<(token?: FakeCancellationToken) => Promise<unknown>>(() =>
@@ -94,6 +95,9 @@ vi.mock('electron-updater', () => ({
     },
     set disableDifferentialDownload(v: boolean) {
       updaterState.disableDifferentialDownload = v
+    },
+    set requestHeaders(v: Record<string, string> | null) {
+      updaterState.requestHeaders = v
     },
     set channel(v: string | null) {
       updaterState.channel = v
@@ -339,6 +343,8 @@ describe('initAutoUpdater', () => {
     // the installer is started at will-quit by the updater itself
     expect(updaterState.autoInstallOnAppQuit).toBe(false)
     expect(updaterState.disableDifferentialDownload).toBe(true)
+    // electron-updater would send this install's own id with every check
+    expect(updaterState.requestHeaders).toEqual({ 'x-user-staging-id': 'none' })
     expect(checkForUpdates).not.toHaveBeenCalled()
     vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
     expect(checkForUpdates).toHaveBeenCalledTimes(1)
@@ -1106,8 +1112,8 @@ describe('the update files on the product site', () => {
  * spec 4.13: a missing release or a failed check is passed over quietly and
  * never gets in the way of using the app. Each case names what the update
  * feed did and what a user who asked for the check is told: "you're up to
- * date" when the site has no file for this channel, "couldn't check" when the
- * check could not run.
+ * date" only when a feed said so, "couldn't check" for everything else. The
+ * site always has a file for every channel, so a missing one is a fault.
  */
 describe('quiet failure', () => {
   const cases: {
@@ -1118,7 +1124,7 @@ describe('quiet failure', () => {
     {
       name: 'the site has no file for this channel',
       arrange: () => checkAgainstFeed(NO_FEED),
-      manualAnswer: 'up-to-date',
+      manualAnswer: 'could-not-check',
     },
     {
       name: 'the feed names the installed version',

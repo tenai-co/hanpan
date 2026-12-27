@@ -667,10 +667,6 @@ function manualDownloadUrlFor(version: string | null): string {
   return process.platform === 'linux' ? GITHUB_LATEST_RELEASE_URL : PRODUCT_SITE_URL
 }
 
-// electron-updater's code for a 404 on the feed file: the site has nothing for
-// this channel and platform, as opposed to a check that could not run.
-const NO_FEED_ERROR_CODE = 'ERR_UPDATER_CHANNEL_FILE_NOT_FOUND'
-
 let started = false
 // version the user declined this session — don't nag again until next launch
 let dismissedVersion: string | null = null
@@ -761,8 +757,7 @@ export function applyUpdateChannel(channel: UpdateChannel): void {
  * Unlike the silent launch/periodic checks, every outcome gets explicit
  * feedback: an available update opens the standard update window (even a
  * version dismissed with "later" this session — the user just asked for it),
- * up-to-date and failure each get a dialog (a site with no feed for this
- * channel counts as up-to-date, not as a failure), and installs with no
+ * up-to-date and failure each get a dialog, and installs with no
  * self-update mechanism (dev runs, Linux .deb) are pointed at the download
  * page instead of being told they're current. */
 export async function checkForUpdatesNow(): Promise<void> {
@@ -793,21 +788,19 @@ export async function checkForUpdatesNow(): Promise<void> {
       if (result === null) throw new Error('Update check was skipped')
     } catch (err) {
       log('manual check failed:', (err as Error)?.message ?? err)
-      if ((err as { code?: unknown } | null)?.code !== NO_FEED_ERROR_CODE) {
-        await dialog.showMessageBox({
-          type: 'warning',
-          title: tUpd(lang, 'updTitle'),
-          message: tUpd(lang, 'updCheckFailed'),
-          buttons: ['OK'],
-          defaultId: 0,
-          cancelId: 0,
-        })
-        return
-      }
+      await dialog.showMessageBox({
+        type: 'warning',
+        title: tUpd(lang, 'updTitle'),
+        message: tUpd(lang, 'updCheckFailed'),
+        buttons: ['OK'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return
     }
     // an available update already opened the update window via the
     // 'update-available' handler; only "nothing new" needs a dialog here
-    if (result?.isUpdateAvailable) return
+    if (result.isUpdateAvailable) return
     await dialog.showMessageBox({
       type: 'info',
       title: tUpd(lang, 'updTitle'),
@@ -866,6 +859,10 @@ export function initAutoUpdater(
   // full-package policy: never attempt blockmap differential downloads
   // (a release then needs only the installer and its latest.yml)
   autoUpdater.disableDifferentialDownload = true
+  // electron-updater sends a random id kept per install with every check, for
+  // staged rollouts this product does not use; a fixed value takes its place so
+  // a check says nothing about which install is asking (PRIVACY.md)
+  autoUpdater.requestHeaders = { 'x-user-staging-id': 'none' }
   installResumeDownload(autoUpdater as unknown as Parameters<typeof installResumeDownload>[0])
 
   let latestSeenVersion: string | null = null
