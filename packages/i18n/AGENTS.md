@@ -8,7 +8,7 @@
 - 사전 규칙과 번역기: `LangDicts`, `defineStrings`, `createI18n`, 자리 표시 채우기 `format`.
 - 단축키 표기 변환: 사전에 Mac 표기로 적힌 단축키를 Windows/Linux에서 `Ctrl+…` 형태로 바꾸는 `macShortcutsToWin`·`platformShortcuts`.
 - 메인 프로세스용 현재 언어 보관소: `getUiLang`·`setUiLang`·`onUiLangChange`.
-- 제품 정체성(`src/product.ts`): `PRODUCT_NAME`, `productName(lang)`, `brandText`, `UPSTREAM_PRODUCT_NAME`·`UPSTREAM_NAME_LITERAL`, userData 폴더 이름 `USER_DATA_DIR_NAME`·`DEV_USER_DATA_DIR_NAME`, 저장소 좌표 `PRODUCT_REPO_OWNER`·`PRODUCT_REPO_NAME`·`PRODUCT_REPO_SLUG`.
+- 제품 정체성(`src/product.ts`): `PRODUCT_NAME`, `productName(lang)`, `brandText`, `UPSTREAM_PRODUCT_NAME`·`UPSTREAM_NAME_LITERAL`, userData 폴더 이름 `USER_DATA_DIR_NAME`·`DEV_USER_DATA_DIR_NAME`, 저장소 좌표 `PRODUCT_REPO_OWNER`·`PRODUCT_REPO_NAME`·`PRODUCT_REPO_SLUG`, 내려받기와 업데이트 주소 `PRODUCT_SITE_URL`·`PRODUCT_UPDATE_FEED_URL`(결정 0105).
 - 글꼴 선택기가 쓰는 한중일 글꼴 이름 목록(`src/font-names.ts`). 화면 문구가 아니라 OS가 보고하는 글꼴 가족 이름이라는 기능 데이터다.
 
 ## 맡지 않는 것 (경계)
