@@ -267,8 +267,9 @@ MCP 도구 호출은 화면을 보는 사람이 아니라 프로그램이 보내
 
 ## 내려받기와 설치
 
-설치 파일은 [릴리스 페이지](https://github.com/pblsketch/openoffice/releases)에
-`IeumOffice-Setup-<버전>.exe`라는 이름으로 올라옵니다. 64비트 Windows 10과
+한판의 Windows와 Mac 설치 파일은 [hanpan.tenai.kr](https://hanpan.tenai.kr/)에서 받습니다.
+모든 버전은 [릴리스 페이지](https://github.com/tenai-co/hanpan/releases)에
+`Hanpan-Setup-<버전>.exe`라는 이름으로 올라옵니다. 64비트 Windows 10과
 11용입니다. 그 페이지가 아직 비어 있다면 공개된 버전이 없는 것이니, 아래
 방법으로 직접 빌드하세요.
 
@@ -277,7 +278,7 @@ MCP 도구 호출은 화면을 보는 사람이 아니라 프로그램이 보내
 없는 게시자"라고 경고합니다. 서명판도 내려받은 사람이 아직 적은 동안에는
 "Windows의 PC 보호" 창이 뜰 수 있습니다. 그때는 게시자가 `TEN AI Co., Ltd.`인지
 보고 **추가 정보 → 실행**을 누르세요(문구는 Windows 버전에 따라 조금 다릅니다).
-설치 파일은 반드시 이 저장소의 릴리스 페이지에서만 받으세요.
+설치 파일은 반드시 위 두 곳에서만 받으세요.
 
 ### Mac (베타)
 
