@@ -48,6 +48,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "not a version tag: $TAG"; exit 1; }
+          # a draft's files may still change, and what is uploaded can never be replaced
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "false" ] || { echo "$TAG is not published yet"; exit 1; }
           gh release download "$TAG" --dir release-files \
             -p '*.exe' -p '*.dmg' -p '*.AppImage' -p '*.deb' -p '*.rpm' -p '*.yml'
           gh release view "$TAG" --json assets \

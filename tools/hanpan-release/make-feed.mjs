@@ -67,10 +67,11 @@ export function buildFiles({ version, ymls, notes, previousBeta }) {
   const keep = Object.values(names)
   const stable = !version.includes('-')
   const upTo = notes.filter((n) => compareVersions(n.version, version) <= 0)
+  const beta = !previousBeta || compareVersions(version, previousBeta) >= 0
+  if (!stable && !beta) throw new Error(`the beta channel already serves a newer ${previousBeta}`)
   const channels = []
   if (stable) channels.push(['latest', upTo.filter((n) => !n.version.includes('-'))])
-  if (!stable || !previousBeta || compareVersions(version, previousBeta) >= 0)
-    channels.push(['beta', upTo])
+  if (beta) channels.push(['beta', upTo])
   const out = {}
   for (const [channel, channelNotes] of channels)
     for (const [platform, suffix] of Object.entries(PLATFORMS))

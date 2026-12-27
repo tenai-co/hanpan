@@ -110,6 +110,13 @@ test('a stable release leaves a newer beta alone, a beta leaves the stable chann
   assert.deepEqual(Object.keys(beta).sort(), ['beta-linux.yml', 'beta-mac.yml', 'beta.yml'])
 })
 
+test('an older beta never replaces a newer one', () => {
+  const beta = (previousBeta) =>
+    buildFiles({ version: '0.24.0-beta.1', ymls: as('0.24.0-beta.1'), notes: [], previousBeta })
+  for (const newer of ['0.24.0-beta.2', '0.24.0']) assert.throws(() => beta(newer), /newer/)
+  assert.equal(Object.keys(beta('0.24.0-beta.1')).length, 3)
+})
+
 test('a feed of another version, or without a file we serve, is refused', () => {
   assert.throws(
     () => buildFeed({ yml: fixture('latest'), version: '0.23.7', keep, notes: [] }),
