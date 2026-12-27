@@ -30,7 +30,7 @@
 
 ## 사용자가 직접 할 일 (작업 3 전에)
 
-1. Supabase(AI 보좌관 프로젝트) → Storage에서 새 버킷 `hanpan-releases`를 만들고 **Public bucket을 켠다.** 파일 크기 한도는 1GB로 한다.
+1. Supabase(tenai.kr 프로젝트) → Storage → Settings에서 전체 파일 크기 한도(Global file size limit)를 1GB 이상으로 한다. 새 버킷 `hanpan-releases`를 만들고 **Public bucket을 켠다.** 버킷 한도도 1GB로 한다. 작은 시험 파일 하나를 올려 구청 PC에서 그 공개 주소가 열리는지 본다.
 2. Authentication → Users에서 한판 전용 계정을 하나 만든다(Auto Confirm 켬).
 3. 작업 1이 만든 SQL에 그 계정의 사용자 번호를 넣어 SQL Editor에서 실행한다.
 4. GitHub `tenai-co/hanpan` → Settings → Secrets and variables → Actions에 넣는다.
@@ -110,7 +110,7 @@
 - [ ] **Step 4:** 커밋 `ci: publish release files to storage by hand from main`.
 - [ ] **Step 5: 멈춘다.** "사용자가 직접 할 일"이 끝났다는 답을 받는다.
 - [ ] **Step 6:** 작업 1~3을 먼저 PR로 병합하고 `gh workflow run publish-storage.yml --ref main -f release_tag=v0.23.6`을 돌린다. 기대: 여섯 줄 모두 `uploaded`. 한 번 더 돌리면 여섯 줄 모두 `same`.
-- [ ] **Step 7:** 그 계정으로 덮어쓰기(`x-upsert: true`)와 지우기를 시험 파일에 해 보고 둘 다 막히는지 본다. 막히지 않으면 멈추고 알린다.
+- [ ] **Step 7:** 그 계정으로 덮어쓰기(`x-upsert: true`)와 지우기를 시험 파일에 해 보고 둘 다 막히는지 본다. 이 계정으로 tenai.kr의 다른 버킷에 올리기가 막히는지도 본다. 다른 회원의 올리기는 정책 조건이 계정 번호 하나인 것으로 막는다(버킷 전체에 열린 기존 정책이 있는지 SQL로 확인한다). 막히지 않으면 멈추고 알린다.
 
 ### Task 4: 홈페이지
 
