@@ -40,24 +40,13 @@ document.querySelectorAll('ol.news').forEach((list) => {
   list.after(more)
 })
 
-// the installer of the newest release, asked from GitHub; the release page stays the link if that fails
-fetch('https://api.github.com/repos/tenai-co/hanpan/releases/latest')
+// the newest version's name and file; the download links need no script (site/api/download.js)
+fetch('/updates/release.json')
   .then((r) => (r.ok ? r.json() : null))
   .then((release) => {
-    const asset =
-      release &&
-      release.assets &&
-      release.assets.find((a) => /Setup-.*\.exe$/.test(a.name) && !/arm64/.test(a.name))
-    if (!asset) return
-    document
-      .querySelectorAll('.download-link')
-      .forEach((a) => (a.href = asset.browser_download_url))
-    document.querySelectorAll('.file-name').forEach((s) => (s.textContent = asset.name))
-    document.querySelectorAll('.version').forEach((s) => (s.textContent = release.tag_name))
-    document.querySelectorAll('.mac-link').forEach((a) => {
-      const dmg = release.assets.find((d) => d.name.endsWith('-' + a.dataset.arch + '.dmg'))
-      if (dmg) a.href = dmg.browser_download_url
-    })
+    if (!release) return
+    document.querySelectorAll('.file-name').forEach((s) => (s.textContent = release.windows))
+    document.querySelectorAll('.version').forEach((s) => (s.textContent = 'v' + release.version))
   })
   .catch(() => {})
 
