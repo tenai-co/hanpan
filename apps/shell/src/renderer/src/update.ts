@@ -170,7 +170,7 @@ action.addEventListener('click', () => {
   else api.download()
 })
 later.addEventListener('click', () => api.later())
-notesMore.addEventListener('click', () => api.openDownload())
+notesMore.addEventListener('click', () => api.openNotes())
 
 api.onState(render)
 void api.getState().then((state) => {

@@ -23,6 +23,7 @@ interface UpdateActions {
   onInstall: () => void
   onLater: () => void
   onOpenDownload: () => void
+  onOpenNotes: () => void
 }
 
 const UPDATE_WINDOW_WIDTH = 400
@@ -105,6 +106,7 @@ function registerIpc(): void {
   ipcMain.handle(UPDATE_CHANNELS.install, () => actions?.onInstall())
   ipcMain.handle(UPDATE_CHANNELS.later, () => actions?.onLater())
   ipcMain.handle(UPDATE_CHANNELS.openDownload, () => actions?.onOpenDownload())
+  ipcMain.handle(UPDATE_CHANNELS.openNotes, () => actions?.onOpenNotes())
 }
 
 /** keeps the handler total when actions are missing (cannot happen today) */
@@ -113,6 +115,7 @@ const dummyActions: UpdateActions = {
   onInstall: () => {},
   onLater: () => {},
   onOpenDownload: () => {},
+  onOpenNotes: () => {},
 }
 
 /** the freshest pushed state (null before the first update was ever seen) */

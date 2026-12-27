@@ -2,7 +2,7 @@
  * electron-builder configuration (kept out of package.json "build" because it
  * computes values and carries the packaging hooks).
  *
- * Auto-update reads the releases of the product's public GitHub repository
+ * Auto-update reads the update files on the product's own site
  * (see `publish` below): nothing is injected from the environment and no
  * secret is needed to build an installer that updates itself.
  */
@@ -12,8 +12,7 @@ const { existsSync, readFileSync, readdirSync, rmSync } = require('node:fs')
 const { join } = require('node:path')
 
 // Product identity of the installed app. PRODUCT_NAME must equal PRODUCT_NAME
-// in packages/i18n/src/product.ts and "productName" in ./package.json, and the
-// repository must equal the coordinates defined there
+// in packages/i18n/src/product.ts and "productName" in ./package.json
 // (tests/product-identity.test.ts keeps them in step). Everything registered
 // on the machine derives from these: the installer's product id and install
 // folder, the executable name, the userData folder and the Windows ProgIds.
@@ -26,8 +25,6 @@ const PRODUCT_NAME = 'Hanpan'
 // folder that caches the installer and downloaded updates after it
 // (<local app data>/<name>-updater), so a shared name is a shared folder.
 const PACKAGED_APP_NAME = 'hanpan'
-const REPO_OWNER = 'tenai-co'
-const REPO_NAME = 'hanpan'
 const MAINTAINER = 'SamulChung <SamulChung@users.noreply.github.com>'
 
 // GENOFFICE_MAC_X64=1 — package the Intel (x64) dmg/zip alongside arm64.
@@ -1168,18 +1165,16 @@ config.dmg.sign = false
 // the arm64 name stays the one the site and the README point at.
 config.dmg.artifactName = '${productName}-${version}-${arch}.${ext}'
 
-// Auto-update feed: the releases of the public repository. Always configured,
-// so every installer carries an app-update.yml and can update itself — the
-// repository is public, which is why no token or feed URL has to be injected.
-// This only names the feed. Whether a build also uploads is the --publish
-// flag's business: pass `--publish never` to package without creating a
-// release (electron-builder would otherwise try to on a tagged CI build).
+// Auto-update feed: the update files on the product's site (site/updates/),
+// decision 0105. It equals PRODUCT_UPDATE_FEED_URL of packages/i18n
+// (tests/update-feed-config.test.ts). Always configured, so every installer
+// carries an app-update.yml and can update itself. electron-builder never
+// uploads to a generic feed; the release workflows attach the files.
+// `channel` keeps the generated feed file named latest*.yml for a pre-release
+// too, which is the name those workflows look for; the app picks its own
+// channel at run time (src/main/updater.ts).
 config.publish = [
-  {
-    provider: 'github',
-    owner: REPO_OWNER,
-    repo: REPO_NAME,
-  },
+  { provider: 'generic', url: 'https://hanpan.tenai.kr/updates/', channel: 'latest' },
 ]
 
 // CI's "-c.extraMetadata.version=..." CLI override deep-merges with this block,

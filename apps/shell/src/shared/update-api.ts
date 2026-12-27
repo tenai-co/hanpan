@@ -8,6 +8,7 @@ export const UPDATE_CHANNELS = {
   install: 'update:install',
   later: 'update:later',
   openDownload: 'update:open-download',
+  openNotes: 'update:open-notes',
   changed: 'update:changed',
   /** pushed to the shell window so Settings → About can offer the update */
   stateChanged: 'update:state-changed',
@@ -17,7 +18,7 @@ export const UPDATE_CHANNELS = {
 
 /** 'manual' = automatic updating is not working for this version (repeated
  * failures, e.g. a signing-identity change the installed app refuses) — the
- * dialog guides the user to download the installer from the releases page.
+ * dialog guides the user to download the installer from the download page.
  * 'install-failed' = the previous restart started the installer but the app
  * came back at the old version; the next try opens the installer in its own
  * window */
@@ -106,11 +107,13 @@ export interface UpdateWindowApi {
   install(): void
   later(): void
   openDownload(): void
+  /** the full notes of the offered version, on GitHub */
+  openNotes(): void
   onState(handler: (state: UpdateUiState) => void): () => void
 }
 
-/** user-selectable update channel: 'stable' follows the repository's latest
- * full release, 'beta' also its pre-releases */
+/** user-selectable update channel: 'stable' follows full releases, 'beta' also
+ * pre-releases */
 export type UpdateChannel = 'stable' | 'beta'
 
 export function isUpdateChannel(v: unknown): v is UpdateChannel {

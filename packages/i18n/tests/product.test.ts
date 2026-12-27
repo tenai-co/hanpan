@@ -8,6 +8,8 @@ import {
   PRODUCT_REPO_NAME,
   PRODUCT_REPO_OWNER,
   PRODUCT_REPO_SLUG,
+  PRODUCT_SITE_URL,
+  PRODUCT_UPDATE_FEED_URL,
   productName,
   UPSTREAM_NAME_LITERAL,
   UPSTREAM_PRODUCT_NAME,
@@ -150,6 +152,11 @@ describe('registered names derived from the product name', () => {
     expect(PRODUCT_REPO_OWNER).toBe('tenai-co')
     expect(PRODUCT_REPO_NAME).toBe('hanpan')
     expect(PRODUCT_REPO_SLUG).toBe('tenai-co/hanpan')
+  })
+
+  it('serves downloads and update checks from the product site', () => {
+    expect(PRODUCT_SITE_URL).toBe('https://hanpan.tenai.kr/')
+    expect(PRODUCT_UPDATE_FEED_URL).toBe('https://hanpan.tenai.kr/updates/')
   })
 })
 

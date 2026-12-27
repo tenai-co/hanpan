@@ -1,6 +1,9 @@
 import { mkdir, mkdtemp, readFile, writeFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createServer } from 'node:http'
+import type { Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { createHash } from 'node:crypto'
 import { ReadableStream } from 'node:stream/web'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -318,5 +321,63 @@ describe('resumable installer download', () => {
     const result = await executor.download(url, destOf(), { sha512: sha512(FULL) })
     expect(fallbackCalls).toHaveLength(1)
     expect(result).toBe(destOf())
+  })
+})
+
+/**
+ * hanpan.tenai.kr/dl/… answers 307 to the storage host, on every attempt. Real
+ * servers and the real fetch: what matters is that Range survives the redirect.
+ */
+describe('through the redirect to the storage host', () => {
+  const servers: Server[] = []
+  afterEach(() => {
+    for (const server of servers.splice(0)) {
+      server.closeAllConnections()
+      server.close()
+    }
+  })
+
+  const serve = async (handler: Parameters<typeof createServer>[1]): Promise<string> => {
+    const server = createServer(handler as never)
+    servers.push(server)
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  }
+
+  it('resumes a dropped download from where it stopped', async () => {
+    const file = Buffer.alloc(400_000, 'hanpan installer ')
+    const ranges: (string | undefined)[] = []
+    const storage = await serve((req, res) => {
+      const range = req.headers.range
+      ranges.push(range)
+      const from = Number(/^bytes=(\d+)-$/.exec(range ?? '')?.[1] ?? 0)
+      const headers = { etag: '"v1"', 'content-length': String(file.length - from) }
+      if (ranges.length === 1) {
+        // the connection drops in the middle of the first attempt
+        res.writeHead(200, headers)
+        res.write(file.subarray(0, 150_000), () => setTimeout(() => res.destroy(), 50))
+        return
+      }
+      expect(req.headers['if-range']).toBe('"v1"')
+      res.writeHead(206, {
+        ...headers,
+        'content-range': `bytes ${from}-${file.length - 1}/${file.length}`,
+      })
+      res.end(file.subarray(from))
+    })
+    const site = await serve((req, res) => {
+      res.writeHead(307, { location: `${storage}/public${req.url}` }).end()
+    })
+
+    const { executor, fallbackCalls } = makeUpdater(5_000)
+    const from = new URL(`${site}/dl/0.23.7/Hanpan-Setup-0.23.7.exe`)
+    await expect(executor.download(from, destOf(), { sha512: sha512(file) })).rejects.toThrow()
+    const kept = (await stat(partOf())).size
+    expect(kept).toBeGreaterThan(0)
+
+    await executor.download(from, destOf(), { sha512: sha512(file) })
+    expect(ranges).toEqual([undefined, `bytes=${kept}-`])
+    expect((await readFile(destOf())).equals(file)).toBe(true)
+    expect(fallbackCalls).toEqual([])
   })
 })

@@ -93,6 +93,7 @@ const actions = () => ({
   onInstall: vi.fn(),
   onLater: vi.fn(),
   onOpenDownload: vi.fn(),
+  onOpenNotes: vi.fn(),
 })
 
 const parent = new FakeBrowserWindow() as unknown as Electron.BrowserWindow
@@ -130,6 +131,17 @@ describe('update window — settings-facing surface', () => {
     mod.showUpdateWindow(parent, state('downloaded'), actions(), { inactive: true })
     expect(shownInactive).toHaveBeenCalledTimes(2)
     expect(focused).not.toHaveBeenCalled()
+  })
+
+  it('keeps "view the notes" and "open the download page" apart', async () => {
+    const mod = await loadModule()
+    const acts = actions()
+    mod.showUpdateWindow(parent, state('available'), acts)
+    handlers.get('update:open-notes')!()
+    expect(acts.onOpenNotes).toHaveBeenCalledTimes(1)
+    expect(acts.onOpenDownload).not.toHaveBeenCalled()
+    handlers.get('update:open-download')!()
+    expect(acts.onOpenDownload).toHaveBeenCalledTimes(1)
   })
 
   it('sizes the card larger when release notes are shown', async () => {

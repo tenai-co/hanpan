@@ -4,14 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { HttpError } from 'builder-util-runtime'
 // deep import on purpose: 'electron-updater' itself is mocked below, the
-// provider that talks to GitHub is the dependency's real code
-import { GitHubProvider } from 'electron-updater/out/providers/GitHubProvider'
-import {
-  GITHUB_LATEST_RELEASE_URL,
-  GITHUB_REPO_NAME,
-  GITHUB_REPO_OWNER,
-  githubReleaseTagUrl,
-} from '@genoffice/electron-utils'
+// provider that reads the feed is the dependency's real code
+import { GenericProvider } from 'electron-updater/out/providers/GenericProvider'
+import { GITHUB_LATEST_RELEASE_URL, githubReleaseTagUrl } from '@genoffice/electron-utils'
+import { PRODUCT_SITE_URL, PRODUCT_UPDATE_FEED_URL } from '@genoffice/i18n'
 import type { UpdateUiState } from '../src/shared/update-api'
 
 /**
@@ -19,10 +15,10 @@ import type { UpdateUiState } from '../src/shared/update-api'
  * driven by the strong-guidance update window — the renderer's Download /
  * Install / Later actions come back through update-window.ts callbacks.
  *
- * The feed is the GitHub Releases of the product repository. Where a test is
- * about what that feed answers, the mocked `checkForUpdates` runs
- * electron-updater's real GitHubProvider over canned github.com responses, so
- * the errors and the release it picks are the dependency's own.
+ * The feed is the product site's update files. Where a test is about what that
+ * feed answers, the mocked `checkForUpdates` runs electron-updater's real
+ * GenericProvider over canned responses, so the errors and the version it reads
+ * are the dependency's own.
  */
 
 const appState = { isPackaged: true, dataDir: '', version: '0.1.0' }
@@ -63,10 +59,8 @@ const updaterState = {
   autoDownload: true,
   autoInstallOnAppQuit: false,
   disableDifferentialDownload: false,
-  fullChangelog: false,
   channel: null as string | null,
   allowDowngrade: false,
-  allowPrerelease: null as boolean | null,
 }
 const checkForUpdates = vi.fn(() => Promise.resolve(null))
 const downloadUpdate = vi.fn<(token?: FakeCancellationToken) => Promise<unknown>>(() =>
@@ -101,12 +95,6 @@ vi.mock('electron-updater', () => ({
     set disableDifferentialDownload(v: boolean) {
       updaterState.disableDifferentialDownload = v
     },
-    set fullChangelog(v: boolean) {
-      updaterState.fullChangelog = v
-    },
-    get fullChangelog() {
-      return updaterState.fullChangelog
-    },
     set channel(v: string | null) {
       updaterState.channel = v
       // mirrors electron-updater's real setter side effect: assigning
@@ -122,12 +110,6 @@ vi.mock('electron-updater', () => ({
     get allowDowngrade() {
       return updaterState.allowDowngrade
     },
-    set allowPrerelease(v: boolean) {
-      updaterState.allowPrerelease = v
-    },
-    get allowPrerelease() {
-      return updaterState.allowPrerelease ?? false
-    },
   },
 }))
 
@@ -136,6 +118,7 @@ interface UpdateActions {
   onInstall: () => void
   onLater: () => void
   onOpenDownload: () => void
+  onOpenNotes: () => void
 }
 
 type ShowOptions = { inactive?: boolean }
@@ -198,61 +181,20 @@ function lastShownActions(): UpdateActions {
 
 /** the version the mocked app reports (see the electron mock above) */
 const CURRENT_VERSION = '0.1.0'
-const RELEASES_PATH = `/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/releases`
+const FEED_PATH = new URL(PRODUCT_UPDATE_FEED_URL).pathname
 
-/**
- * What github.com answered for the product repository before its first
- * release (recorded 2026-10-13): HTTP 200 and an Atom feed without a single
- * entry. `GET <releases>/latest` answered 302 to the release list at the same
- * time, and `<releases>/latest/download/latest.yml` answered 404.
- */
-const EMPTY_RELEASES_ATOM = `<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
-  <id>tag:github.com,2008:https://github.com/tenai-co/hanpan/releases</id>
-  <link type="text/html" rel="alternate" href="https://github.com/tenai-co/hanpan/releases"/>
-  <link type="application/atom+xml" rel="self" href="https://github.com/tenai-co/hanpan/releases.atom"/>
-  <title>Release notes from openoffice</title>
-  <updated>2026-10-13T06:34:27Z</updated>
-</feed>
-`
-
-/** A stand-in for the repository's release list as github.com serves it. */
-interface FakeGitHub {
-  /** tags of the published releases, newest first (the Atom feed's order) */
-  tags: string[]
-  /** the tag GitHub marks "Latest" — its newest full release; null while only
-   * pre-releases exist, which makes `<releases>/latest` redirect to the list */
-  latest: string | null
-  /** update feed files attached to each release: tag → file name → version */
-  assets: Record<string, Record<string, string>>
-  /** release bodies as the feed carries them (HTML; escaped into the XML) */
-  notes?: Record<string, string>
-  /** the release list itself does not answer as a feed */
-  listAnswers?: 'not-found' | 'server-error' | 'not-a-feed'
+/** A stand-in for the update files the product site serves. */
+interface FakeFeed {
+  /** channel file name → the version it announces and the notes it carries */
+  files: Record<string, { version: string; notes?: { version: string; note: string }[] }>
+  /** the site itself does not answer with a feed */
+  answers?: 'server-error' | 'not-a-feed'
 }
 
-const NO_RELEASE: FakeGitHub = { tags: [], latest: null, assets: {} }
+const NO_FEED: FakeFeed = { files: {} }
 
-function escapeXml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-}
-
-function releasesAtom(tags: string[], notes: Record<string, string> = {}): string {
-  const entries = tags.map(
-    (tag) => `  <entry>
-    <id>tag:github.com,2008:Repository/1/${tag}</id>
-    <updated>2026-10-13T00:00:00Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com${RELEASES_PATH}/tag/${tag}"/>
-    <title>${tag}</title>
-    <content type="html">${escapeXml(notes[tag] ?? 'notes')}</content>
-  </entry>
-`,
-  )
-  return EMPTY_RELEASES_ATOM.replace('</feed>', `${entries.join('')}</feed>`)
-}
-
-function feedFile(version: string): string {
-  const installer = `Hanpan-Setup-${version}.exe`
+function feedFile({ version, notes }: FakeFeed['files'][string]): string {
+  const installer = `/dl/${version}/Hanpan-Setup-${version}.exe`
   return [
     `version: ${version}`,
     'files:',
@@ -262,6 +204,7 @@ function feedFile(version: string): string {
     `path: ${installer}`,
     'sha512: c2hhNTEy',
     "releaseDate: '2026-10-13T00:00:00.000Z'",
+    ...(notes ? [`releaseNotes: ${JSON.stringify(notes)}`] : []),
     '',
   ].join('\n')
 }
@@ -270,46 +213,27 @@ const isNewer = (a: string, b: string): boolean =>
   a.localeCompare(b, undefined, { numeric: true }) > 0
 
 /**
- * Routes the mocked `checkForUpdates` through electron-updater's real GitHub
- * provider, answering its requests from `github`. The provider reads the
- * channel and pre-release switch the code under test set on the updater, and —
- * like AppUpdater.checkForUpdates — a failure is both emitted as 'error' and
+ * Routes the mocked `checkForUpdates` through electron-updater's real generic
+ * provider, answering its requests from `feed`. The provider reads the channel
+ * the code under test set on the updater, and — like AppUpdater.checkForUpdates
+ * — an unreadable version or any other failure is both emitted as 'error' and
  * rejected, a newer version is announced through 'update-available'.
  * Returns the request paths in the order they were made.
  */
-function checkAgainstGitHub(github: FakeGitHub): string[] {
+function checkAgainstFeed(feed: FakeFeed): string[] {
   const requested: string[] = []
   const answer = (path: string): string => {
     requested.push(path)
-    if (path === `${RELEASES_PATH}.atom`) {
-      if (github.listAnswers === 'not-found') throw new HttpError(404)
-      if (github.listAnswers === 'server-error') throw new HttpError(500)
-      if (github.listAnswers === 'not-a-feed') return '<!DOCTYPE html><html><body>Sign in</body>'
-      return releasesAtom(github.tags, github.notes)
-    }
-    if (path === `${RELEASES_PATH}/latest`) {
-      // electron-updater asks for JSON; without a full release GitHub
-      // redirects to the HTML release list instead, which the executor follows
-      return github.latest === null
-        ? '<!DOCTYPE html><html><body>Releases</body></html>'
-        : JSON.stringify({ tag_name: github.latest })
-    }
-    const download = /\/download\/([^/]+)\/([^/]+)$/.exec(path)
-    const version = download ? github.assets[download[1]]?.[download[2]] : undefined
-    if (version === undefined) throw new HttpError(404)
-    return feedFile(version)
+    if (feed.answers === 'server-error') throw new HttpError(500)
+    if (feed.answers === 'not-a-feed') return '<!DOCTYPE html><html><body>Sign in</body>'
+    const file = feed.files[path.slice(FEED_PATH.length)]
+    if (file === undefined) throw new HttpError(404)
+    return feedFile(file)
   }
   checkForUpdates.mockImplementation((async () => {
-    const provider = new GitHubProvider(
-      { provider: 'github', owner: GITHUB_REPO_OWNER, repo: GITHUB_REPO_NAME },
-      {
-        channel: updaterState.channel,
-        allowPrerelease: updaterState.allowPrerelease ?? false,
-        // the real AppUpdater hands a semver instance here; full-changelog
-        // notes read `.raw`
-        currentVersion: { raw: CURRENT_VERSION },
-        fullChangelog: updaterState.fullChangelog,
-      } as never,
+    const provider = new GenericProvider(
+      { provider: 'generic', url: PRODUCT_UPDATE_FEED_URL },
+      { channel: updaterState.channel, isAddNoCacheQuery: false } as never,
       {
         isUseMultipleRangeRequest: false,
         platform: 'win32',
@@ -318,6 +242,9 @@ function checkAgainstGitHub(github: FakeGitHub): string[] {
     )
     try {
       const updateInfo = await provider.getLatestVersion()
+      if (typeof updateInfo.version !== 'string') {
+        throw Object.assign(new Error('invalid version'), { code: 'ERR_UPDATER_INVALID_VERSION' })
+      }
       const isUpdateAvailable = isNewer(updateInfo.version, CURRENT_VERSION)
       if (isUpdateAvailable) updaterState.listeners.get('update-available')?.(updateInfo)
       return { isUpdateAvailable, updateInfo }
@@ -353,10 +280,8 @@ beforeEach(() => {
   updaterState.autoDownload = true
   updaterState.autoInstallOnAppQuit = false
   updaterState.disableDifferentialDownload = false
-  updaterState.fullChangelog = false
   updaterState.channel = null
   updaterState.allowDowngrade = false
-  updaterState.allowPrerelease = null
   checkForUpdates.mockReset()
   checkForUpdates.mockImplementation(() => Promise.resolve(null))
   downloadUpdate.mockReset()
@@ -414,8 +339,6 @@ describe('initAutoUpdater', () => {
     // the installer is started at will-quit by the updater itself
     expect(updaterState.autoInstallOnAppQuit).toBe(false)
     expect(updaterState.disableDifferentialDownload).toBe(true)
-    // full changelog: the window shows the bodies of every skipped release
-    expect(updaterState.fullChangelog).toBe(true)
     expect(checkForUpdates).not.toHaveBeenCalled()
     vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
     expect(checkForUpdates).toHaveBeenCalledTimes(1)
@@ -679,9 +602,6 @@ describe('initAutoUpdater', () => {
     // must never allow a downgrade, despite electron-updater's channel setter
     // side effect
     expect(updaterState.allowDowngrade).toBe(false)
-    // set explicitly: electron-updater turns it on by itself when the
-    // installed version is a pre-release
-    expect(updaterState.allowPrerelease).toBe(false)
   })
 
   it('starts on the beta feed when the beta channel is passed in', async () => {
@@ -691,8 +611,6 @@ describe('initAutoUpdater', () => {
     // must never allow a downgrade, despite electron-updater's channel setter
     // side effect
     expect(updaterState.allowDowngrade).toBe(false)
-    // on GitHub the beta channel is the repository's pre-releases
-    expect(updaterState.allowPrerelease).toBe(true)
   })
 
   it('applyUpdateChannel switches the feed and re-checks immediately', async () => {
@@ -702,12 +620,10 @@ describe('initAutoUpdater', () => {
     applyUpdateChannel('beta')
     expect(updaterState.channel).toBe('beta')
     expect(updaterState.allowDowngrade).toBe(false)
-    expect(updaterState.allowPrerelease).toBe(true)
     expect(checkForUpdates).toHaveBeenCalledTimes(1)
     applyUpdateChannel('stable')
     expect(updaterState.channel).toBe('latest')
     expect(updaterState.allowDowngrade).toBe(false)
-    expect(updaterState.allowPrerelease).toBe(false)
     expect(checkForUpdates).toHaveBeenCalledTimes(2)
   })
 
@@ -874,7 +790,7 @@ describe('an installer that did not update the app', () => {
     updaterState.listeners.get('update-available')!({ version: '0.2.0' })
     expect(lastShownState().phase).toBe('manual')
     lastShownActions().onOpenDownload()
-    expect(openExternal).toHaveBeenCalledWith(GITHUB_LATEST_RELEASE_URL)
+    expect(openExternal).toHaveBeenCalledWith(PRODUCT_SITE_URL)
   })
 
   it('forgets an attempt that did update the app', async () => {
@@ -968,12 +884,29 @@ describe('manual download fallback', () => {
     return actions
   }
 
-  it("opens the latest release page of the product's repository", async () => {
+  it('opens the product site', async () => {
     const actions = await failTwiceIntoManual({ version: '0.2.0' })
     actions.onOpenDownload()
     expect(openExternal).toHaveBeenCalledTimes(1)
+    expect(openExternal).toHaveBeenCalledWith(PRODUCT_SITE_URL)
+    expect(PRODUCT_SITE_URL).toBe('https://hanpan.tenai.kr/')
+  })
+
+  it('opens the GitHub release page on Linux, which the site offers no file for', async () => {
+    platformSpy?.restore()
+    setPlatform('linux')
+    vi.stubEnv('APPIMAGE', '/opt/Hanpan.AppImage')
+    const actions = await failTwiceIntoManual({ version: '0.2.0' })
+    actions.onOpenDownload()
     expect(openExternal).toHaveBeenCalledWith(GITHUB_LATEST_RELEASE_URL)
-    expect(GITHUB_LATEST_RELEASE_URL).toBe('https://github.com/tenai-co/hanpan/releases/latest')
+    vi.unstubAllEnvs()
+  })
+
+  it('opens the notes of the version on GitHub, not the download page', async () => {
+    const actions = await failTwiceIntoManual({ version: '0.2.0' })
+    actions.onOpenNotes()
+    expect(openExternal).toHaveBeenCalledTimes(1)
+    expect(openExternal).toHaveBeenCalledWith(githubReleaseTagUrl('0.2.0'))
   })
 
   it('never follows a download URL supplied by the update metadata', async () => {
@@ -985,10 +918,10 @@ describe('manual download fallback', () => {
       ],
     })
     actions.onOpenDownload()
-    expect(openExternal).toHaveBeenCalledWith(GITHUB_LATEST_RELEASE_URL)
+    expect(openExternal).toHaveBeenCalledWith(PRODUCT_SITE_URL)
   })
 
-  it('opens the release page of a pre-release, which is never the "latest" one', async () => {
+  it('opens the release page of a pre-release, which the site never offers', async () => {
     const actions = await failTwiceIntoManual({ version: '0.3.0-beta.1' })
     actions.onOpenDownload()
     expect(openExternal).toHaveBeenCalledWith(githubReleaseTagUrl('0.3.0-beta.1'))
@@ -1049,27 +982,16 @@ describe('macOS: no self-update for an ad hoc signed app', () => {
   })
 })
 
-describe('GitHub Releases feed', () => {
-  const STABLE_ONLY: FakeGitHub = {
-    tags: ['v0.2.0'],
-    latest: 'v0.2.0',
-    assets: { 'v0.2.0': { 'latest.yml': '0.2.0' } },
+describe('the update files on the product site', () => {
+  const STABLE_ONLY: FakeFeed = {
+    files: { 'latest.yml': { version: '0.2.0' }, 'beta.yml': { version: '0.2.0' } },
   }
-  // electron-builder names the feed file latest.yml for every version it
-  // packages for the github provider (it derives a channel file name from a
-  // pre-release version only for other providers), so that is what a
-  // pre-release built from this repository carries
-  const BETA_AHEAD: FakeGitHub = {
-    tags: ['v0.3.0-beta.1', 'v0.2.0'],
-    latest: 'v0.2.0',
-    assets: {
-      'v0.3.0-beta.1': { 'latest.yml': '0.3.0-beta.1' },
-      'v0.2.0': { 'latest.yml': '0.2.0' },
-    },
+  const BETA_AHEAD: FakeFeed = {
+    files: { 'latest.yml': { version: '0.2.0' }, 'beta.yml': { version: '0.3.0-beta.1' } },
   }
 
-  async function firstCheck(github: FakeGitHub, channel?: 'stable' | 'beta'): Promise<string[]> {
-    const requested = checkAgainstGitHub(github)
+  async function firstCheck(feed: FakeFeed, channel?: 'stable' | 'beta'): Promise<string[]> {
+    const requested = checkAgainstFeed(feed)
     const { initAutoUpdater } = await loadUpdater()
     initAutoUpdater(() => null, channel)
     vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
@@ -1077,18 +999,8 @@ describe('GitHub Releases feed', () => {
     return requested
   }
 
-  beforeEach(() => {
-    platformSpy?.restore()
-    setPlatform('win32')
-  })
-
-  it("offers the repository's latest release from its latest.yml", async () => {
-    const requested = await firstCheck(STABLE_ONLY)
-    expect(requested).toEqual([
-      `${RELEASES_PATH}.atom`,
-      `${RELEASES_PATH}/latest`,
-      `${RELEASES_PATH}/download/v0.2.0/latest.yml`,
-    ])
+  it('offers the stable version with a single request for latest.yml', async () => {
+    expect(await firstCheck(STABLE_ONLY)).toEqual(['/updates/latest.yml'])
     expect(showUpdateWindow).toHaveBeenCalledTimes(1)
     expect(lastShownState().phase).toBe('available')
     expect(lastShownState().version).toBe('0.2.0')
@@ -1101,58 +1013,18 @@ describe('GitHub Releases feed', () => {
     expect(lastShownState().version).toBe('0.2.0')
   })
 
-  it('offers a pre-release on the beta channel', async () => {
-    const requested = await firstCheck(BETA_AHEAD, 'beta')
-    // no "latest" lookup: the newest entry of the release list is taken, and
-    // its beta.yml is asked for before the latest.yml it actually carries
-    expect(requested).toEqual([
-      `${RELEASES_PATH}.atom`,
-      `${RELEASES_PATH}/download/v0.3.0-beta.1/beta.yml`,
-      `${RELEASES_PATH}/download/v0.3.0-beta.1/latest.yml`,
-    ])
+  it('offers a pre-release on the beta channel, from beta.yml', async () => {
+    expect(await firstCheck(BETA_AHEAD, 'beta')).toEqual(['/updates/beta.yml'])
     expect(showUpdateWindow).toHaveBeenCalledTimes(1)
     expect(lastShownState().version).toBe('0.3.0-beta.1')
   })
 
   it('still follows full releases on the beta channel', async () => {
-    const requested = await firstCheck(
-      {
-        tags: ['v0.4.0', 'v0.3.0-beta.1'],
-        latest: 'v0.4.0',
-        assets: {
-          'v0.4.0': { 'latest.yml': '0.4.0' },
-          'v0.3.0-beta.1': { 'latest.yml': '0.3.0-beta.1' },
-        },
-      },
-      'beta',
-    )
-    expect(requested.slice(-2)).toEqual([
-      `${RELEASES_PATH}/download/v0.4.0/beta.yml`,
-      `${RELEASES_PATH}/download/v0.4.0/latest.yml`,
-    ])
-    expect(lastShownState().version).toBe('0.4.0')
-  })
-
-  // the rehearsal docs/releasing.ko.md describes: a release ticked "pre-release"
-  // on GitHub is not the repository's latest one, whatever its version says
-  it('shows a release marked pre-release on GitHub to the beta channel only', async () => {
-    const rehearsal: FakeGitHub = {
-      tags: ['v0.2.0'],
-      latest: null,
-      assets: { 'v0.2.0': { 'latest.yml': '0.2.0' } },
-    }
-    await firstCheck(rehearsal)
-    expect(showUpdateWindow).not.toHaveBeenCalled()
-    expect(showMessageBox).not.toHaveBeenCalled()
-
-    const { applyUpdateChannel } = await loadUpdater()
-    applyUpdateChannel('beta')
-    await flushAsync()
-    expect(showUpdateWindow).toHaveBeenCalledTimes(1)
+    await firstCheck(STABLE_ONLY, 'beta')
     expect(lastShownState().version).toBe('0.2.0')
   })
 
-  it('drives the download phases for a release found on GitHub', async () => {
+  it('drives the download phases for a version found in the feed', async () => {
     await firstCheck(STABLE_ONLY)
     lastShownActions().onDownload()
     expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'downloading', percent: 0 })
@@ -1170,20 +1042,26 @@ describe('GitHub Releases feed', () => {
     expect(install).toHaveBeenCalledWith(false, true)
   })
 
-  it('converts the release body into notes on the shown state', async () => {
+  it('shows the notes of every skipped version, never those already installed', async () => {
     await firstCheck({
-      tags: ['v0.2.0'],
-      latest: 'v0.2.0',
-      assets: { 'v0.2.0': { 'latest.yml': '0.2.0' } },
-      notes: {
-        'v0.2.0':
-          '<p>새 기능</p><ul><li><strong>하나</strong></li><li>둘</li></ul><script>alert(1)</script>',
+      files: {
+        'latest.yml': {
+          version: '0.3.0',
+          notes: [
+            {
+              version: '0.3.0',
+              note: '<p>새 기능</p><ul><li><strong>하나</strong></li><li>둘</li></ul><script>alert(1)</script>',
+            },
+            { version: '0.2.0', note: '<p>건너뛴 버전</p>' },
+            { version: CURRENT_VERSION, note: '<p>이미 쓰는 버전</p>' },
+          ],
+        },
       },
     })
     expect(lastShownState().releaseNotes).toEqual({
       sections: [
         {
-          version: '0.2.0',
+          version: '0.3.0',
           blocks: [
             { kind: 'paragraph', runs: [{ text: '새 기능' }] },
             {
@@ -1193,18 +1071,33 @@ describe('GitHub Releases feed', () => {
             },
           ],
         },
+        {
+          version: '0.2.0',
+          blocks: [{ kind: 'paragraph', runs: [{ text: '건너뛴 버전' }] }],
+        },
       ],
       truncated: false,
     })
   })
 
-  it('shows no notes when the release has no body', async () => {
-    await firstCheck({
-      tags: ['v0.2.0'],
-      latest: 'v0.2.0',
-      assets: { 'v0.2.0': { 'latest.yml': '0.2.0' } },
-      notes: { 'v0.2.0': 'No content.' },
+  it('filters the notes of a periodic recheck the same way', async () => {
+    const { initAutoUpdater } = await loadUpdater()
+    initAutoUpdater(() => null)
+    const available = updaterState.listeners.get('update-available')!
+    available({ version: '0.2.0' })
+    updateWindow.open = false
+    available({
+      version: '0.2.0',
+      releaseNotes: [
+        { version: '0.2.0', note: '<p>new</p>' },
+        { version: CURRENT_VERSION, note: '<p>old</p>' },
+      ],
     })
+    expect(lastShownState().releaseNotes?.sections.map((s) => s.version)).toEqual(['0.2.0'])
+  })
+
+  it('shows no notes when the feed carries none', async () => {
+    await firstCheck(STABLE_ONLY)
     expect(lastShownState().releaseNotes).toBeNull()
   })
 })
@@ -1213,8 +1106,8 @@ describe('GitHub Releases feed', () => {
  * spec 4.13: a missing release or a failed check is passed over quietly and
  * never gets in the way of using the app. Each case names what the update
  * feed did and what a user who asked for the check is told: "you're up to
- * date" when the repository has nothing for this install, "couldn't check"
- * when the check could not run.
+ * date" when the site has no file for this channel, "couldn't check" when the
+ * check could not run.
  */
 describe('quiet failure', () => {
   const cases: {
@@ -1223,28 +1116,13 @@ describe('quiet failure', () => {
     manualAnswer: 'up-to-date' | 'could-not-check'
   }[] = [
     {
-      name: 'the repository has no release at all',
-      arrange: () => checkAgainstGitHub(NO_RELEASE),
+      name: 'the site has no file for this channel',
+      arrange: () => checkAgainstFeed(NO_FEED),
       manualAnswer: 'up-to-date',
     },
     {
-      name: 'only a pre-release exists and the channel is stable',
-      arrange: () =>
-        checkAgainstGitHub({
-          tags: ['v0.2.0-beta.1'],
-          latest: null,
-          assets: { 'v0.2.0-beta.1': { 'latest.yml': '0.2.0-beta.1' } },
-        }),
-      manualAnswer: 'up-to-date',
-    },
-    {
-      name: 'the latest release carries no latest.yml',
-      arrange: () => checkAgainstGitHub({ tags: ['v0.2.0'], latest: 'v0.2.0', assets: {} }),
-      manualAnswer: 'up-to-date',
-    },
-    {
-      name: 'GitHub answers 404 for the release list',
-      arrange: () => checkAgainstGitHub({ ...NO_RELEASE, listAnswers: 'not-found' }),
+      name: 'the feed names the installed version',
+      arrange: () => checkAgainstFeed({ files: { 'latest.yml': { version: CURRENT_VERSION } } }),
       manualAnswer: 'up-to-date',
     },
     {
@@ -1253,17 +1131,15 @@ describe('quiet failure', () => {
       manualAnswer: 'could-not-check',
     },
     {
-      name: 'GitHub answers with a server error',
-      arrange: () => checkAgainstGitHub({ ...NO_RELEASE, listAnswers: 'server-error' }),
+      name: 'the site answers with a server error',
+      arrange: () => checkAgainstFeed({ ...NO_FEED, answers: 'server-error' }),
       manualAnswer: 'could-not-check',
     },
     {
-      // e.g. a captive portal's page. electron-updater reports it exactly like
-      // an empty release list (no <entry> in what it parsed), so the two
-      // cannot be told apart and it reads as "nothing newer".
-      name: 'an HTML page answers instead of the release list',
-      arrange: () => checkAgainstGitHub({ ...NO_RELEASE, listAnswers: 'not-a-feed' }),
-      manualAnswer: 'up-to-date',
+      // e.g. a captive portal's page
+      name: 'an HTML page answers instead of the feed',
+      arrange: () => checkAgainstFeed({ ...NO_FEED, answers: 'not-a-feed' }),
+      manualAnswer: 'could-not-check',
     },
   ]
 
@@ -1288,11 +1164,7 @@ describe('quiet failure', () => {
 
       // the app goes on, and so does checking: a release published later is
       // picked up by the next periodic check
-      checkAgainstGitHub({
-        tags: ['v0.2.0'],
-        latest: 'v0.2.0',
-        assets: { 'v0.2.0': { 'latest.yml': '0.2.0' } },
-      })
+      checkAgainstFeed({ files: { 'latest.yml': { version: '0.2.0' } } })
       vi.advanceTimersByTime(RECHECK_INTERVAL_MS)
       await flushAsync()
       expect(showUpdateWindow).toHaveBeenCalledTimes(1)
@@ -1378,7 +1250,7 @@ describe('checkForUpdatesNow (r148 manual check)', () => {
 
     expect(showMessageBox).toHaveBeenCalledTimes(1)
     expect(lastDialogOpts().buttons.length).toBe(2)
-    expect(openExternal).toHaveBeenCalledWith(GITHUB_LATEST_RELEASE_URL)
+    expect(openExternal).toHaveBeenCalledWith(PRODUCT_SITE_URL)
     expect(checkForUpdates).not.toHaveBeenCalled()
   })
 

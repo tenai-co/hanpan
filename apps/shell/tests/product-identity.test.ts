@@ -3,12 +3,13 @@ import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
-import { GITHUB_REPO_NAME, GITHUB_REPO_OWNER, GITHUB_REPO_URL } from '@genoffice/electron-utils'
+import { GITHUB_REPO_URL } from '@genoffice/electron-utils'
 import {
   createI18n,
   DEV_USER_DATA_DIR_NAME,
   LANGS,
   PRODUCT_NAME,
+  PRODUCT_UPDATE_FEED_URL,
   UPSTREAM_NAME_LITERAL,
   UPSTREAM_PRODUCT_NAME,
   USER_DATA_DIR_NAME,
@@ -264,9 +265,9 @@ describe('coexistence with the upstream app on one machine', () => {
 })
 
 describe('repository coordinates', () => {
-  it('feeds auto-update from the GitHub releases of the product repository', () => {
+  it('feeds auto-update from the product site', () => {
     expect(config.publish).toEqual([
-      { provider: 'github', owner: GITHUB_REPO_OWNER, repo: GITHUB_REPO_NAME },
+      { provider: 'generic', url: PRODUCT_UPDATE_FEED_URL, channel: 'latest' },
     ])
     // no environment variable switches the feed on or moves it elsewhere
     const withOldEnv = loadBuilderConfig({ GENOFFICE_UPDATE_URL: 'https://updates.example.test/x' })

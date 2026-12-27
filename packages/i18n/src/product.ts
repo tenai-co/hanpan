@@ -45,13 +45,22 @@ export const USER_DATA_DIR_NAME = PRODUCT_NAME
 /** userData folder name of an unpacked (development) run, kept apart from the installed app's. */
 export const DEV_USER_DATA_DIR_NAME = `${PRODUCT_NAME}-Dev`
 
-/** The product's public GitHub repository: issues, releases and update checks all point here. */
+/** The product's public GitHub repository: issues and releases. */
 export const PRODUCT_REPO_OWNER = 'tenai-co'
 export const PRODUCT_REPO_NAME = 'hanpan'
 /** `owner/repo`; the URLs built from it live in @genoffice/electron-utils (github-menu.ts) */
 export const PRODUCT_REPO_SLUG = `${PRODUCT_REPO_OWNER}/${PRODUCT_REPO_NAME}`
 
-/** The product's website: downloads, release notes and the step-by-step help pages. */
+/**
+ * The product's own site: the download page and the update feed. The app names
+ * only this host; the site forwards file requests to wherever the installers
+ * are stored (site/vercel.json), so moving them needs no new app version.
+ */
+export const PRODUCT_SITE_URL = 'https://hanpan.tenai.kr/'
+/** Where the installed app looks for a newer version (site/updates/ in this repository). */
+export const PRODUCT_UPDATE_FEED_URL = `${PRODUCT_SITE_URL}updates/`
+
+/** The upstream product's website, for its step-by-step help pages. */
 export const PRODUCT_WEBSITE = 'https://ieumoffice.com'
 
 /** Where rights holders and users reach the maintainer about trademarks, copyright and licensing. */
