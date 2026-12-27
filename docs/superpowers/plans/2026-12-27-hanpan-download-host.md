@@ -45,8 +45,8 @@
 
 **Files:**
 
-- Create: `tools/release/storage.mjs`, `tools/release/upload-release.mjs`, `tools/release/storage-policy.sql`
-- Test: `tools/release/storage.test.mjs`
+- Create: `tools/hanpan-release/storage.mjs`, `tools/hanpan-release/upload-release.mjs`, `tools/hanpan-release/storage-policy.sql`
+- Test: `tools/hanpan-release/storage.test.mjs`
 
 **Interfaces:**
 
@@ -54,7 +54,7 @@
   - `releaseFiles(version: string) → { windows, macArm64, macX64, appImage, deb, rpm }` (파일 이름)
   - `objectPath(version, name) → string`, `publicUrl(base, version, name) → string`
   - `uploadObject({ cfg, file, path, fetchImpl }) → Promise<'uploaded' | 'same'>`
-  - 명령 `node tools/release/upload-release.mjs --version <버전> --dir <폴더>`
+  - 명령 `node tools/hanpan-release/upload-release.mjs --version <버전> --dir <폴더>`
 
 - [ ] **Step 1: 실패하는 시험을 쓴다.** 127.0.0.1의 가짜 저장소로 확인한다.
   - `releaseFiles('0.23.6')`이 `Hanpan-Setup-0.23.6.exe`, `Hanpan-0.23.6-arm64.dmg`, `Hanpan-0.23.6-x64.dmg`, `Hanpan-0.23.6.AppImage`, `hanpan_0.23.6_amd64.deb`, `hanpan-0.23.6.x86_64.rpm`을 준다.
@@ -64,7 +64,7 @@
   - 409이고 공개 주소의 내용이 같으면 `'same'`, 다르면 `already exists with different content`로 던진다.
   - 다른 호스트의 `Location`은 따라가지 않고 던진다.
   - 오류 글에 비밀번호와 토큰이 없다.
-- [ ] **Step 2:** `node --test tools/release/storage.test.mjs` → FAIL(모듈 없음).
+- [ ] **Step 2:** `node --test tools/hanpan-release/storage.test.mjs` → FAIL(모듈 없음).
 - [ ] **Step 3: 구현한다.** Supabase TUS(`/storage/v1/upload/resumable`, `x-upsert: false`), 로그인은 `/auth/v1/token?grant_type=password`. AI 보좌관의 `lib/storage-upload.mjs`가 같은 방식으로 운영에서 동작하므로 요청 순서와 헤더를 따른다. 상태 파일은 만들지 않는다. 연결 오류는 2·5·10초 뒤 다시 한다.
 - [ ] **Step 4: `storage-policy.sql`을 쓴다.** `hanpan-releases`에 대해 `INSERT`와 `SELECT` 정책만, 조건은 `bucket_id`와 `(SELECT auth.uid()) = '<ACCOUNT_UID>'::uuid`. `UPDATE`·`DELETE` 정책은 만들지 않는다. 다른 버킷의 정책은 건드리지 않는다.
 - [ ] **Step 5:** 같은 시험 → PASS. 커밋 `feat(release): upload release files to Supabase storage`.
@@ -73,8 +73,8 @@
 
 **Files:**
 
-- Create: `tools/release/make-feed.mjs`
-- Test: `tools/release/make-feed.test.mjs`
+- Create: `tools/hanpan-release/make-feed.mjs`
+- Test: `tools/hanpan-release/make-feed.test.mjs`
 
 **Interfaces:**
 
@@ -84,7 +84,7 @@
   - `buildFiles({ version, ymls, notes, previousBeta }) → Record<string, string>`
   - `site/updates/`의 `latest.yml`, `latest-mac.yml`, `latest-linux.yml`, `beta.yml`, `beta-mac.yml`, `beta-linux.yml`, `release.json`
   - `release.json` = `{ version, windows, macArm64, macX64 }` (뒤의 셋은 파일 이름)
-  - 명령 `node tools/release/make-feed.mjs --version <버전>`
+  - 명령 `node tools/hanpan-release/make-feed.mjs --version <버전>`
 
 - [ ] **Step 1: 실패하는 시험을 쓴다.** 0.23.6의 실제 `latest*.yml`을 고정 자료로 쓴다.
   - 파일 주소가 `/dl/0.23.6/Hanpan-Setup-0.23.6.exe`로 바뀌고 `version`, `sha512`, `size`, `releaseDate`는 같다.
@@ -93,7 +93,7 @@
   - 정식판 `0.23.7`은 `latest*`와 `beta*`를 모두 쓴다. 기존 베타가 `0.24.0-beta.1`이면 `beta*`를 그대로 둔다.
   - 베타 `0.24.0-beta.1`은 `beta*`만 쓰고 `latest*`와 `release.json`은 바꾸지 않는다.
   - 안내 파일의 버전이 인자와 다르면 던진다.
-- [ ] **Step 2:** `node --test tools/release/make-feed.test.mjs` → FAIL.
+- [ ] **Step 2:** `node --test tools/hanpan-release/make-feed.test.mjs` → FAIL.
 - [ ] **Step 3: 구현한다.** 안내 파일은 `gh release download`로, 본문 HTML은 `gh api`의 `Accept: application/vnd.github.html+json`(`body_html`)으로 받는다. 쓰기 전에 모든 파일 주소가 200이고 크기가 맞는지 보고, Windows 설치 파일은 끝까지 받아 `sha512`를 맞춘다. 틀리면 아무 파일도 쓰지 않는다.
 - [ ] **Step 4:** 같은 시험 → PASS. 커밋 `feat(release): generate the update feed served by the site`.
 
@@ -102,7 +102,7 @@
 **Files:**
 
 - Create: `.github/workflows/publish-storage.yml`
-- Modify: `.github/workflows/ci.yml` (`docs` 작업과 코드 시험 작업에 `node --test tools/site-routing.test.mjs tools/release/*.test.mjs` 추가. 홈페이지 시험은 지금 자동 검사에서 돌지 않는다)
+- Modify: `.github/workflows/ci.yml` (`docs` 작업과 코드 시험 작업에 `node --test tools/site-routing.test.mjs tools/hanpan-release/*.test.mjs` 추가. 홈페이지 시험은 지금 자동 검사에서 돌지 않는다)
 
 - [ ] **Step 1:** `workflow_dispatch`, 입력 `release_tag`(필수). `github.ref == 'refs/heads/main'`일 때만, 권한 `contents: read`. 태그 모양은 `windows-build.yml`의 `attach`와 같은 정규식으로 본다. 입력은 `env`로만 넘긴다.
 - [ ] **Step 2:** `gh release download`로 작업 1의 여섯 파일과 `latest*.yml`을 받고, 안내 파일의 `sha512`와 맞는지 본 뒤 `upload-release.mjs`를 돌린다.
