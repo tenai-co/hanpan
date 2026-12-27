@@ -1,0 +1,17 @@
+version: 0.23.6
+files:
+  - url: Hanpan-0.23.6-mac.zip
+    sha512: fyRDR7Ej9dMdF5Xs60O8vg8OXoXB7JI+Vgw4BfBHVcWEVeWlwobqVxSJgDRc9X+PXjJK/oK2Tf3uXN0oW0x20A==
+    size: 317044242
+  - url: Hanpan-0.23.6-arm64-mac.zip
+    sha512: DERivSC1tpxF4Z0WIatZMSn2j5blhve0Dd94J2Y4xZYTOYl/QdlLtgDI2RakMl0ZPXxswv5pPwYoz9DURA885g==
+    size: 311046221
+  - url: Hanpan-0.23.6-x64.dmg
+    sha512: cYNGwPNxbTWWy+YePK1BZBl1nLiYoz7YHdNejv3bXGQ9UAEaMdlFfPeaiZWU0PXlFmr/ZKotRy5l76suDewKjQ==
+    size: 315420602
+  - url: Hanpan-0.23.6-arm64.dmg
+    sha512: tphmpmzyosDh0tydzqlgJw65E9KuxqoiA6+ATgM4awsImCcw5/oZybuXXnkglWl6tXBDvKy3upkVujQpWN7VEg==
+    size: 309464660
+path: Hanpan-0.23.6-mac.zip
+sha512: fyRDR7Ej9dMdF5Xs60O8vg8OXoXB7JI+Vgw4BfBHVcWEVeWlwobqVxSJgDRc9X+PXjJK/oK2Tf3uXN0oW0x20A==
+releaseDate: '2026-12-08T02:24:20.913Z'

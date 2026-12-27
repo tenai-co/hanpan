@@ -1,0 +1,12 @@
+version: 0.23.6
+files:
+  - url: Hanpan-0.23.6.AppImage
+    sha512: sKFZoNKEjdBPu8IFSgIjbHy6cloToMNBjM4lFw51HfCbg2e4Jm57xK/W+n5fGgMzp4vERk3xxIytx/K1GKeROw==
+    size: 297791308
+    blockMapSize: 311136
+  - url: hanpan_0.23.6_amd64.deb
+    sha512: E2nLFiOla6chpeehQ41uVTPhk6XZ8DDHHg6Nz6sxzW0zdZ6Gk5nhz5RP/QKoQO1WnbKd/oNvPLCOldaYnLMIPg==
+    size: 246203956
+path: Hanpan-0.23.6.AppImage
+sha512: sKFZoNKEjdBPu8IFSgIjbHy6cloToMNBjM4lFw51HfCbg2e4Jm57xK/W+n5fGgMzp4vERk3xxIytx/K1GKeROw==
+releaseDate: '2026-12-08T02:21:38.747Z'

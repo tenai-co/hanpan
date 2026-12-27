@@ -85,6 +85,9 @@ jobs:
       - name: Check comments/docs are English-only
         run: npm run check:english-comments
 
+      - name: Check the site and the release tools
+        run: node --test tools/site-routing.test.mjs tools/hanpan-release/*.test.mjs
+
   test:
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -214,6 +217,9 @@ jobs:
 
       - name: Check what CI picks to run
         run: node --test tools/ci-changes.test.mjs
+
+      - name: Check the site and the release tools
+        run: node --test tools/site-routing.test.mjs tools/hanpan-release/*.test.mjs
 
       # Every picked suite runs to its end and a summary names each failure: one
       # workspace failing no longer hides the ones after it (npm test stops there).
