@@ -70,23 +70,10 @@ export async function sha512Of(stream) {
 /** A network failure: worth another try, unlike an answer that says no. */
 class Dropped extends Error {}
 
-/**
- * Uploads one file. 'same' when the very same file is already there; a different
- * file under that name throws.
- * @returns {Promise<'uploaded' | 'same'>}
- */
-export async function uploadObject({
-  cfg,
-  file,
-  path,
-  fetchImpl = fetch,
-  allowLoopback = false,
-  retryDelaysMs = [2000, 5000, 10_000],
-}) {
+/** The two requests every use of the storage shares: a plain one, and the sign-in. */
+function connect(cfg, fetchImpl, allowLoopback) {
   const base = storageBase(cfg.url, allowLoopback)
   const host = new URL(base).host
-  const { size } = await stat(file)
-  let token = null
 
   // redirect: 'error' — the key and the token never follow a redirect elsewhere
   async function send(method, url, init) {
@@ -106,6 +93,26 @@ export async function uploadObject({
     if (!res.ok || !answer?.access_token) throw new Error(`sign-in ${host}: ${res.status}`)
     return answer.access_token
   }
+
+  return { base, host, send, signIn }
+}
+
+/**
+ * Uploads one file. 'same' when the very same file is already there; a different
+ * file under that name throws.
+ * @returns {Promise<'uploaded' | 'same'>}
+ */
+export async function uploadObject({
+  cfg,
+  file,
+  path,
+  fetchImpl = fetch,
+  allowLoopback = false,
+  retryDelaysMs = [2000, 5000, 10_000],
+}) {
+  const { base, host, send, signIn } = connect(cfg, fetchImpl, allowLoopback)
+  const { size } = await stat(file)
+  let token = null
 
   async function call(method, url, headers, body) {
     for (let again = false; ; again = true) {
@@ -209,4 +216,30 @@ export async function uploadObject({
     await handle.close()
   }
   return 'uploaded'
+}
+
+/**
+ * Throws when the account could replace or delete a file: the promise that a leaked
+ * password cannot change an installer rests on that. Tried for real on a small file.
+ */
+export async function checkGuard({ cfg, fetchImpl = fetch, allowLoopback = false }) {
+  const { base, host, send, signIn } = connect(cfg, fetchImpl, allowLoopback)
+  const auth = { apikey: cfg.key, authorization: `Bearer ${await signIn()}` }
+  const text = { ...auth, 'content-type': 'text/plain' }
+  const file = `${BUCKET}/guard/check.txt`
+  const target = `${base}/storage/v1/object/${file}`
+  // the answers do not matter (the first run adds the file, later ones find it there);
+  // what the file holds afterwards does
+  await send('POST', target, { headers: text, body: 'original' })
+  await send('PUT', target, { headers: text, body: 'changed' })
+  await send('DELETE', target, { headers: auth })
+  const res = await send('GET', `${base}/storage/v1/object/authenticated/${file}`, {
+    headers: auth,
+  })
+  if (res.status >= 500) throw new Error(`GET ${host}: ${res.status}`)
+  const held = res.ok ? await res.text() : null
+  if (held !== 'original')
+    throw new Error(
+      `the upload account can ${held === null ? 'delete' : 'replace'} files: run storage-policy.sql`,
+    )
 }
