@@ -1,6 +1,6 @@
 {
-  "version": "0.23.6",
-  "windows": "Hanpan-Setup-0.23.6.exe",
-  "macArm64": "Hanpan-0.23.6-arm64.dmg",
-  "macX64": "Hanpan-0.23.6-x64.dmg"
+  "version": "0.23.7",
+  "windows": "Hanpan-Setup-0.23.7.exe",
+  "macArm64": "Hanpan-0.23.7-arm64.dmg",
+  "macX64": "Hanpan-0.23.7-x64.dmg"
 }
