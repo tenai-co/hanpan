@@ -148,6 +148,7 @@ export const ko = {
   editTooFew: '도형을 두 개 이상 고르세요.',
   editNotGroup: '고른 것 중에 묶음이 없습니다.',
   editBadNumber: '그 값은 쓸 수 없습니다. 도면은 그대로입니다.',
+  kernelStarting: '3D 준비 중입니다. 잠시만 기다려 주세요.',
   kernelFailed: '3D 계산을 시작하지 못해 도형이 보이지 않습니다. 탭을 다시 여세요.',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: '치수·도면',

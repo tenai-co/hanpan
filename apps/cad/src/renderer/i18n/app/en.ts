@@ -149,6 +149,7 @@ export const en = {
   editTooFew: 'Select two or more parts.',
   editNotGroup: 'There is no group in the selection.',
   editBadNumber: 'That value cannot be used. The drawing is unchanged.',
+  kernelStarting: 'Getting 3D ready. Please wait a moment.',
   kernelFailed: 'The 3D computation could not start, so parts are not shown. Reopen the tab.',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: 'Dimensions',

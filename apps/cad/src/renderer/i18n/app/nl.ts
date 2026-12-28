@@ -154,6 +154,7 @@ export const nl = {
   editTooFew: 'Selecteer twee of meer vormen.',
   editNotGroup: 'Er zit geen groep in de selectie.',
   editBadNumber: 'Die waarde kan niet worden gebruikt. De tekening blijft ongewijzigd.',
+  kernelStarting: '3D wordt voorbereid. Een ogenblik geduld.',
   kernelFailed:
     'De 3D-berekening kon niet starten, dus vormen worden niet getoond. Open het tabblad opnieuw.',
   // stage 4: measuring, the dimension sheet and sending it

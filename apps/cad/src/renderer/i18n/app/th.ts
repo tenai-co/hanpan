@@ -146,6 +146,7 @@ export const th = {
   editTooFew: 'เลือกรูปทรงตั้งแต่สองชิ้นขึ้นไป',
   editNotGroup: 'ไม่มีกลุ่มในสิ่งที่เลือก',
   editBadNumber: 'ใช้ค่านี้ไม่ได้ แบบยังเหมือนเดิม',
+  kernelStarting: 'กำลังเตรียม 3 มิติ โปรดรอสักครู่',
   kernelFailed: 'เริ่มการคำนวณ 3 มิติไม่ได้ จึงไม่แสดงรูปทรง โปรดเปิดแท็บใหม่อีกครั้ง',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: 'ขนาดและแบบ',

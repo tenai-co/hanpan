@@ -748,6 +748,76 @@ describe('the AI Drawing screen, dimensions and sending (stage 4)', () => {
     )
   })
 
+  /** A 3D engine that starts when the test says so, or never. */
+  function heldKernel() {
+    let start = (): void => {}
+    const factory = (): Promise<Kernel> =>
+      new Promise((resolve) => (start = () => void createKernel().then(resolve)))
+    return { factory, start: () => start() }
+  }
+
+  it('waits for the 3D engine: the sheet and the send are off with a reason, then on', async () => {
+    const fake = fakeApi('C:/models/bracket.ttukcad', { status: 'ok', bytes: twoPartBytes() })
+    const kernel = heldKernel()
+    await mountApp(fake, probeViewport().factory, kernel.factory, fakeRasterize)
+    for (const action of ['sheet', 'send']) {
+      const button = container.querySelector<HTMLButtonElement>(pane('dims', action))!
+      expect(button.disabled).toBe(true)
+      expect(button.getAttribute('data-tip')).toBe(en.kernelStarting)
+    }
+    await click(pane('dims', 'send'))
+    await settle()
+    expect(fake.sends).toHaveLength(0)
+    kernel.start()
+    await until(
+      () => container.querySelector(pane('dims', 'send'))?.hasAttribute('disabled') === false,
+      'the send button',
+    )
+    await click(pane('dims', 'send'))
+    await until(() => fake.sends.length === 1, 'the send')
+    expect(fake.sends[0]!.rows.map((r) => r[0])).toEqual([en.tableName, 'Base', 'Leg'])
+  })
+
+  it('a copy or an export before the 3D engine starts says to wait, until it has started', async () => {
+    const fake = fakeApi('C:/models/bracket.ttukcad', { status: 'ok', bytes: twoPartBytes() })
+    const kernel = heldKernel()
+    await mountApp(fake, probeViewport().factory, kernel.factory, fakeRasterize)
+    await click(pane('dims', 'copy-picture'))
+    await settle()
+    expect(text('[data-cad-message]')).toBe(en.kernelStarting)
+    for (const format of ['stl', 'obj', 'dxf', 'dwg', 'png'] as const) {
+      await act(async () => fake.emit.exportRequest(format))
+      await settle()
+      expect(text('[data-cad-message]')).toBe(en.kernelStarting)
+    }
+    expect(fake.copies).toHaveLength(0)
+    expect(fake.exports).toHaveLength(0)
+    kernel.start()
+    await until(() => text('[data-cad-message]') !== en.kernelStarting, 'the note to go')
+    await act(async () => fake.emit.exportRequest('stl'))
+    await until(() => fake.exports.length === 1, 'the export')
+  })
+
+  it('a 3D engine that did not start sends, copies and exports nothing and says why', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fake = fakeApi('C:/models/bracket.ttukcad', { status: 'ok', bytes: twoPartBytes() })
+    const failing = (): Promise<Kernel> => Promise.reject(new Error('no wasm'))
+    await mountApp(fake, probeViewport().factory, failing, fakeRasterize)
+    for (const action of ['sheet', 'send']) {
+      const button = container.querySelector<HTMLButtonElement>(pane('dims', action))!
+      expect(button.disabled).toBe(true)
+      expect(button.getAttribute('data-tip')).toBe(en.kernelFailed)
+    }
+    await click(pane('dims', 'copy-picture'))
+    await act(async () => fake.emit.exportRequest('stl'))
+    await settle()
+    expect(text('[data-cad-message]')).toBe(en.kernelFailed)
+    expect(fake.sends).toHaveLength(0)
+    expect(fake.copies).toHaveLength(0)
+    expect(fake.exports).toHaveLength(0)
+    error.mockRestore()
+  })
+
   it('send builds the title, date, picture, rows and target from the drawing', async () => {
     applyKoreanDocFeatures(true)
     const fake = fakeApi('C:/models/bracket.ttukcad', { status: 'ok', bytes: twoPartBytes() })

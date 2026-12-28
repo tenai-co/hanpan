@@ -151,6 +151,7 @@ export const ms = {
   editTooFew: 'Pilih dua bentuk atau lebih.',
   editNotGroup: 'Tiada kumpulan dalam pilihan.',
   editBadNumber: 'Nilai itu tidak boleh digunakan. Lukisan tidak berubah.',
+  kernelStarting: '3D sedang disediakan. Sila tunggu sebentar.',
   kernelFailed:
     'Pengiraan 3D tidak dapat bermula, jadi bentuk tidak dipaparkan. Buka semula tab ini.',
   // stage 4: measuring, the dimension sheet and sending it

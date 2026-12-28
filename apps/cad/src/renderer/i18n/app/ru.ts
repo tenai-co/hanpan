@@ -149,6 +149,7 @@ export const ru = {
   editTooFew: 'Выберите две фигуры или больше.',
   editNotGroup: 'Среди выбранного нет группы.',
   editBadNumber: 'Это значение нельзя использовать. Чертёж не изменён.',
+  kernelStarting: '3D подготавливается. Подождите немного.',
   kernelFailed:
     'Не удалось запустить 3D-расчёт, поэтому фигуры не показаны. Откройте вкладку заново.',
   // stage 4: measuring, the dimension sheet and sending it

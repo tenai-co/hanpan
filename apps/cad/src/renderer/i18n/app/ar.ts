@@ -148,6 +148,7 @@ export const ar = {
   editTooFew: 'حدد شكلين أو أكثر.',
   editNotGroup: 'لا توجد مجموعة في التحديد.',
   editBadNumber: 'لا يمكن استخدام هذه القيمة. الرسم لم يتغير.',
+  kernelStarting: 'جارٍ تجهيز العرض ثلاثي الأبعاد. انتظر لحظة من فضلك.',
   kernelFailed: 'تعذر بدء الحساب ثلاثي الأبعاد، لذا لا تظهر الأشكال. أعد فتح علامة التبويب.',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: 'الأبعاد',

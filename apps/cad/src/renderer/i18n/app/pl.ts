@@ -148,6 +148,7 @@ export const pl = {
   editTooFew: 'Zaznacz co najmniej dwa kształty.',
   editNotGroup: 'W zaznaczeniu nie ma grupy.',
   editBadNumber: 'Tej wartości nie można użyć. Rysunek się nie zmienił.',
+  kernelStarting: 'Przygotowywanie 3D. Poczekaj chwilę.',
   kernelFailed:
     'Nie udało się uruchomić obliczeń 3D, więc kształty nie są widoczne. Otwórz kartę ponownie.',
   // stage 4: measuring, the dimension sheet and sending it
