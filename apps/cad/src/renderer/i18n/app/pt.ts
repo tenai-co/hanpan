@@ -151,6 +151,7 @@ export const pt = {
   editTooFew: 'Selecione duas ou mais formas.',
   editNotGroup: 'Não há grupo na seleção.',
   editBadNumber: 'Esse valor não pode ser usado. O desenho não mudou.',
+  kernelStarting: 'Preparando o 3D. Aguarde um momento.',
   kernelFailed:
     'Não foi possível iniciar o cálculo 3D, então as formas não aparecem. Reabra a guia.',
   // stage 4: measuring, the dimension sheet and sending it

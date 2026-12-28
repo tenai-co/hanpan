@@ -149,6 +149,7 @@ export const hi = {
   editTooFew: 'दो या अधिक आकार चुनें।',
   editNotGroup: 'चयन में कोई समूह नहीं है।',
   editBadNumber: 'यह मान इस्तेमाल नहीं हो सकता। नक्शा जैसा था वैसा है।',
+  kernelStarting: '3D तैयार हो रहा है। कृपया थोड़ा रुकें।',
   kernelFailed: '3D गणना शुरू नहीं हो सकी, इसलिए आकार नहीं दिख रहे। टैब फिर से खोलें।',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: 'माप',

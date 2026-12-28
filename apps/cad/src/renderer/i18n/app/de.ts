@@ -156,6 +156,7 @@ export const de = {
   editTooFew: 'Wählen Sie zwei oder mehr Formen.',
   editNotGroup: 'In der Auswahl ist keine Gruppe.',
   editBadNumber: 'Dieser Wert kann nicht verwendet werden. Die Zeichnung bleibt unverändert.',
+  kernelStarting: '3D wird vorbereitet. Bitte einen Moment warten.',
   kernelFailed:
     'Die 3D-Berechnung konnte nicht starten, daher werden keine Formen angezeigt. Öffnen Sie den Tab erneut.',
   // stage 4: measuring, the dimension sheet and sending it

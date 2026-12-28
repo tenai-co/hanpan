@@ -151,6 +151,7 @@ export const ja = {
   editTooFew: '図形を 2 つ以上選んでください。',
   editNotGroup: '選択の中にグループがありません。',
   editBadNumber: 'その値は使えません。図面は変わっていません。',
+  kernelStarting: '3D を準備しています。少しお待ちください。',
   kernelFailed: '3D の計算を開始できないため、図形が表示されません。タブを開き直してください。',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: '寸法・図面',

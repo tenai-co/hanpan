@@ -48,8 +48,10 @@ import { SheetDialog } from './sheet/SheetDialog'
 import {
   copyPng,
   copySheet,
+  partsNotComputed,
   runSend,
   sheetBlocked,
+  type KernelState,
   type SendTarget,
   type SheetSource,
 } from './sheet/send'
@@ -173,6 +175,9 @@ export default function App({
   const [evaluator, setEvaluator] = useState<DocEvaluator | null>(null)
   const [evaluated, setEvaluated] = useState<readonly EvaluatedPart[]>([])
   const [kernelFailed, setKernelFailed] = useState(false)
+  const kernel: KernelState = evaluator ? 'ready' : kernelFailed ? 'failed' : 'starting'
+  const kernelRef = useRef<KernelState>(kernel)
+  kernelRef.current = kernel
   const [message, setMessage] = useState<StatusMessage | null>(null)
   const [view, setView] = useState<Viewport | null>(null)
   const [handleMode, setHandleMode] = useState<HandleMode>('move')
@@ -432,12 +437,16 @@ export default function App({
         }
         made = new DocEvaluator(kernel)
         setEvaluator(made)
+        // a "please wait" on the status line has nothing left to wait for
+        setMessage((m) => (m?.key === 'kernelStarting' ? null : m))
       },
       // the plate still shows and the drawing can be edited and saved; the status line
       // says why no part appears (a reopened tab tries again)
       (err: unknown) => {
         console.error('[cad] the 3D kernel did not start:', err)
-        if (!cancelled) setKernelFailed(true)
+        if (cancelled) return
+        setKernelFailed(true)
+        setMessage((m) => (m?.key === 'kernelStarting' ? null : m))
       },
     )
     return () => {
@@ -596,6 +605,7 @@ export default function App({
     const now = current.history.current()
     return {
       doc: now,
+      kernel: kernelRef.current,
       evaluated: evaluatorRef.current?.update(now) ?? [],
       tabTitle: current.title(),
       today: todayIso(),
@@ -645,6 +655,12 @@ export default function App({
 
   /** The 3D view as a picture on the clipboard (the dialog copies the sheet instead). */
   const copyView = useCallback((): void => {
+    const now = sessionRef.current?.history.current()
+    const waiting = now ? partsNotComputed(now, kernelRef.current) : null
+    if (waiting) {
+      setMessage({ key: waiting, error: waiting === 'kernelFailed' })
+      return
+    }
     void once(async () => {
       const current = viewRef.current
       let png: Uint8Array | null = null
@@ -744,13 +760,14 @@ export default function App({
   const exportAs = useCadExport(
     session
       ? {
+          blocked: () => partsNotComputed(session.history.current(), kernelRef.current),
           document: () => session.history.current(),
           evaluated: () => evaluatorRef.current?.update(session.history.current()) ?? [],
           pngSource: () => viewRef.current,
           suggestedName: () => session.title(),
         }
       : null,
-    (key) => setMessage({ key, error: true }),
+    (key) => setMessage({ key, error: key !== 'kernelStarting' }),
   )
 
   // ---- the menu, the shortcuts, the close prompt and the MCP server ----
@@ -939,7 +956,7 @@ export default function App({
         sketching={!!sketch}
         measuring={!!measure}
         editingLines={!!lineEdit}
-        sheetBlocked={doc ? sheetBlocked(doc) : 'sheetEmpty'}
+        sheetBlocked={doc ? sheetBlocked(doc, kernel) : 'sheetEmpty'}
         onToggleAutoSave={setAutoSave}
         onSave={() => void doSave('save')}
         onSaveAs={() => void doSave('saveAs')}
@@ -1021,7 +1038,7 @@ export default function App({
               session={locked ? null : session}
               filePath={path ?? null}
               quick={{
-                sheetBlocked: doc ? sheetBlocked(doc) : 'sheetEmpty',
+                sheetBlocked: doc ? sheetBlocked(doc, kernel) : 'sheetEmpty',
                 disabled: locked || !!sketch,
                 sendLabel: send.label,
                 onSheet: () => setSheetOpen(true),

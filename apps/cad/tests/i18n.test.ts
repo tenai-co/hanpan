@@ -64,6 +64,7 @@ describe('the AI Drawing dictionaries', () => {
         'shapeStarPrism',
         'shapeRoof',
         'shapeText',
+        'kernelStarting',
         'kernelFailed',
         'statusWorkplane',
         'statusPartSize',

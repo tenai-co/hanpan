@@ -147,6 +147,7 @@ export const he = {
   editTooFew: 'בחרו שתי צורות או יותר.',
   editNotGroup: 'אין קבוצה בבחירה.',
   editBadNumber: 'אי אפשר להשתמש בערך הזה. השרטוט לא השתנה.',
+  kernelStarting: 'התלת־ממד בהכנה. המתינו רגע.',
   kernelFailed: 'לא ניתן להפעיל את חישוב התלת־ממד, לכן הצורות לא מוצגות. פתחו את הכרטיסייה מחדש.',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: 'מידות',

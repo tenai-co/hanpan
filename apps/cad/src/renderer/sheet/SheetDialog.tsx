@@ -44,7 +44,8 @@ export function SheetDialog(p: SheetDialogProps) {
   /** what the drawing's title block holds now, as far as this dialog knows */
   const kept = useRef({ name: p.doc.title.name, date: p.doc.title.date })
 
-  const blocked = sheetBlocked(p.doc)
+  // the dialog opens only once the 3D engine runs
+  const blocked = sheetBlocked(p.doc, 'ready')
   const sheet = useMemo(
     () =>
       blocked

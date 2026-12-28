@@ -149,6 +149,7 @@ export const vi = {
   editTooFew: 'Hãy chọn từ hai hình trở lên.',
   editNotGroup: 'Không có nhóm nào trong phần đã chọn.',
   editBadNumber: 'Không dùng được giá trị đó. Bản vẽ vẫn như cũ.',
+  kernelStarting: 'Đang chuẩn bị 3D. Vui lòng đợi một chút.',
   kernelFailed: 'Không khởi động được tính toán 3D nên các hình không hiển thị. Hãy mở lại thẻ.',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: 'Kích thước',

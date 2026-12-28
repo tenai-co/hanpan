@@ -145,6 +145,7 @@ export const zhTW = {
   editTooFew: '請選取兩個以上的形狀。',
   editNotGroup: '選取的內容中沒有群組。',
   editBadNumber: '無法使用這個值。圖面維持不變。',
+  kernelStarting: '正在準備 3D，請稍候。',
   kernelFailed: '無法啟動 3D 計算，形狀不會顯示。請重新開啟分頁。',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: '尺寸·圖面',

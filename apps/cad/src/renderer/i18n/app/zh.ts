@@ -143,6 +143,7 @@ export const zh = {
   editTooFew: '请选择两个或以上的形状。',
   editNotGroup: '所选内容中没有组合。',
   editBadNumber: '不能使用这个值。图纸保持不变。',
+  kernelStarting: '正在准备 3D，请稍候。',
   kernelFailed: '无法启动 3D 计算，形状不会显示。请重新打开标签页。',
   // stage 4: measuring, the dimension sheet and sending it
   tabDims: '尺寸·图纸',

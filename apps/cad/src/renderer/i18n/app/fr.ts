@@ -152,6 +152,7 @@ export const fr = {
   editTooFew: 'Sélectionnez au moins deux formes.',
   editNotGroup: 'La sélection ne contient aucun groupe.',
   editBadNumber: 'Cette valeur ne peut pas être utilisée. Le dessin reste inchangé.',
+  kernelStarting: 'Préparation de la 3D. Veuillez patienter un instant.',
   kernelFailed:
     "Le calcul 3D n'a pas pu démarrer : les formes ne s'affichent pas. Rouvrez l'onglet.",
   // stage 4: measuring, the dimension sheet and sending it

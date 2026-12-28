@@ -28,9 +28,13 @@ function clip(text: string, max: number): string {
 
 export type SendTarget = SendToDocumentRequest['target']
 
+/** The tab's 3D engine. It starts after the drawing opens, and may not start at all. */
+export type KernelState = 'starting' | 'ready' | 'failed'
+
 /** What a send or a copy reads from the open drawing at the moment it runs. */
 export interface SheetSource {
   doc: CadDocument
+  kernel: KernelState
   evaluated: readonly SheetInput[]
   /** the tab title, for an untitled title block */
   tabTitle: string
@@ -41,9 +45,23 @@ export interface SheetSource {
   header: [string, string, string, string]
 }
 
-/** Nothing visible to draw: the sheet and the send are refused with this reason. */
-export function sheetBlocked(doc: CadDocument): StringKey | null {
-  return doc.parts.some((p) => !p.hidden) ? null : 'sheetEmpty'
+const hasVisibleParts = (doc: CadDocument): boolean => doc.parts.some((p) => !p.hidden)
+
+/**
+ * The parts on screen have no computed solids yet (or never will): a picture,
+ * a sheet or a file made now would leave them out without a word.
+ */
+export function partsNotComputed(
+  doc: CadDocument,
+  kernel: KernelState,
+): 'kernelStarting' | 'kernelFailed' | null {
+  if (kernel === 'ready' || !hasVisibleParts(doc)) return null
+  return kernel === 'failed' ? 'kernelFailed' : 'kernelStarting'
+}
+
+/** Why the sheet and the send are refused now: nothing visible, or nothing computed. */
+export function sheetBlocked(doc: CadDocument, kernel: KernelState): StringKey | null {
+  return hasVisibleParts(doc) ? partsNotComputed(doc, kernel) : 'sheetEmpty'
 }
 
 export function sheetOf(source: SheetSource): SheetResult {
@@ -82,7 +100,7 @@ export async function runSend(
   api: Pick<CadSendApi, 'sendToDocument'>,
   rasterize?: Rasterize,
 ): Promise<StringKey | null> {
-  const blocked = sheetBlocked(source.doc)
+  const blocked = sheetBlocked(source.doc, source.kernel)
   if (blocked) return blocked
   try {
     const sheet = sheetOf(source)
@@ -118,7 +136,7 @@ export async function copySheet(
   api: Pick<CadSendApi, 'copyImage'>,
   rasterize?: Rasterize,
 ): Promise<StringKey> {
-  const blocked = sheetBlocked(source.doc)
+  const blocked = sheetBlocked(source.doc, source.kernel)
   if (blocked) return blocked
   let png: Uint8Array | null
   try {

@@ -10,10 +10,13 @@ import type { CadExportApi, ExportFormat } from '../../shared/ipc'
 import { type PngSource, exportDrawingFile, exportObj, exportPng, exportStl } from './export'
 
 /** Notices an export can end with (keys of the screen's dictionary). */
-export type ExportNoticeKey = 'exportEmpty' | 'exportFailed' | 'exportSourcePath'
+export type ExportNoticeKey =
+  'exportEmpty' | 'exportFailed' | 'exportSourcePath' | 'kernelStarting' | 'kernelFailed'
 
 /** What an export reads from the open drawing, at the moment it runs. */
 export interface CadExportSource {
+  /** why no export can be made now (the parts are not computed); null when one can */
+  blocked(): ExportNoticeKey | null
   /** the drawing as it is now */
   document(): CadDocument
   /** the results of `evaluateDocument` for the drawing as it is now */
@@ -28,6 +31,8 @@ async function exportBytes(
   format: ExportFormat,
   source: CadExportSource,
 ): Promise<Uint8Array | ExportNoticeKey> {
+  const blocked = source.blocked()
+  if (blocked) return blocked
   if (format === 'png') {
     const view = source.pngSource()
     return view ? exportPng(view) : 'exportFailed'

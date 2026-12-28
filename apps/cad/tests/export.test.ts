@@ -196,6 +196,7 @@ describe('a menu export request', () => {
     const evaluated = evaluateDocument(doc, await sharedKernel())
     return {
       document: () => doc,
+      blocked: () => null,
       evaluated: () => evaluated,
       pngSource: () => (png ? { snapshot: async () => png } : null),
       suggestedName: () => 'Bracket',

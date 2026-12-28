@@ -150,6 +150,7 @@ export const id = {
   editTooFew: 'Pilih dua bentuk atau lebih.',
   editNotGroup: 'Tidak ada kelompok dalam pilihan.',
   editBadNumber: 'Nilai itu tidak dapat dipakai. Gambar tetap seperti semula.',
+  kernelStarting: 'Menyiapkan 3D. Mohon tunggu sebentar.',
   kernelFailed:
     'Perhitungan 3D tidak dapat dimulai, jadi bentuk tidak ditampilkan. Buka ulang tab ini.',
   // stage 4: measuring, the dimension sheet and sending it

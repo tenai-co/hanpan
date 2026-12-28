@@ -148,6 +148,7 @@ export const cs = {
   editTooFew: 'Vyberte dva nebo více tvarů.',
   editNotGroup: 'Ve výběru není žádná skupina.',
   editBadNumber: 'Tuto hodnotu nelze použít. Výkres zůstává beze změny.',
+  kernelStarting: '3D se připravuje. Chvíli počkejte.',
   kernelFailed:
     'Výpočet 3D se nepodařilo spustit, proto se tvary nezobrazují. Otevřete kartu znovu.',
   // stage 4: measuring, the dimension sheet and sending it
